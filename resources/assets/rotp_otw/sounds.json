@@ -1,0 +1,243 @@
+{
+  "otw_summon": {
+    "sounds": [
+      "rotp_otw:stand/otw_summon",
+      "rotp_otw:stand/otw_summon_2",
+      "rotp_otw:stand/otw_summon_3"
+    ]
+  },
+  "otw_unsummon": {
+    "sounds": [
+      "rotp_otw:stand/otw_unsummon"
+    ]
+  },
+  "otw_punch": {
+    "sounds": [
+      "rotp_otw:stand/otw_punch",
+      "rotp_otw:stand/otw_punch_2",
+      "rotp_otw:stand/otw_punch_3",
+      "rotp_otw:stand/otw_punch_4"
+    ]
+  },
+  "otw_punch_heavy": {
+    "sounds": [
+      "rotp_otw:stand/otw_punch_heavy",
+      "rotp_otw:stand/otw_heavy_punch"
+    ]
+  },
+  "otw_heavy_punch_impact": {
+    "sounds": [
+      "rotp_otw:stand/otw_heavy_punch_impact"
+    ]
+  },
+  "otw_barrage": {
+    "sounds": [
+      "rotp_otw:stand/otw_barrage",
+      "rotp_otw:stand/otw_barrage_2"
+    ]
+  },
+  "otw_barrage_hit": {
+    "sounds": [
+      "rotp_otw:stand/otw_punch",
+      "rotp_otw:stand/otw_punch_2",
+      "rotp_otw:stand/otw_punch_3",
+      "rotp_otw:stand/otw_punch_4"
+    ]
+  },
+  "otw_ultra_punch": {
+    "sounds": [
+      "rotp_otw:stand/otw_ultra_punch"
+    ]
+  },
+  "otw_time_stop": {
+    "sounds": [
+      "rotp_otw:stand/otw_time_stop",
+      "rotp_otw:stand/otw_time_stop_2",
+      "rotp_otw:stand/otw_time_stop_3",
+      "rotp_otw:stand/otw_time_stop_4"
+    ]
+  },
+  "otw_time_resume": {
+    "sounds": [
+      "rotp_otw:stand/otw_time_resume"
+    ]
+  },
+  "otw_ts_blink": {
+    "sounds": [
+      "rotp_otw:stand/otw_time_stop_blink"
+    ]
+  },
+  "otw_time_stop_unrevealed": {
+    "sounds": [
+      "rotp_otw:stand/otw_time_stop_unrevealed"
+    ]
+  },
+  "otw_zoom": {
+    "sounds": [
+      "rotp_otw:stand/otw_zoom"
+    ]
+  },
+  "otw_zoom_click": {
+    "sounds": [
+      "rotp_otw:stand/otw_zoom_click"
+    ]
+  },
+  "diova_the_world": {
+    "sounds": [
+      "rotp_otw:stand_user/diova_the_world",
+      "rotp_otw:stand_user/diova_the_world_2"
+    ]
+  },
+  "diova_die": {
+    "subtitle": "rotp_otw.subtitle.diova_die",
+    "sounds": [
+      "rotp_otw:stand_user/diova_die"
+    ]
+  },
+  "diova_die_2": {
+    "subtitle": "rotp_otw.subtitle.diova_die",
+    "sounds": [
+      "rotp_otw:stand_user/diova_die_2"
+    ]
+  },
+  "diova_time_stop": {
+    "sounds": [
+      "rotp_otw:stand_user/diova_time_stop"
+    ]
+  },
+  "diova_time_stop_2": {
+    "sounds": [
+      "rotp_otw:stand_user/diova_time_stop_2"
+    ]
+  },
+  "diova_time_stop_3": {
+    "sounds": [
+      "rotp_otw:stand_user/diova_time_stop_3"
+    ]
+  },
+  "diova_toki_yo_tomare": {
+    "subtitle": "rotp_otw.subtitle.diova_toki_yo_tomare",
+    "sounds": [
+      "rotp_otw:stand_user/diova_toki_yo_tomare"
+    ]
+  },
+  "diova_tomare_toki_yo": {
+    "subtitle": "rotp_otw.subtitle.diova_tomare_toki_yo",
+    "sounds": [
+      "rotp_otw:stand_user/diova_tomare_toki_yo"
+    ]
+  },
+  "diova_time_resumes": {
+    "sounds": [
+      "rotp_otw:stand_user/diova_time_resumes"
+    ]
+  },
+  "diova_time_resumes_2": {
+    "sounds": [
+      "rotp_otw:stand_user/diova_time_resumes_2"
+    ]
+  },
+  "diova_time_resumes_3": {
+    "sounds": [
+      "rotp_otw:stand_user/diova_time_resumes_3"
+    ]
+  },
+  "diova_times_up": {
+    "subtitle": "rotp_otw.subtitle.diova_times_up",
+    "sounds": [
+      "rotp_otw:stand_user/diova_times_up"
+    ]
+  },
+  "diova_cant_move": {
+    "subtitle": "rotp_otw.subtitle.diova_cant_move",
+    "sounds": [
+      "rotp_otw:stand_user/diova_cant_move"
+    ]
+  },
+  "diova_fuel_truck": {
+    "subtitle": "rotp_otw.subtitle.fuel_truck",
+    "sounds": [
+      "rotp_otw:stand_user/diova_fuel_truck"
+    ]
+  },
+  "diova_barrage": {
+    "sounds": [
+      "rotp_otw:stand_user/diova_barrage"
+    ]
+  },
+  "diova_appear": {
+    "sounds": [
+      "rotp_otw:stand_user/diova_appear"
+    ]
+  },
+  "fuel_truck_hit": {
+    "subtitle": "rotp_otw.subtitle.fuel_truck_hit",
+    "sounds": [
+      "rotp_otw:fuel_truck_hit",
+      "rotp_otw:fuel_truck_hit_2",
+      "rotp_otw:fuel_truck_hit_3"
+    ]
+  },
+  "fuel_truck_land": {
+    "subtitle": "rotp_otw.subtitle.fuel_truck_land",
+    "sounds": [
+      "rotp_otw:fuel_truck_land"
+    ]
+  },
+  "otw_ost_30": {
+    "sounds": [
+      {
+        "name": "rotp_otw:stand/otw_ost",
+        "stream": true
+      }
+    ]
+  },
+  "otw_ost_60": {
+    "sounds": [
+      {
+        "name": "rotp_otw:stand/otw_ost",
+        "stream": true
+      }
+    ]
+  },
+  "otw_ost_75": {
+    "sounds": [
+      {
+        "name": "rotp_otw:stand/otw_ost",
+        "stream": true
+      }
+    ]
+  },
+  "otw_ost_90": {
+    "sounds": [
+      {
+        "name": "rotp_otw:stand/otw_ost",
+        "stream": true
+      }
+    ]
+  },
+  "otw_ost_120": {
+    "sounds": [
+      {
+        "name": "rotp_otw:stand/otw_ost",
+        "stream": true
+      }
+    ]
+  },
+  "otw_ost_full": {
+    "sounds": [
+      {
+        "name": "rotp_otw:stand/otw_ost",
+        "stream": true
+      }
+    ]
+  },
+  "otw_ost_cassette": {
+    "sounds": [
+      {
+        "name": "rotp_otw:stand/otw_ost",
+        "stream": true
+      }
+    ]
+  }
+}

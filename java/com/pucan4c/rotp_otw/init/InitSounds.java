@@ -54,16 +54,17 @@ public class InitSounds {
             () -> new SoundEvent(new ResourceLocation(RotpOTWA.MOD_ID, "otw_time_resume"))
     );
     public static final RegistryObject<SoundEvent> OTW_TIME_STOP_BLINK = SOUNDS.register("otw_ts_blink",
-            () -> new SoundEvent(new ResourceLocation(RotpOTWA.MOD_ID, "otw_time_stop_blink"))
+            () -> new SoundEvent(new ResourceLocation(RotpOTWA.MOD_ID, "otw_ts_blink"))
     );
     public static final RegistryObject<SoundEvent> OTW_TIME_STOP_UNREVEALED = SOUNDS.register("otw_time_stop_unrevealed",
             () -> new SoundEvent(new ResourceLocation(RotpOTWA.MOD_ID, "otw_time_stop_unrevealed"))
     );
-    public static final Supplier<SoundEvent> OTW_PUNCH_HEAVY = SOUNDS.register("otw_punch_heavy",
-            () -> new MultiSoundEvent(new ResourceLocation(RotpOTWA.MOD_ID, "otw_heavy_punch"))
+    // these two were both registered as "otw_punch_heavy" -> "Duplicate registration" crash on game start
+    public static final Supplier<SoundEvent> OTW_PUNCH_HEAVY = SOUNDS.register("otw_heavy_punch_impact",
+            () -> new SoundEvent(new ResourceLocation(RotpOTWA.MOD_ID, "otw_heavy_punch_impact"))
     );
     public static final Supplier<SoundEvent> OTW_HEAVY_PUNCH = SOUNDS.register("otw_punch_heavy",
-            () -> new MultiSoundEvent(new ResourceLocation(RotpOTWA.MOD_ID, "otw_punch_heavy"))
+            () -> new SoundEvent(new ResourceLocation(RotpOTWA.MOD_ID, "otw_punch_heavy"))
     );
     public static final Supplier<SoundEvent> OTW_BARRAGE = SOUNDS.register("otw_barrage",
             () -> new SoundEvent(new ResourceLocation(RotpOTWA.MOD_ID, "otw_barrage"))

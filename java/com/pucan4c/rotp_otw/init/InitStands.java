@@ -51,8 +51,8 @@ public class InitStands {
 
     public static final RegistryObject<StandEntityAction> OTW_BARRAGE = ACTIONS.register("otw_barrage",
             () -> new StandEntityMeleeBarrage(new StandEntityMeleeBarrage.Builder()
-                    .barrageHitSound(InitSounds.OTW_BARRAGE)
-                    .standSound(InitSounds.OTW_BARRAGE_HIT)
+                    .barrageHitSound(InitSounds.OTW_BARRAGE_HIT)
+                    .standSound(InitSounds.OTW_BARRAGE)
             )
     );
 
@@ -90,13 +90,13 @@ public class InitStands {
                     .voiceLineWithStandSummoned(InitSounds.DIOVA_TIME_STOP).timeStopSound(InitSounds.OTW_TIME_STOP)
                     .addTimeResumeVoiceLine(InitSounds.DIOVA_TIME_RESUMES, true).addTimeResumeVoiceLine(InitSounds.DIOVA_TIMES_UP, false)
                     .timeResumeSound(InitSounds.OTW_TIME_RESUME)
-                    .shaderEffect(new ResourceLocation(RotpOTWA.MOD_ID, "shaders/post/time_stop_tw_ova.json"), true)
-                    .shaderEffect(new ResourceLocation(RotpOTWA.MOD_ID, "shaders/post/time_stop_tw_ova_old.json"), false)));
+                    .shaderEffect(new ResourceLocation(RotpOTWA.MOD_ID, "shaders/post/time_stop_the_world_ova.json"), true)
+                    .shaderEffect(new ResourceLocation(RotpOTWA.MOD_ID, "shaders/post/time_stop_the_world_ova_old.json"), false)));
 
     public static final RegistryObject<TimeResume> OTW_TIME_RESUME = ACTIONS.register("otw_time_resume",
             () -> new TimeResume(new StandAction.Builder().shiftVariationOf(OTW_TIME_STOP)));
     public static final RegistryObject<TimeStopInstant> OTW_TIME_STOP_BLINK = ACTIONS.register("otw_ts_blink",
-            () -> new TimeStopInstant(new TimeStopInstant.Builder()
+            () -> new TimeStopInstant(new StandAction.Builder()
                     .resolveLevelToUnlock(2).isTrained()
                     .ignoresPerformerStun()
                     .partsRequired(StandInstance.StandPart.MAIN_BODY),

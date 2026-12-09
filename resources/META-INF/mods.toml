@@ -1,0 +1,36 @@
+modLoader="javafml"
+loaderVersion="[36,)"
+license="All rights reserved"
+issueTrackerURL="https://github.com/Pucan4c/RotP-The-World-OVA/issues"
+
+[[mods]]
+    modId="rotp_otw"
+    version="${file.jarVersion}"
+    displayName="RotP: The World (OVA)"
+    logoFile="logo.png"
+    authors="Pucan4c"
+    description='''
+The World from the 1993 JoJo's Bizarre Adventure OVA as a Stand for Ripples of the Past.
+'''
+
+[[dependencies.rotp_otw]]
+    modId="forge"
+    mandatory=true
+    versionRange="[36,)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.rotp_otw]]
+    modId="minecraft"
+    mandatory=true
+    versionRange="[1.16.5,1.17)"
+    ordering="NONE"
+    side="BOTH"
+
+# the addon registers actions/stands into RotP's registries, so RotP has to load first
+[[dependencies.rotp_otw]]
+    modId="jojo"
+    mandatory=true
+    versionRange="[0.2.2,)"
+    ordering="AFTER"
+    side="BOTH"
