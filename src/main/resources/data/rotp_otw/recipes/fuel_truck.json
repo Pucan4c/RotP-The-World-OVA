@@ -24,10 +24,10 @@
   },
   "stand": [
     {
-      "name": "jojo:the_world_ova"
+      "name": "rotp_otw:the_world_ova"
     }
   ],
   "result": {
-    "item": "jojo:fuel_truck"
+    "item": "rotp_otw:fuel_truck"
   }
 }

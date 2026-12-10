@@ -1,0 +1,26 @@
+# Gradle
+.gradle/
+build/
+build-log.txt
+
+# JDK downloaded by build.bat
+.jdk8/
+
+# Minecraft dev run directory
+run/
+
+# IDE
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.settings/
+.classpath
+.project
+bin/
+out/
+
+# OS
+.DS_Store
+Thumbs.db
