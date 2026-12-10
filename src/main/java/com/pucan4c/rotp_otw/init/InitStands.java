@@ -60,7 +60,7 @@ public class InitStands {
             () -> new OTWSmash(new StandEntityHeavyAttack.Builder()
                     .standOffsetFromUser(0, 0.5, -0.5)
                     .punchSound(InitSounds.OTW_HEAVY_PUNCH)
-                    .standPose(StandPose.HEAVY_ATTACK)
+                    .standPose(StandPose.HEAVY_ATTACK_FINISHER)
                     .partsRequired(StandInstance.StandPart.ARMS)
             )
     );
