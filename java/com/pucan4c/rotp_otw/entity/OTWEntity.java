@@ -3,7 +3,6 @@ package com.pucan4c.rotp_otw.entity;
 import com.pucan4c.rotp_otw.init.InitSounds;
 import com.github.standobyte.jojo.capability.entity.PlayerUtilCapProvider;
 import com.github.standobyte.jojo.capability.world.TimeStopHandler;
-import com.github.standobyte.jojo.capability.world.WorldUtilCapProvider;
 import com.github.standobyte.jojo.entity.itemprojectile.KnifeEntity;
 import com.github.standobyte.jojo.entity.stand.StandEntity;
 import com.github.standobyte.jojo.entity.stand.StandEntityType;
@@ -60,14 +59,6 @@ public class OTWEntity extends StandEntity {
             if (!playerUser.abilities.instabuild) {
                 knivesStack.shrink(standKnives);
             }
-
-
-
-            world.getCapability(WorldUtilCapProvider.CAPABILITY).map(cap ->
-            cap.getTimeStopHandler().userStoppedTime(playerUser)).get().ifPresent(timeStop -> {
-        if (timeStop.getStartingTicks() == 100 && timeStop.getTicksLeft() > 50 && timeStop.getTicksLeft() <= 80) {
-                }
-        });
         }
     }
 }
