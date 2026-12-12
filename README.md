@@ -6,5 +6,5 @@
 
 ## Требования
 | Minecraft | 1.16.5 |
-| Forge | 36.x (собирается на 36.2.34) |
+| Forge | 36.x |
 | Ripples of the Past (`jojo`) | 0.2.2+ |
