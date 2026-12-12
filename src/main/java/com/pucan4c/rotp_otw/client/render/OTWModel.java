@@ -894,7 +894,7 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
         if (this.kickBarrageAnim != null
                 && entity.getStandPose() == OTWKickBarrage.KICK_BARRAGE
                 && entity.getCurrentTaskPhase().map(phase -> phase == StandEntityAction.Phase.PERFORM).orElse(false)) {
-            this.kickBarrageAnim.addSwings(entity, entity.getPunchingHand(), this.ticks);
+            this.kickBarrageAnim.addSwings(entity, HandSide.RIGHT, this.ticks);
         }
     }
 
