@@ -5,10 +5,16 @@ on:
     branches: [ main, master ]
   pull_request:
   workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Optional: also publish build/libs/*.jar as assets of this tag"
+        required: false
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -34,3 +40,10 @@ jobs:
           name: RotP-The-World-OVA
           path: build/libs/*.jar
           if-no-files-found: error
+
+      - name: Publish release assets
+        if: inputs.release_tag != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.release_tag }}
+        run: gh release upload "$TAG" build/libs/*.jar --clobber

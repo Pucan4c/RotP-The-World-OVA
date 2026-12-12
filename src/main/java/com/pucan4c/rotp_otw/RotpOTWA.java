@@ -28,6 +28,8 @@ public class RotpOTWA {
     }
 
     private void commonSetup(FMLCommonSetupEvent event) {
+        // Capabilities must be registered, otherwise their providers (attached to every LivingEntity)
+        // hold a null Capability instance and crash with a NullPointerException on world load.
         CapabilityHandler.registerCapabilities();
     }
 
