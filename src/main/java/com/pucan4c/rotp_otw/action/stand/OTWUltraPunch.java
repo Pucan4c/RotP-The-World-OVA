@@ -39,7 +39,9 @@ public class OTWUltraPunch extends StandEntityHeavyAttack {
                 .addKnockback(14F)
                 .knockbackXRot(-2)
                 .disableBlocking((float) stand.getProximityRatio(target) - 0.25F)
-                .impactSound(InitSounds.OTW_PUNCH_HEAVY);
+                // The DIE! punch has its own impact sound (the base class used to force
+                // OTW_PUNCH_HEAVY here, which silently overrode the builder setting).
+                .impactSound(InitSounds.OTW_ULTRA_PUNCH);
     }
 
     @Override

@@ -45,7 +45,7 @@ public class InitStands {
     );
 
     public static final RegistryObject<StandEntityAction> OTW_PUNCH = ACTIONS.register("otw_punch",
-            () -> new StandEntityLightAttack(new StandEntityLightAttack.Builder()
+            () -> new OTWLightAttack(new StandEntityLightAttack.Builder()
                     .punchSound(InitSounds.OTW_PUNCH)
             )
     );
