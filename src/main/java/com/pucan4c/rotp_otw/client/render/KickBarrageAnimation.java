@@ -5,6 +5,7 @@ import com.github.standobyte.jojo.client.render.entity.model.stand.StandEntityMo
 import com.github.standobyte.jojo.client.render.entity.pose.IModelPose;
 import com.github.standobyte.jojo.client.render.entity.pose.anim.barrage.BarrageSwingsHolder;
 import com.github.standobyte.jojo.client.render.entity.pose.anim.barrage.StandTwoHandedBarrageAnimation;
+import com.pucan4c.rotp_otw.action.stand.OTWKickBarrage;
 import com.pucan4c.rotp_otw.entity.OTWEntity;
 
 import net.minecraft.client.renderer.model.ModelRenderer;
@@ -19,6 +20,12 @@ public class KickBarrageAnimation extends StandTwoHandedBarrageAnimation<OTWEnti
 
     public KickBarrageAnimation(StandEntityModel<OTWEntity> model, IModelPose<OTWEntity> loop, IModelPose<OTWEntity> recovery) {
         super(model, loop, recovery);
+    }
+
+    // One kick takes twice as long as a punch of the arm barrage.
+    @Override
+    protected float getLoopLen() {
+        return OTWKickBarrage.KICK_ANIM_LOOP_LEN;
     }
 
     @Override

@@ -84,7 +84,8 @@ public class InitStands {
                     .standPose(StandPose.HEAVY_ATTACK)
                     .partsRequired(StandInstance.StandPart.ARMS)
                     .setFinisherVariation(OTW_SMASH)
-                    .shiftVariationOf(OTW_BARRAGE).shiftVariationOf(OTW_PUNCH)
+                    // Shift + any melee attack throws the heavy punch instead of that attack.
+                    .shiftVariationOf(OTW_PUNCH).shiftVariationOf(OTW_BARRAGE).shiftVariationOf(OTW_KICK_BARRAGE)
             )
     );
 
