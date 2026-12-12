@@ -33,12 +33,11 @@ public class InitStands {
     
  // ======================================== The World Ova ========================================
     public static final RegistryObject<StandEntityHeavyAttack> OTW_ULTRA_PUNCH = ACTIONS.register("otw_ultra_punch",
-         // 16 ticks of holding + 10 of windup = the punch lands 26 ticks after the click,
-         // just after the diova_die voice line (~20 ticks) ends.
          () -> new OTWUltraPunch(new StandEntityHeavyAttack.Builder().holdToFire(16, false).staminaCost(350)
                     .resolveLevelToUnlock(3)
                     .standOffsetFromUser(-0.15, 0.75, 0)
                     .cooldown(200)
+                    .punchSound(InitSounds.OTW_ULTRA_PUNCH)
                     .standPose(OTWUltraPunch.ULTRA_PUNCH)
                     .shout(InitSounds.DIOVA_DIE)
                     .partsRequired(StandInstance.StandPart.ARMS))
