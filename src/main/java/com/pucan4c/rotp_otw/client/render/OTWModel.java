@@ -949,8 +949,7 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
                 RotationAngle.fromDegrees(leftLowerLeg,       7.5F,        0F,         0F),
                 RotationAngle.fromDegrees(rightLeg,      6.8105F, -11.29238F,  10.64142F),
                 RotationAngle.fromDegrees(rightLowerLeg,       20F,        0F,         0F)
-        }).setAdditionalAnim((rotationAmount, entity, ticks, yRotOffsetRad, xRotRad) ->
-                withStandingRise(rotationAmount, 0.0F));
+        });
     }
 
     @Override
@@ -965,21 +964,7 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
                 RotationAngle.fromDegrees(leftLowerLeg,       12.5F,        0F,         0F),
                 RotationAngle.fromDegrees(rightLeg,      9.25814F, -8.80988F,  10.94133F),
                 RotationAngle.fromDegrees(rightLowerLeg,       25F,        0F,         0F)
-        }).setAdditionalAnim((rotationAmount, entity, ticks, yRotOffsetRad, xRotRad) ->
-                withStandingRise(rotationAmount, 0.75F));
-    }
-
-    // The "idle" clip of the base mod also makes the whole stand bob up and down: its root
-    // part goes 0.75 of a pixel up at 2 s and the same amount down at 6 s of the 8 s loop.
-    // The legacy animator knows nothing about that, so the offset is applied by hand while
-    // the idle pose is being blended in. The blend comes from the idle loop transition,
-    // which keeps it at 1 for the whole time - so the stand just follows the sine.
-    private void withStandingRise(float blend, float phase) {
-        if (root == null) {
-            return;
-        }
-        float rise = 0.75F * MathHelper.sin((ticks + phase) * (float) Math.PI / 2.0F);
-        root.y -= rise * blend;
+        });
     }
 
     @Override
