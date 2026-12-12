@@ -41,7 +41,7 @@ public class InitStands {
     public static final RegistryObject<StandEntityAction> OTW_PUNCH = ACTIONS.register("otw_punch",
             () -> new StandEntityLightAttack(new StandEntityLightAttack.Builder()
                     .punchSound(InitSounds.OTW_PUNCH)));
-
+    ////......
     public static final RegistryObject<StandEntityHeavyAttack> OTW_ULTRA_PUNCH = ACTIONS.register("otw_ultra_punch",
          () -> new OTWUltraPunch(new StandEntityHeavyAttack.Builder().holdToFire(16, false).staminaCost(350)
                     .resolveLevelToUnlock(3)
