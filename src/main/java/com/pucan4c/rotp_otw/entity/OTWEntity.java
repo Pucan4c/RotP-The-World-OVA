@@ -24,9 +24,11 @@ import net.minecraft.world.World;
 public class OTWEntity extends StandEntity {
     // The key times of the regular The World's timeStop animation: the cast fires at
     // 1.0 s of a 2.2 s clip, so the arms come down over the next 1.2 s (24 ticks) and the
-    // last keyframe blends the stand back into its idle pose.
+    // last keyframe blends the stand back into its idle pose. The blend itself is kept
+    // short (6 ticks instead of the original 20) so the stand reaches its idle pose - and
+    // the head starts following the cursor - right after the arms are back down.
     private static final int TIME_STOP_HOLD_TICKS = 24;
-    private static final int TIME_STOP_RECOVERY_TICKS = 20;
+    private static final int TIME_STOP_RECOVERY_TICKS = 6;
 
     public OTWEntity(StandEntityType<OTWEntity> type, World world) {
         super(type, world);
