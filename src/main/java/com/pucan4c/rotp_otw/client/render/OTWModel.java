@@ -557,7 +557,7 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
         super.setupAnim(entity, walkAnimPos, walkAnimSpeed, ticks, yRotationOffset, xRotation);
 
         if (entity != null && entity.getStandPose() == StandPose.HEAVY_ATTACK_FINISHER) {
-            attachHeadToFlippingBody();
+            applyFinisherFlip();
         }
 
         // 16 model units are one block and +y goes down in this rig (the feet sit at y 24),
@@ -568,30 +568,49 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
         }
     }
 
-    // The head of this model is a root part of its own, it does not follow the torso. During
-    // the somersault of the finisher that is very visible: the body turns a full circle and
-    // the head would just stand there. So the head is pinned to the neck here, using the
-    // rotation the pose has already put on the body and the upper part - the head turns
-    // around the hips exactly with them, and it comes back on its own once the flip is over.
-    private void attachHeadToFlippingBody() {
-        // The upper part hangs off the hips at (0, 12, 0); in this model y grows downwards,
-        // so the neck is 12 units up the local axis from there.
-        float xRad = body.xRot + upperPart.xRot;
-        float zRad = body.zRot + upperPart.zRot;
-        float cosX = MathHelper.cos(xRad);
-        float sinX = MathHelper.sin(xRad);
-        float cosZ = MathHelper.cos(zRad);
-        float sinZ = MathHelper.sin(zRad);
+    // The OVA head is a root part of its own, it does not follow the torso. During the
+    // somersault of the finisher that is very visible: the body turns a full circle and the
+    // head would either stay behind or be dragged around its own axis. So during the
+    // finisher the head is put back on the neck every frame:
+    //   * its position is the point where the neck of the torso actually ends up - the hips
+    //     at (0, 12, 0) rotated by the body, plus the neck offset rotated by the body and
+    //     the upper part together;
+    //   * its rotation is that same combined rotation, so it is turned over with the torso
+    //     instead of spinning on its own.
+    // The body itself rotates around its own pivot, which in this rig sits on the neck line,
+    // so the whole stand is shifted by the opposite of the hips' displacement - otherwise the
+    // somersault would turn around the head. On top of that the stand rises off the ground
+    // while it is upside down, so the head does not sweep through the floor.
+    private static final float FINISHER_JUMP_HEIGHT = 6.0F;
 
-        head.x = -12.0F * sinZ * cosX;
-        head.y = 12.0F - 12.0F * cosZ * cosX;
-        head.z = 12.0F * sinX;
+    private void applyFinisherFlip() {
+        float bodyX = body.xRot;
+        float bodyZ = body.zRot;
+        float upperX = bodyX + upperPart.xRot;
+        float upperZ = bodyZ + upperPart.zRot;
+        float cosBodyX = MathHelper.cos(bodyX);
+        float cosUpperX = MathHelper.cos(upperX);
 
-        // The head is turned over with the body as a whole, so it keeps its pose rotation
-        // relative to the torso - no extra tilt, otherwise it would lag half a turn behind.
-        head.xRot = xRad;
+        // Where the hips are after the body rotation, and where the neck ends up from there.
+        float hipsX = -12.0F * cosBodyX * MathHelper.sin(bodyZ);
+        float hipsY = 12.0F * cosBodyX * MathHelper.cos(bodyZ);
+        float hipsZ = 12.0F * MathHelper.sin(bodyX);
+        head.x = hipsX + 12.0F * cosUpperX * MathHelper.sin(upperZ);
+        head.y = hipsY - 12.0F * cosUpperX * MathHelper.cos(upperZ);
+        head.z = hipsZ - 12.0F * MathHelper.sin(upperX);
+        // Turned over together with the torso, keeping the pose rotation of the head.
+        head.xRot = upperX;
         head.yRot = 0.0F;
-        head.zRot = zRad;
+        head.zRot = upperZ;
+
+        if (root != null) {
+            // Keep the hips in place instead of letting the body pivot around the neck line.
+            root.x -= hipsX;
+            root.y += 12.0F - hipsY;
+            root.z -= hipsZ;
+            // ... and jump: at 90 degrees of the flip the stand is at the top of the arc.
+            root.y -= FINISHER_JUMP_HEIGHT * Math.abs(MathHelper.sin(bodyX));
+        }
     }
 
     private static RotationAngle[] concat(RotationAngle[] first, RotationAngle[] second) {
