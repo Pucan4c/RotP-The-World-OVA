@@ -27,11 +27,13 @@ public class OTWEntity extends StandEntity {
     // last keyframe blends the stand back into its idle pose. The blend itself is kept
     // short (6 ticks instead of the original 20) so the stand reaches its idle pose - and
     // the head starts following the cursor - right after the arms are back down.
-    // The tail of the clip - the arms coming back down - is half of the 24 ticks of the
-    // original, so it plays twice as fast and the stand settles into its idle pose (and
-    // starts following the cursor with its head) in 12 ticks instead of 24.
-    private static final int TIME_STOP_PERFORM_TICKS = 12;
-    private static final int TIME_STOP_HOLD_TICKS = 8;
+    // The animation itself plays at the exact speed of the regular The World: the cast is
+    // the whole 1.0 s windup and the arms come back down over the 24 ticks of the original
+    // clip. Only the very last blend - the keyframe that takes the stand out of the clip
+    // and into the idle pose - is shorter, 6 ticks instead of 20, so the stand does not
+    // spend a second gliding into its idle pose.
+    private static final int TIME_STOP_PERFORM_TICKS = 24;
+    private static final int TIME_STOP_HOLD_TICKS = 0;
     private static final int TIME_STOP_RECOVERY_TICKS = 6;
 
     public OTWEntity(StandEntityType<OTWEntity> type, World world) {
