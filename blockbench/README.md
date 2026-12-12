@@ -40,7 +40,7 @@ Blockbench 4.x → **File → Open Model** → `the_world_ova.bbmodel`.
 | `barrage` | обычный барраж руками |
 | `kickBarrage` | барраж ногами (поза `OTWKickBarrage.KICK_BARRAGE`) |
 | `heavyPunch` | тяжёлый удар |
-| `finisherPunch` | финишер smash (кувырок + удар ногой сверху) |
+| `finisherPunch` | финишер smash (кувырок + удар сверху прямой ногой) |
 | `timeStop` | тайм-стоп |
 | `timeBreaker` | DIE! (поза `OTWUltraPunch.ULTRA_PUNCH`) |
 | `summon1`, `summon2`, … | появление стенда |
@@ -57,3 +57,5 @@ Blockbench 4.x → **File → Open Model** → `the_world_ova.bbmodel`.
   голову надо анимировать вместе с ним.
 - `root` — кость над всем стендом; в оригинальном `idle` The World она покачивается
   на ±0.75 px, это и есть «дыхание» стойки.
+- В финишере `head` крутится вместе с `body` (в моде голова — отдельная корневая часть,
+  код переносит её по формуле шеи; в Blockbench просто повторяй поворот корпуса).
