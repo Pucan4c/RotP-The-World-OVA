@@ -14,6 +14,7 @@ import com.github.standobyte.jojo.power.impl.stand.type.EntityStandType;
 import com.github.standobyte.jojo.power.impl.stand.type.StandType;
 import com.pucan4c.rotp_otw.RotpOTWA;
 import com.pucan4c.rotp_otw.action.stand.*;
+import com.pucan4c.rotp_otw.action.stand.OTWFlipSmash;
 import com.pucan4c.rotp_otw.action.stand.OTWSmash;
 
 import com.github.standobyte.jojo.action.stand.TimeResume;
@@ -61,7 +62,7 @@ public class InitStands {
                     .partsRequired(StandInstance.StandPart.LEGS)));
 
     public static final RegistryObject<StandEntityHeavyAttack> OTW_SMASH = ACTIONS.register("otw_smash",
-            () -> new OTWSmash(new StandEntityHeavyAttack.Builder()
+            () -> new OTWFlipSmash(new StandEntityHeavyAttack.Builder()
                     .standOffsetFromUser(0, 0.5, -0.5)
                     .punchSound(InitSounds.OTW_HEAVY_PUNCH)
                     .standPose(StandPose.HEAVY_ATTACK_FINISHER)

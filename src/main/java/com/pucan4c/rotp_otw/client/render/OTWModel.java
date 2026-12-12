@@ -556,12 +556,42 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
             float yRotationOffset, float xRotation) {
         super.setupAnim(entity, walkAnimPos, walkAnimSpeed, ticks, yRotationOffset, xRotation);
 
+        if (entity != null && entity.getStandPose() == StandPose.HEAVY_ATTACK_FINISHER) {
+            attachHeadToFlippingBody();
+        }
+
         // 16 model units are one block and +y goes down in this rig (the feet sit at y 24),
         // so pushing the root down is just adding to its y. The root is restored together
         // with the rest of the pose every frame, so the offset does not stack up.
         if (entity != null && entity.getStandPose() == StandPose.BLOCK && root != null) {
             root.y += BLOCK_DROP_ROOT_Y;
         }
+    }
+
+    // The head of this model is a root part of its own, it does not follow the torso. During
+    // the somersault of the finisher that is very visible: the body turns a full circle and
+    // the head would just stand there. So the head is pinned to the neck here, using the
+    // rotation the pose has already put on the body and the upper part - the head turns
+    // around the hips exactly with them, and it comes back on its own once the flip is over.
+    private void attachHeadToFlippingBody() {
+        // The upper part hangs off the hips at (0, 12, 0); in this model y grows downwards,
+        // so the neck is 12 units up the local axis from there.
+        float xRad = body.xRot + upperPart.xRot;
+        float zRad = body.zRot + upperPart.zRot;
+        float cosX = MathHelper.cos(xRad);
+        float sinX = MathHelper.sin(xRad);
+        float cosZ = MathHelper.cos(zRad);
+        float sinZ = MathHelper.sin(zRad);
+
+        head.x = -12.0F * sinZ * cosX;
+        head.y = 12.0F - 12.0F * cosZ * cosX;
+        head.z = 12.0F * sinX;
+
+        // The head is turned over with the body as a whole, so it keeps its pose rotation
+        // relative to the torso - no extra tilt, otherwise it would lag half a turn behind.
+        head.xRot = xRad;
+        head.yRot = 0.0F;
+        head.zRot = zRad;
     }
 
     private static RotationAngle[] concat(RotationAngle[] first, RotationAngle[] second) {
@@ -701,12 +731,11 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
                 .build(idlePose));
 
         // The finisher is no longer the spin kick of the regular The World: the stand jumps
-        // into a forward somersault and comes down with a kick from above. The flip is the
-        // body turning a full 360 degrees around its x axis, the head is tilted forward
-        // through it, and the landing frame puts the kicking leg straight down onto the
-        // target. The heels are what hits, so the body drops low at the end.
+        // into a forward somersault and comes down with a straight-legged kick from above.
+        // The head of this model is a separate root part, it does not follow the body by
+        // itself, so through the whole flip it is carried around the hips together with the
+        // torso (see attachHeadToFlippingBody below).
         ModelPose<OTWEntity> flipCrouch = new ModelPose<>(new RotationAngle[] {
-                RotationAngle.fromDegrees(head, 25.0F, 0.0F, 0.0F),
                 RotationAngle.fromDegrees(body, 30.0F, 0.0F, 0.0F),
                 RotationAngle.fromDegrees(upperPart, 15.0F, 0.0F, 0.0F),
                 RotationAngle.fromDegrees(leftArm, -50.0F, 0.0F, -25.0F),
@@ -718,10 +747,8 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
                 RotationAngle.fromDegrees(rightLeg, -55.0F, 0.0F, 0.0F),
                 RotationAngle.fromDegrees(rightLowerLeg, 85.0F, 0.0F, 0.0F)
         });
-        // The flip itself: the body has turned 170 degrees forward and the legs are tucked
-        // in, which is the frame the somersault reads from.
+        // Halfway through the flip: the body is upside down and the legs are tucked in.
         ModelPose<OTWEntity> flipAirborne = new ModelPose<>(new RotationAngle[] {
-                RotationAngle.fromDegrees(head, 60.0F, 0.0F, 0.0F),
                 RotationAngle.fromDegrees(body, 170.0F, 0.0F, 0.0F),
                 RotationAngle.fromDegrees(upperPart, 20.0F, 0.0F, 0.0F),
                 RotationAngle.fromDegrees(leftArm, -85.0F, 0.0F, -20.0F),
@@ -733,9 +760,8 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
                 RotationAngle.fromDegrees(rightLeg, -70.0F, 0.0F, 0.0F),
                 RotationAngle.fromDegrees(rightLowerLeg, 100.0F, 0.0F, 0.0F)
         });
-        // Coming out of the flip, the right leg starts to reach down for the target.
+        // Coming out of the flip the right leg is already on its way down, still bent.
         ModelPose<OTWEntity> flipWindUp = new ModelPose<>(new RotationAngle[] {
-                RotationAngle.fromDegrees(head, 20.0F, 0.0F, 0.0F),
                 RotationAngle.fromDegrees(body, 330.0F, 0.0F, 0.0F),
                 RotationAngle.fromDegrees(upperPart, 10.0F, 0.0F, 0.0F),
                 RotationAngle.fromDegrees(leftArm, -30.0F, 0.0F, -35.0F),
@@ -744,28 +770,30 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
                 RotationAngle.fromDegrees(rightForeArm, -55.0F, 0.0F, -15.0F),
                 RotationAngle.fromDegrees(leftLeg, 10.0F, 0.0F, 0.0F),
                 RotationAngle.fromDegrees(leftLowerLeg, 25.0F, 0.0F, 0.0F),
-                RotationAngle.fromDegrees(rightLeg, -55.0F, 0.0F, 0.0F),
-                RotationAngle.fromDegrees(rightLowerLeg, 40.0F, 0.0F, 0.0F)
+                RotationAngle.fromDegrees(rightLeg, -50.0F, 0.0F, 0.0F),
+                RotationAngle.fromDegrees(rightLowerLeg, 35.0F, 0.0F, 0.0F)
         });
-        // The heel comes down: the body has finished the full turn and the right leg is
-        // straight, driven down at the target.
+        // The kick: the flip has finished and the right leg is snapped out straight, so the
+        // heel comes down on the target from above, with the whole body hanging over it.
         ModelPose<OTWEntity> flipAxeKick = new ModelPose<>(new RotationAngle[] {
-                RotationAngle.fromDegrees(head, 0.0F, 0.0F, 0.0F),
                 RotationAngle.fromDegrees(body, 360.0F, 0.0F, 0.0F),
                 RotationAngle.fromDegrees(upperPart, 0.0F, 0.0F, 0.0F),
                 RotationAngle.fromDegrees(leftArm, -20.0F, 0.0F, -45.0F),
                 RotationAngle.fromDegrees(leftForeArm, -40.0F, 0.0F, 20.0F),
                 RotationAngle.fromDegrees(rightArm, -20.0F, 0.0F, 45.0F),
                 RotationAngle.fromDegrees(rightForeArm, -40.0F, 0.0F, -20.0F),
-                RotationAngle.fromDegrees(leftLeg, 15.0F, 0.0F, 0.0F),
-                RotationAngle.fromDegrees(leftLowerLeg, 35.0F, 0.0F, 0.0F),
-                RotationAngle.fromDegrees(rightLeg, 0.0F, 0.0F, 0.0F),
+                RotationAngle.fromDegrees(leftLeg, 8.0F, 0.0F, -6.0F),
+                RotationAngle.fromDegrees(leftLowerLeg, 30.0F, 0.0F, 0.0F),
+                // straight out of the hip: the kick is made with a straight leg
+                RotationAngle.fromDegrees(rightLeg, -55.0F, 0.0F, 0.0F),
                 RotationAngle.fromDegrees(rightLowerLeg, 0.0F, 0.0F, 0.0F)
         });
         actionAnim.put(StandPose.HEAVY_ATTACK_FINISHER, new PosedActionAnimation.Builder<OTWEntity>()
+                // The whole flip is the windup, so it plays over the full windup of the heavy
+                // attack instead of being squeezed into the last frames of it.
                 .addPose(StandEntityAction.Phase.WINDUP, new ModelPoseTransitionMultiple.Builder<>(idlePose)
-                        .addPose(0.35F, flipCrouch)
-                        .addPose(0.7F, flipAirborne)
+                        .addPose(0.25F, flipCrouch)
+                        .addPose(0.6F, flipAirborne)
                         .build(flipWindUp))
                 .addPose(StandEntityAction.Phase.PERFORM, new ModelPoseTransition<>(flipWindUp, flipAxeKick)
                         .setEasing(pr -> pr * pr * pr))
