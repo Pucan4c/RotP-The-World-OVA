@@ -3,6 +3,9 @@ package com.pucan4c.rotp_otw.client.render;
 import com.pucan4c.rotp_otw.action.stand.*;
 import com.pucan4c.rotp_otw.entity.OTWEntity;
 import com.github.standobyte.jojo.action.stand.StandEntityAction;
+import com.github.standobyte.jojo.action.stand.TheWorldTSHeavyAttack;
+import com.github.standobyte.jojo.action.stand.TimeStop;
+import com.github.standobyte.jojo.client.render.entity.pose.IModelPose;
 import com.github.standobyte.jojo.client.render.entity.pose.ModelPoseTransition;
 import com.github.standobyte.jojo.client.render.entity.model.stand.HumanoidStandModel;
 import com.github.standobyte.jojo.client.render.MeshModelBox;
@@ -10,6 +13,7 @@ import com.github.standobyte.jojo.client.render.entity.pose.ModelPose;
 import com.github.standobyte.jojo.client.render.entity.pose.ModelPoseTransitionMultiple;
 import com.github.standobyte.jojo.client.render.entity.pose.RotationAngle;
 import com.github.standobyte.jojo.client.render.entity.pose.anim.PosedActionAnimation;
+import com.github.standobyte.jojo.entity.stand.StandEntity;
 import com.github.standobyte.jojo.entity.stand.StandPose;
 
 import net.minecraft.client.renderer.model.ModelRenderer;
@@ -18,6 +22,7 @@ import net.minecraft.util.HandSide;
 import net.minecraft.util.math.vector.Vector3f;
 
 public class OTWModel extends HumanoidStandModel<OTWEntity> {
+    private KickBarrageAnimation kickBarrageAnim;
     private final ModelRenderer headpiece;
     private final ModelRenderer leftCable;
     private final ModelRenderer rightCable;
@@ -173,20 +178,6 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
         .buildCube().addCube(faceLeftNew);
         
 
-        leftCable = new ModelRenderer(this);
-        leftCable.setPos(1.25F, -3.3F, 0.25F);
-        head.addChild(leftCable);
-        setRotationAngle(leftCable, 0.0873F, 0.1309F, -1.2217F);
-        leftCable.texOffs(13, 16).addBox(-0.5F, 0.0F, 0.0F, 1.0F, 4.0F, 5.0F, 0.0F, true);
-        leftCable.texOffs(13, 25).addBox(-0.5F, 1.0F, 1.0F, 1.0F, 2.0F, 3.0F, 0.0F, true);
-
-        rightCable = new ModelRenderer(this);
-        rightCable.setPos(-1.25F, -3.3F, 0.25F);
-        head.addChild(rightCable);
-        setRotationAngle(rightCable, 0.0873F, -0.1309F, 1.2217F);
-        rightCable.texOffs(0, 16).addBox(-0.5F, 0.0F, 0.0F, 1.0F, 4.0F, 5.0F, 0.0F, false);
-        rightCable.texOffs(0, 25).addBox(-0.5F, 1.0F, 1.0F, 1.0F, 2.0F, 3.0F, 0.0F, false);
-
         heartSmallHead = new ModelRenderer(this);
         heartSmallHead.setPos(0.0F, 0.55F, -4.0F);
         head.addChild(heartSmallHead);
@@ -228,6 +219,21 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
         torso.texOffs(24, 73).addBox(-2.5F, 4.0F, -2.3F, 5.0F, 6.0F, 1.0F, 0.0F, false);
         torso.texOffs(9, 80).addBox(0.6F, 1.0F, 2.0F, 2.0F, 5.0F, 2.0F, 0.1F, true);
         torso.texOffs(0, 80).addBox(-2.6F, 1.0F, 2.0F, 2.0F, 5.0F, 2.0F, 0.1F, false);
+
+        // Tubes run from the back of the torso up into the helmet, same as the original OVA model.
+        leftCable = new ModelRenderer(this);
+        leftCable.setPos(1.5F, 2.25F, 1.25F);
+        torso.addChild(leftCable);
+        setRotationAngle(leftCable, -0.1138F, 0.1137F, 0.4731F);
+        leftCable.texOffs(9, 35).addBox(-0.5F, -5.5F, -0.5F, 1.0F, 6.0F, 3.0F, 0.0F, false);
+        leftCable.texOffs(10, 44).addBox(-0.5F, -4.5F, -0.5F, 1.0F, 5.0F, 2.0F, 0.0F, false);
+
+        rightCable = new ModelRenderer(this);
+        rightCable.setPos(-1.5F, 2.25F, 1.25F);
+        torso.addChild(rightCable);
+        setRotationAngle(rightCable, -0.1138F, -0.1137F, -0.4731F);
+        rightCable.texOffs(9, 35).addBox(-0.5F, -5.5F, -0.5F, 1.0F, 6.0F, 3.0F, 0.0F, true);
+        rightCable.texOffs(10, 44).addBox(-0.5F, -4.5F, -0.5F, 1.0F, 5.0F, 2.0F, 0.0F, true);
 
         beltRight = new ModelRenderer(this);
         beltRight.setPos(-2.0F, 10.35F, 0.0F);
@@ -478,6 +484,7 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
         new RotationAngle[] {
                     RotationAngle.fromDegrees(head,                10F,      0.0F,       0.0F),
                     RotationAngle.fromDegrees(body,              -7.5F,      0.0F,       0.0F),
+                    RotationAngle.fromDegrees(upperPart,          0.0F,      0.0F,       0.0F),
                     RotationAngle.fromDegrees(leftArm,      -95.32024F, 60.25015F, -77.70242F),
                     RotationAngle.fromDegrees(leftForeArm,  -29.51816F,  4.75113F,  11.57518F),
                     RotationAngle.fromDegrees(rightArm,     -76.44906F, -62.3513F,  68.35546F),
@@ -490,6 +497,7 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
             new RotationAngle[] {
                     RotationAngle.fromDegrees(head,                15F,       0.0F,      0.0F),
                     RotationAngle.fromDegrees(body,               0.0F,       0.0F,      0.0F),
+                    RotationAngle.fromDegrees(upperPart,          0.0F,       0.0F,      0.0F),
                     RotationAngle.fromDegrees(leftArm,            0.0F,       0.0F,      -20F),
                     RotationAngle.fromDegrees(leftForeArm,  -14.46169F,  30.24394F,  7.03197F),
                     RotationAngle.fromDegrees(rightArm,           0.0F,       0.0F,       20F),
@@ -500,17 +508,9 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
                     RotationAngle.fromDegrees(rightLowerLeg,     12.5F,       0.0F,      0.0F)
             },
             new RotationAngle[] {
-                    RotationAngle.fromDegrees(leftArm,          0.0F,    -30F,     -50F),
-                    RotationAngle.fromDegrees(leftForeArm,      0.0F,   67.5F,      55F),
-                    RotationAngle.fromDegrees(rightArm,         0.0F,     30F,      75F),
-                    RotationAngle.fromDegrees(rightForeArm,     0.0F,  -67.5F,     -55F),
-                    RotationAngle.fromDegrees(leftLeg,          0.0F,    0.0F,     -10F),
-                    RotationAngle.fromDegrees(rightLeg,         -25F,    0.0F,      10F),
-                    RotationAngle.fromDegrees(rightLowerLeg,     60F,    0.0F,     0.0F)
-            },
-            new RotationAngle[] {
                     RotationAngle.fromDegrees(head,            -27.5F,       0.0F,       0.0F),
                     RotationAngle.fromDegrees(body,                5F,       -20F,       0.0F),
+                    RotationAngle.fromDegrees(upperPart,         -10F,       0.0F,       0.0F),
                     RotationAngle.fromDegrees(heartLargeAbdomen, -20F,       0.0F,       0.0F),
                     RotationAngle.fromDegrees(leftArm,     -43.97549F, -65.19239F,   0.91047F),
                     RotationAngle.fromDegrees(leftForeArm,       -25F,       0.0F,       0.0F),
@@ -526,45 +526,66 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
 
     @Override
     protected void initActionPoses() {
-        ModelPose<OTWEntity> heavyPunchPose1 = new ModelPose<>(new RotationAngle[] {
-                RotationAngle.fromDegrees(leftArm,      -25.05388F, -65.90872F, -98.34827F),
-                RotationAngle.fromDegrees(leftForeArm,        0.0F,       0.0F, 47.5F),
-                RotationAngle.fromDegrees(rightArm,      -6.19998F, -38.53555F, 29.64428F),
-                RotationAngle.fromDegrees(rightForeArm, -29.97748F,   6.22086F, -8.2063F),
-                RotationAngle.fromDegrees(leftLeg,             15F,       0.0F, -7.5F),
-                RotationAngle.fromDegrees(leftLowerLeg,      27.5F,       0.0F, 0.0F),
-                RotationAngle.fromDegrees(rightLeg,           0.0F,        10f, 5f),
-                RotationAngle.fromDegrees(rightLowerLeg,     27.5F,       0.0F, 0.0F)
-        });
 
-        ModelPose<OTWEntity> heavyPunchPose2 = new ModelPose<>(new RotationAngle[] {
-                RotationAngle.fromDegrees(head,              0.0F,       0.0F,       0.0F),
-                RotationAngle.fromDegrees(body,           12.5F,      -30F,       0.0F),
-                RotationAngle.fromDegrees(upperPart,         0.0F,       0.0F,       0.0F),
-                RotationAngle.fromDegrees(leftArm,     -34.24826F, -63.42352F, -88.17762F),
-                RotationAngle.fromDegrees(leftForeArm,       -30F,       0.0F,        75F),
-                RotationAngle.fromDegrees(rightArm,    -53.13117F,   6.27305F,  50.56617F),
-                RotationAngle.fromDegrees(rightForeArm,-82.47748F,   6.22086F,   -8.2063F),
-                RotationAngle.fromDegrees(leftLeg,      18.41527F,   -19.291F, -12.88152F),
-                RotationAngle.fromDegrees(rightLeg,          0.0F,       -10F,         5F),
-                RotationAngle.fromDegrees(rightLowerLeg,    22.5F,       0.0F,       0.0F)
-        });
-        ModelPose<OTWEntity> heavyPunchPose3 = new ModelPose<>(new RotationAngle[] {
+        // Time stop: the same keyframes as the regular The World's timeStop animation
+        // (arms thrown wide, body arched back, legs kicked up).
+        ModelPose<OTWEntity> timeStopPose1 = new ModelPose<>(new RotationAngle[] {
+                RotationAngle.fromDegrees(head, 0.0F, 0.0F, 0.0F),
                 RotationAngle.fromDegrees(body, 0.0F, 0.0F, 0.0F),
-                RotationAngle.fromDegrees(upperPart, 0.0F, 37.5F, 0.0F),
-                RotationAngle.fromDegrees(leftArm, -62.22436F, -20.36472F, -55.76905F),
-                RotationAngle.fromDegrees(leftForeArm, -20.65293F, 7.14496F, 15.48416F),
-                RotationAngle.fromDegrees(rightArm, -30.73169F, 22.99966F, 58.35394F),
-                RotationAngle.fromDegrees(rightForeArm, 0.0F, 0.0F, -2.5F)
+                RotationAngle.fromDegrees(leftArm, -22.86391F, -8.09319F, -35.00787F),
+                RotationAngle.fromDegrees(leftForeArm, -59.67536F, 0.17945F, 23.44785F),
+                RotationAngle.fromDegrees(rightArm, -14.65807F, 8.17874F, 48.15518F),
+                RotationAngle.fromDegrees(rightForeArm, -54.85241F, 3.74423F, -34.28456F),
+                RotationAngle.fromDegrees(leftLeg, -27.5F, -12.5F, 0.0F),
+                RotationAngle.fromDegrees(leftLowerLeg, 57.5F, 0.0F, 0.0F),
+                RotationAngle.fromDegrees(rightLeg, -25.85102F, 12.12977F, 7.25526F),
+                RotationAngle.fromDegrees(rightLowerLeg, 47.5F, 0.0F, 0.0F)
         });
-        actionAnim.put(StandPose.HEAVY_ATTACK, new PosedActionAnimation.Builder<OTWEntity>()
-                .addPose(StandEntityAction.Phase.WINDUP, new ModelPoseTransition<>(heavyPunchPose1, heavyPunchPose2).setEasing(pr -> Math.max(pr * 3F - 2F, 0F)))
-                .addPose(StandEntityAction.Phase.PERFORM, new ModelPoseTransition<>(heavyPunchPose2, heavyPunchPose3))
-                .addPose(StandEntityAction.Phase.RECOVERY, new ModelPoseTransitionMultiple.Builder<>(heavyPunchPose3)
-                        .addPose(0.5F, heavyPunchPose1)
-                        .addPose(0.7F, heavyPunchPose2)
-                        .addPose(0.8F, heavyPunchPose3)
-                        .build(idlePose))
+        ModelPose<OTWEntity> timeStopPose2 = new ModelPose<>(new RotationAngle[] {
+                RotationAngle.fromDegrees(head, 27.5F, 0.0F, 0.0F),
+                RotationAngle.fromDegrees(body, 15.0F, 0.0F, 0.0F),
+                RotationAngle.fromDegrees(leftArm, -79.06668F, 61.06259F, -55.38694F),
+                RotationAngle.fromDegrees(leftForeArm, -66.90671F, 18.80554F, -13.26862F),
+                RotationAngle.fromDegrees(rightArm, -37.41832F, -52.70226F, 10.24444F),
+                RotationAngle.fromDegrees(rightForeArm, -76.13519F, -27.27909F, 33.82676F),
+                RotationAngle.fromDegrees(leftLeg, -104.81015F, -3.12091F, -6.91253F),
+                RotationAngle.fromDegrees(leftLowerLeg, 112.5F, 0.0F, 0.0F),
+                RotationAngle.fromDegrees(rightLeg, -102.97557F, 10.26802F, 2.3981F),
+                RotationAngle.fromDegrees(rightLowerLeg, 92.5F, 0.0F, 0.0F)
+        });
+        ModelPose<OTWEntity> timeStopPose3 = new ModelPose<>(new RotationAngle[] {
+                RotationAngle.fromDegrees(head, 25.0F, 0.0F, 0.0F),
+                RotationAngle.fromDegrees(body, 14.0F, 0.0F, 0.0F),
+                RotationAngle.fromDegrees(leftArm, -110.27016F, -4.52553F, -100.38094F),
+                RotationAngle.fromDegrees(leftForeArm, -65.0F, 18.0F, -10.0F),
+                RotationAngle.fromDegrees(rightArm, -110.3689F, 5.43728F, 100.28258F),
+                RotationAngle.fromDegrees(rightForeArm, -72.0F, -25.0F, 30.0F),
+                RotationAngle.fromDegrees(leftLeg, -104.81015F, -3.12091F, -6.91253F),
+                RotationAngle.fromDegrees(leftLowerLeg, 112.5F, 0.0F, 0.0F),
+                RotationAngle.fromDegrees(rightLeg, -102.97557F, 10.26802F, 2.3981F),
+                RotationAngle.fromDegrees(rightLowerLeg, 92.5F, 0.0F, 0.0F)
+        });
+        ModelPose<OTWEntity> timeStopPose4 = new ModelPose<>(new RotationAngle[] {
+                RotationAngle.fromDegrees(head, -15.0F, 0.0F, 0.0F),
+                RotationAngle.fromDegrees(body, -6.0F, 0.0F, 0.0F),
+                RotationAngle.fromDegrees(leftArm, -5.58254F, -57.62624F, -87.1739F),
+                RotationAngle.fromDegrees(leftForeArm, -55.7F, 4.5F, 9.8F),
+                RotationAngle.fromDegrees(rightArm, -24.18432F, 66.18072F, 92.96071F),
+                RotationAngle.fromDegrees(rightForeArm, -63.4F, -11.1F, 6.0F),
+                RotationAngle.fromDegrees(leftLeg, -58.0F, -7.5F, -9.7F),
+                RotationAngle.fromDegrees(leftLowerLeg, 112.5F, 0.0F, 0.0F),
+                RotationAngle.fromDegrees(rightLeg, -58.5F, 9.4F, 5.6F),
+                RotationAngle.fromDegrees(rightLowerLeg, 92.5F, 0.0F, 0.0F)
+        });
+        actionAnim.put(TimeStop.ANIM, new PosedActionAnimation.Builder<OTWEntity>()
+                .addPose(StandEntityAction.Phase.WINDUP, new ModelPoseTransitionMultiple.Builder<>(idlePose)
+                        .addPose(0.15F, timeStopPose1)
+                        .addPose(0.48F, timeStopPose2)
+                        .addPose(0.62F, timeStopPose3)
+                        .addPose(0.80F, timeStopPose4)
+                        .build(timeStopPose4))
+                .addPose(StandEntityAction.Phase.PERFORM, timeStopPose4)
+                .addPose(StandEntityAction.Phase.RECOVERY, new ModelPoseTransition<>(timeStopPose4, idlePose))
                 .build(idlePose));
 
         ModelPose<OTWEntity> kickPose1 = new ModelPose<>(new RotationAngle[] {
@@ -596,7 +617,7 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
                 RotationAngle.fromDegrees(rightArm, -18.06F, 12.5F, -12.5F),
                 RotationAngle.fromDegrees(rightForeArm, 0F, 0F, -25F),
                 RotationAngle.fromDegrees(leftLeg, 15.55245F, 35.50838F, -13.04428F),
-                RotationAngle.fromDegrees(rightLeg, -30F, 0, 105F),
+                RotationAngle.fromDegrees(rightLeg, -30F, 0F, 105F),
                 RotationAngle.fromDegrees(rightLowerLeg, 0F, 0F, 0F)
         });
         actionAnim.put(StandPose.HEAVY_ATTACK_FINISHER, new PosedActionAnimation.Builder<OTWEntity>()
@@ -605,104 +626,6 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
                         .addPose(0.75F, kickPose2)
                         .build(kickPose3))
                 .build(idlePose));
-
-        ModelPose<OTWEntity> timeStopPose1 = new ModelPose<>(new RotationAngle[] {
-                RotationAngle.fromDegrees(body, 12.5F, 0.0F, 0.0F),
-                RotationAngle.fromDegrees(leftArm, 48.4155F, -50.01155F, -69.17924F),
-                RotationAngle.fromDegrees(leftForeArm, -27.01413F, 29.11999F, 21.62725F),
-                RotationAngle.fromDegrees(rightArm, 12.5F, 50F, 80F),
-                RotationAngle.fromDegrees(rightForeArm, -65F, -22.5F, -90F),
-                RotationAngle.fromDegrees(leftLeg, 0F, 2.5F, -7.5F),
-                RotationAngle.fromDegrees(leftLowerLeg, 32.5F, 0.0F, 0.0F),
-                RotationAngle.fromDegrees(rightLeg, -27.5F, 15F, 7.5F),
-                RotationAngle.fromDegrees(rightLowerLeg, 72.5F, 0.0F, 0F)
-        });
-        ModelPose<OTWEntity> timeStopPose2 = new ModelPose<>(new RotationAngle[] {
-                RotationAngle.fromDegrees(head, -12.5F, 0.0F, 0.0F),
-                RotationAngle.fromDegrees(body, 26.78135F, 20.29348F, 9.92926F),
-                RotationAngle.fromDegrees(leftArm, 46.6566F, -65.16127F, -103.5066F),
-                RotationAngle.fromDegrees(leftForeArm, -48.19025F, 28.00516F, 94.57968F),
-                RotationAngle.fromDegrees(rightArm, 44.36766F, 50.99246F, 101.9388F),
-                RotationAngle.fromDegrees(rightForeArm, -45F, -15, -90F),
-                RotationAngle.fromDegrees(leftLeg, 10F, 0F, 0F),
-                RotationAngle.fromDegrees(leftLowerLeg, 32.5F, 0.0F, 0F),
-                RotationAngle.fromDegrees(rightLeg, -27.5F, 15F, 7.5F),
-                RotationAngle.fromDegrees(rightLowerLeg, 72.5F, 0F, 0F)
-        });
-        ModelPose<OTWEntity> timeStopPose3 = new ModelPose<>(new RotationAngle[] {
-                RotationAngle.fromDegrees(head, 15.69284F, 16.88547F, 4.6653F),
-                RotationAngle.fromDegrees(body,15.46025F, -46.10107F, -12.98921F),
-                RotationAngle.fromDegrees(leftArm, 45.2214F, -34.59909F, -58.45635F),
-                RotationAngle.fromDegrees(leftForeArm, -28.10276F, -0.43851F, 74.07713F),
-                RotationAngle.fromDegrees(rightArm, -68.32273F, 6.0881F, 49.92082F),
-                RotationAngle.fromDegrees(rightForeArm, -54.27642F, 17.45461F, -58.39005F),
-                RotationAngle.fromDegrees(leftLeg, -60F, 0F, 0F),
-                RotationAngle.fromDegrees(leftLowerLeg, 105F, 0F, 0F),
-                RotationAngle.fromDegrees(rightLeg, 15F, 15F, 7.5F),
-                RotationAngle.fromDegrees(rightLowerLeg, 17.5F, 0F, 0F)
-        });
-        ModelPose<OTWEntity> timeStopPose4 = new ModelPose<>(new RotationAngle[] {
-                RotationAngle.fromDegrees(head, 15.69284F, 16.88547F, 4.6653F),
-                RotationAngle.fromDegrees(body, 15.46025F, -46.10107F, -12.98921F),
-                RotationAngle.fromDegrees(leftArm, 45.2214F, -34.59909F, -58.45635F),
-                RotationAngle.fromDegrees(leftForeArm, -28.10276F, -0.43851F, 74.07713F),
-                RotationAngle.fromDegrees(rightArm, -68.32273F, 6.0881F, 49.92082F),
-                RotationAngle.fromDegrees(rightForeArm, -54.27642F, 17.45461F, -58.39005F),
-                RotationAngle.fromDegrees(leftLeg, -60F, 0.0F, 0F),
-                RotationAngle.fromDegrees(leftLowerLeg, 105F, 0F, 0F),
-                RotationAngle.fromDegrees(rightLeg, 15F, 15F, 7.5F),
-                RotationAngle.fromDegrees(rightLowerLeg, 17.5F, 0F, 0F)
-        });
-        actionAnim.put(OTWTimeStop.TIME_STOP, new PosedActionAnimation.Builder<OTWEntity>()
-                .addPose(StandEntityAction.Phase.BUTTON_HOLD, new ModelPoseTransitionMultiple.Builder<>(idlePose)
-                        .addPose(0.5F, timeStopPose1)
-                        .addPose(0.75F, timeStopPose2)
-                        .addPose(0.75F, timeStopPose3)
-                        .addPose(0.95F, timeStopPose4)
-                        .build(timeStopPose4))
-                .build(idlePose));
-
-        ModelPose<OTWEntity> punchPose1 = new ModelPose<>(new RotationAngle[] {
-                RotationAngle.fromDegrees(head, 0.0F, 0.0F, 0F),
-                RotationAngle.fromDegrees(body, 40F, 45F, 0F),
-                RotationAngle.fromDegrees(upperPart, 0F, 0F, 0F),
-                RotationAngle.fromDegrees(leftArm, -25F, -35F, -65F),
-                RotationAngle.fromDegrees(leftForeArm, -50F, 0F, -17.5F),
-                RotationAngle.fromDegrees(rightArm, 0F, 85F, 90F),
-                RotationAngle.fromDegrees(rightForeArm, -33.0896F, -17.2568F, -105.9398F),
-                RotationAngle.fromDegrees(leftLeg, -90F, 0F, -10F),
-                RotationAngle.fromDegrees(leftLowerLeg, 80F, 0F, 0F),
-                RotationAngle.fromDegrees(rightLeg, 0F, 0F, 10F),
-                RotationAngle.fromDegrees(rightLowerLeg, 0F, 0F, 0F)
-        });
-        ModelPose<OTWEntity> punchPose2 = new ModelPose<>(new RotationAngle[] {
-                RotationAngle.fromDegrees(head, 0.0F, 22.5F, 0.0F),
-                RotationAngle.fromDegrees(body, 40F, 60F, 0F),
-                RotationAngle.fromDegrees(leftArm, -10F, -35F, -65F),
-                RotationAngle.fromDegrees(leftForeArm, -40F, -5F, -17.5F),
-                RotationAngle.fromDegrees(rightArm, 105F, 67.5F, 180F),
-                RotationAngle.fromDegrees(rightForeArm, -50.4689F, -48.3643F, -73.6793F),
-                RotationAngle.fromDegrees(rightLeg, 10F, 0F, 10F)
-        });
-        ModelPose<OTWEntity> punchPose3 = new ModelPose<>(new RotationAngle[] {
-                RotationAngle.fromDegrees(head, 0.0F, 0.0F, 0F),
-                RotationAngle.fromDegrees(body, 30F, -30F, 0F),
-                RotationAngle.fromDegrees(leftArm, 5F, -25F, -45F),
-                RotationAngle.fromDegrees(leftForeArm, -60F, 20F, 30F),
-                RotationAngle.fromDegrees(rightArm, -49.308F, 34.8829F, 81.833F),
-                RotationAngle.fromDegrees(rightForeArm, -37.8852F, -9.0337F, -12.7323F),
-                RotationAngle.fromDegrees(leftLeg, -120F, 0F, -10F),
-                RotationAngle.fromDegrees(leftLowerLeg, 120F, 0F, 0F),
-                RotationAngle.fromDegrees(rightLeg, 0F, 0F, 10F),
-                RotationAngle.fromDegrees(rightLowerLeg, 45F, 0F, 0F)
-        });
-//        actionAnim.put(TheWorldOvaTSHeavyAttack.TS_PUNCH_POSE, new PosedActionAnimation.Builder<TheWorldOvaEntity>()
-//                .addPose(StandEntityAction.Phase.WINDUP, new ModelPoseTransition<>(punchPose1, punchPose2))
-//                .addPose(StandEntityAction.Phase.PERFORM, new ModelPoseTransition<>(punchPose2, punchPose3))
-//                .addPose(StandEntityAction.Phase.RECOVERY, new ModelPoseTransitionMultiple.Builder<>(punchPose3)
-//                        .addPose(0.5F, punchPose3)
-//                        .build(idlePose))
-//                .build(idlePose));
 
         actionAnim.put(StandPose.RANGED_ATTACK, new PosedActionAnimation.Builder<OTWEntity>()
                 .addPose(StandEntityAction.Phase.BUTTON_HOLD, new ModelPose<>(new RotationAngle[] {
@@ -739,39 +662,144 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
         });
         actionAnim.put(OTWUltraPunch.ULTRA_PUNCH, new PosedActionAnimation.Builder<OTWEntity>()
                 .addPose(StandEntityAction.Phase.BUTTON_HOLD, new ModelPoseTransition<>(idlePose, ultraPunchPose1))
-                .addPose(StandEntityAction.Phase.WINDUP, new ModelPoseTransitionMultiple.Builder<>(idlePose)
-                        .addPose(0.95F, ultraPunchPose1)
+                .addPose(StandEntityAction.Phase.WINDUP, new ModelPoseTransitionMultiple.Builder<>(ultraPunchPose1)
+                        .addPose(0.5F, ultraPunchPose1)
                         .addPose(1F, ultraPunchPose2)
                         .build(ultraPunchPose2))
+                .addPose(StandEntityAction.Phase.RECOVERY, new ModelPoseTransitionMultiple.Builder<>(ultraPunchPose2)
+                        .addPose(0.5F, ultraPunchPose2)
+                        .build(idlePose))
                 .build(idlePose));
 
         super.initActionPoses();
+
+        // Time Breaker: the same animation as the base mod's The World
+        // (its gecko "timeBreaker" keyframes, re-created as legacy poses).
+        ModelPose<OTWEntity> tsPunchPose1 = new ModelPose<>(new RotationAngle[] {
+                RotationAngle.fromDegrees(head, 0.0F, 0.0F, 0F),
+                RotationAngle.fromDegrees(body, 40F, 45F, 0F),
+                RotationAngle.fromDegrees(upperPart, 0F, 0F, 0F),
+                RotationAngle.fromDegrees(leftArm, -25F, -35F, -65F),
+                RotationAngle.fromDegrees(leftForeArm, -50F, 0F, -17.5F),
+                RotationAngle.fromDegrees(rightArm, 0F, 85F, 90F),
+                RotationAngle.fromDegrees(rightForeArm, -33.0896F, -17.2568F, -105.9398F),
+                RotationAngle.fromDegrees(leftLeg, -90F, 0F, -10F),
+                RotationAngle.fromDegrees(leftLowerLeg, 80F, 0F, 0F),
+                RotationAngle.fromDegrees(rightLeg, 0F, 0F, 10F),
+                RotationAngle.fromDegrees(rightLowerLeg, 0F, 0F, 0F)
+        });
+        ModelPose<OTWEntity> tsPunchPose2 = new ModelPose<>(new RotationAngle[] {
+                RotationAngle.fromDegrees(head, 0.0F, 22.5F, 0.0F),
+                RotationAngle.fromDegrees(body, 40F, 60F, 0F),
+                RotationAngle.fromDegrees(leftArm, -10F, -35F, -65F),
+                RotationAngle.fromDegrees(leftForeArm, -40F, -5F, -17.5F),
+                RotationAngle.fromDegrees(rightArm, 105F, 67.5F, 180F),
+                RotationAngle.fromDegrees(rightForeArm, -50.4689F, -48.3643F, -73.6793F),
+                RotationAngle.fromDegrees(rightLeg, 10F, 0F, 10F)
+        });
+        ModelPose<OTWEntity> tsPunchPose3 = new ModelPose<>(new RotationAngle[] {
+                RotationAngle.fromDegrees(head, 0.0F, 0.0F, 0F),
+                RotationAngle.fromDegrees(body, 30F, -30F, 0F),
+                RotationAngle.fromDegrees(leftArm, 5F, -25F, -45F),
+                RotationAngle.fromDegrees(leftForeArm, -60F, 20F, 30F),
+                RotationAngle.fromDegrees(rightArm, -49.308F, 34.8829F, 81.833F),
+                RotationAngle.fromDegrees(rightForeArm, -37.8852F, -9.0337F, -12.7323F),
+                RotationAngle.fromDegrees(leftLeg, -120F, 0F, -10F),
+                RotationAngle.fromDegrees(leftLowerLeg, 120F, 0F, 0F),
+                RotationAngle.fromDegrees(rightLeg, 0F, 0F, 10F),
+                RotationAngle.fromDegrees(rightLowerLeg, 45F, 0F, 0F)
+        });
+        actionAnim.put(TheWorldTSHeavyAttack.TS_PUNCH_POSE, new PosedActionAnimation.Builder<OTWEntity>()
+                .addPose(StandEntityAction.Phase.WINDUP, new ModelPoseTransition<>(tsPunchPose1, tsPunchPose2))
+                .addPose(StandEntityAction.Phase.PERFORM, new ModelPoseTransition<>(tsPunchPose2, tsPunchPose3))
+                .addPose(StandEntityAction.Phase.RECOVERY, new ModelPoseTransitionMultiple.Builder<>(tsPunchPose3)
+                        .addPose(0.5F, tsPunchPose3)
+                        .build(idlePose))
+                .build(idlePose));
+
+        // Kick barrage: the stand floats horizontally in the air, the alternating leg
+        // kicks are baked into the two loop poses, the lean is applied once (no doubling).
+        ModelPose<OTWEntity> kickLeanPose = new ModelPose<>(new RotationAngle[] {
+                RotationAngle.fromDegrees(body, -75F, 0.0F, 0.0F),
+                RotationAngle.fromDegrees(upperPart, -15F, 0.0F, 0.0F),
+                RotationAngle.fromDegrees(head, 35F, 0.0F, 0.0F),
+                RotationAngle.fromDegrees(leftArm, -35F, 10F, -35F),
+                RotationAngle.fromDegrees(leftForeArm, -35F, 0.0F, 0.0F),
+                RotationAngle.fromDegrees(rightArm, -35F, -10F, 35F),
+                RotationAngle.fromDegrees(rightForeArm, -35F, 0.0F, 0.0F),
+                RotationAngle.fromDegrees(leftLeg, -10F, -5F, -5F),
+                RotationAngle.fromDegrees(leftLowerLeg, 20F, 0.0F, 0.0F),
+                RotationAngle.fromDegrees(rightLeg, -10F, 5F, 5F),
+                RotationAngle.fromDegrees(rightLowerLeg, 20F, 0.0F, 0.0F)
+        });
+        ModelPose<OTWEntity> kickLeftPose = new ModelPose<>(new RotationAngle[] {
+                RotationAngle.fromDegrees(body, -75F, 0.0F, 0.0F),
+                RotationAngle.fromDegrees(upperPart, -15F, 0.0F, 0.0F),
+                RotationAngle.fromDegrees(head, 35F, 0.0F, 0.0F),
+                RotationAngle.fromDegrees(leftArm, -35F, 10F, -35F),
+                RotationAngle.fromDegrees(leftForeArm, -35F, 0.0F, 0.0F),
+                RotationAngle.fromDegrees(rightArm, -35F, -10F, 35F),
+                RotationAngle.fromDegrees(rightForeArm, -35F, 0.0F, 0.0F),
+                RotationAngle.fromDegrees(leftLeg, -105F, -5F, -5F),
+                RotationAngle.fromDegrees(leftLowerLeg, 65F, 0.0F, 0.0F),
+                RotationAngle.fromDegrees(rightLeg, 8F, 5F, 5F),
+                RotationAngle.fromDegrees(rightLowerLeg, 45F, 0.0F, 0.0F)
+        });
+        ModelPose<OTWEntity> kickRightPose = new ModelPose<>(new RotationAngle[] {
+                RotationAngle.fromDegrees(body, -75F, 0.0F, 0.0F),
+                RotationAngle.fromDegrees(upperPart, -15F, 0.0F, 0.0F),
+                RotationAngle.fromDegrees(head, 35F, 0.0F, 0.0F),
+                RotationAngle.fromDegrees(leftArm, -35F, 10F, -35F),
+                RotationAngle.fromDegrees(leftForeArm, -35F, 0.0F, 0.0F),
+                RotationAngle.fromDegrees(rightArm, -35F, -10F, 35F),
+                RotationAngle.fromDegrees(rightForeArm, -35F, 0.0F, 0.0F),
+                RotationAngle.fromDegrees(leftLeg, 8F, -5F, -5F),
+                RotationAngle.fromDegrees(leftLowerLeg, 45F, 0.0F, 0.0F),
+                RotationAngle.fromDegrees(rightLeg, -105F, 5F, 5F),
+                RotationAngle.fromDegrees(rightLowerLeg, 65F, 0.0F, 0.0F)
+        });
+        this.kickBarrageAnim = new KickBarrageAnimation(this,
+                new ModelPoseTransition<>(kickLeftPose, kickRightPose).setEasing(HumanoidStandModel::barrageHitEasing),
+                new ModelPoseTransition<>(kickLeanPose, idlePose));
+        actionAnim.put(OTWKickBarrage.KICK_BARRAGE, this.kickBarrageAnim);
+    }
+
+    @Override
+    public void addBarrageSwings(OTWEntity entity) {
+        super.addBarrageSwings(entity);
+        // The base animator only adds afterimage swings for the regular BARRAGE pose,
+        // so the kick barrage (its own pose) is handled here.
+        if (this.kickBarrageAnim != null
+                && entity.getStandPose() == OTWKickBarrage.KICK_BARRAGE
+                && entity.getCurrentTaskPhase().map(phase -> phase == StandEntityAction.Phase.PERFORM).orElse(false)) {
+            this.kickBarrageAnim.addSwings(entity, entity.getPunchingHand(), this.ticks);
+        }
     }
 
     @Override
     protected ModelPose<OTWEntity> initIdlePose() {
         return new ModelPose<>(new RotationAngle[] {
-                RotationAngle.fromDegrees(upperPart, 0, 0, 0),
-                RotationAngle.fromDegrees(body,             0,          0,          0),
-                RotationAngle.fromDegrees(leftArm,          0F,        0F,        80F),
-                RotationAngle.fromDegrees(leftForeArm,      0F,        0F,         0F),
-                RotationAngle.fromDegrees(rightArm,         0F,        0F,       -80F),
-                RotationAngle.fromDegrees(rightForeArm,     0F,        0F,         0F),
-                RotationAngle.fromDegrees(leftLeg,          13.80962F,  -7.38542F,  -10.08453F),
-                RotationAngle.fromDegrees(leftLowerLeg,     27.5F,      0,          0),
-                RotationAngle.fromDegrees(rightLeg,         1.31845F,   9.91358F,   7.61435F),
-                RotationAngle.fromDegrees(rightLowerLeg,    20F,        0,          0),
-                RotationAngle.fromDegrees(heartLargeAbdomen,-10.2443,   3.4058,     0)
+                RotationAngle.fromDegrees(body,             0F,         0F,         0F),
+                RotationAngle.fromDegrees(upperPart,        0F,         0F,         0F),
+                RotationAngle.fromDegrees(torso,            0F,         0F,         0F),
+                RotationAngle.fromDegrees(leftArm,     -44.11732F, -52.71561F, 20.41555F),
+                RotationAngle.fromDegrees(leftForeArm,      -35F,        0F,         0F),
+                RotationAngle.fromDegrees(rightArm,         -30F,      47.5F,         0F),
+                RotationAngle.fromDegrees(rightForeArm,     -35F,        0F,         0F),
+                RotationAngle.fromDegrees(leftLeg,      13.80962F,  -7.38542F,  -10.08453F),
+                RotationAngle.fromDegrees(leftLowerLeg,     27.5F,      0F,          0F),
+                RotationAngle.fromDegrees(rightLeg,      1.31845F,   9.91358F,   7.61435F),
+                RotationAngle.fromDegrees(rightLowerLeg,      20F,      0F,          0F)
         });
     }
 
     @Override
     protected ModelPose<OTWEntity> initIdlePose2Loop() {
         return new ModelPose<>(new RotationAngle[] {
-                RotationAngle.fromDegrees(leftArm,          0F,        0F,        78F),
-                RotationAngle.fromDegrees(leftForeArm,      0F,        0F,         0F),
-                RotationAngle.fromDegrees(rightArm,         0F,        0F,       -78F),
-                RotationAngle.fromDegrees(rightForeArm,     0F,        0F,         0F)
+                RotationAngle.fromDegrees(leftArm,    -45.11732F, -53.71561F, 19.41555F),
+                RotationAngle.fromDegrees(leftForeArm,      -35F,        0F,         0F),
+                RotationAngle.fromDegrees(rightArm,         -31F,      46.5F,        -1F),
+                RotationAngle.fromDegrees(rightForeArm,     -35F,        0F,         0F)
     });
     }
 

@@ -1,7 +1,6 @@
 package com.pucan4c.rotp_otw.action.stand;
 
 import com.github.standobyte.jojo.action.stand.TimeStop;
-import com.github.standobyte.jojo.entity.stand.StandPose;
 import com.github.standobyte.jojo.power.impl.stand.IStandPower;
 
 import net.minecraft.entity.LivingEntity;
@@ -13,7 +12,7 @@ public class OTWTimeStop extends TimeStop {
     public OTWTimeStop(Builder builder) {
         super(builder);
     }
-    public static final StandPose TIME_STOP = new StandPose("time_stop");
+
     @Override
     protected boolean autoSummonStand(IStandPower power) {
         return super.autoSummonStand(power) || power.getResolveLevel() < 3;

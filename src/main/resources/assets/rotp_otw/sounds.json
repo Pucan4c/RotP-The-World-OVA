@@ -19,6 +19,11 @@
       "rotp_otw:stand/otw_punch_4"
     ]
   },
+  "otw_jump": {
+    "sounds": [
+      "rotp_otw:stand/otw_jump"
+    ]
+  },
   "otw_punch_heavy": {
     "sounds": [
       "rotp_otw:stand/otw_punch_heavy",

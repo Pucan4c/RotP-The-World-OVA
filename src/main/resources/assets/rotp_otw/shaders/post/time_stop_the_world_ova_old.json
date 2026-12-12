@@ -4,23 +4,11 @@
   ],
   "passes": [
     {
-      "name": "jojo:time_stop",
+      "name": "rotp_otw:time_stop_ova",
       "intarget": "minecraft:main",
       "outtarget": "swap",
       "uniforms": [
-        { "name": "TSEffectLength", "values": [ 20.0 ] },
-        {
-            "name": "RedMatrix",
-            "values": [ 1.0, 0.15, 0.50 ]
-        },
-        {
-            "name": "GreenMatrix",
-            "values": [ 0.0, 0.15, 0.50 ]
-        },
-        {
-            "name": "BlueMatrix",
-            "values": [ 1.0, 0.15, 0.50 ]
-        }
+        { "name": "TSEffectLength", "values": [ 35.0 ] }
       ]
     },
     {

@@ -29,6 +29,18 @@ public class OTWEntity extends StandEntity {
         return isArmsOnlyMode() ? offsetDefaultArmsOnly : offsetDefault;
     }
 
+    private boolean prevTickJumpInput = false;
+
+    @Override
+    public void moveStandManually(float strafe, float forward, boolean jumping, boolean sneaking) {
+        boolean startJumping = jumping && !prevTickJumpInput;
+        prevTickJumpInput = jumping;
+        if (startJumping && isManuallyControlled() && canMoveManually()) {
+            playSound(InitSounds.OTW_JUMP.get(), getSoundVolume(), 1.0F);
+        }
+        super.moveStandManually(strafe, forward, jumping, sneaking);
+    }
+
     @Override
     public void onKnivesThrow(World world, PlayerEntity playerUser, ItemStack knivesStack, int knivesThrown) {
         if (world.isClientSide()) {

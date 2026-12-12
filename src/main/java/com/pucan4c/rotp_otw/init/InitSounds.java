@@ -29,7 +29,10 @@ public class InitSounds {
             () -> new SoundEvent(new ResourceLocation(RotpOTWA.MOD_ID, "diova_the_world"))
     );
     public static final RegistryObject<SoundEvent> DIOVA_DIE = SOUNDS.register("diova_die",
-            () -> new MultiSoundEvent(new ResourceLocation(RotpOTWA.MOD_ID, "diova_die"), new ResourceLocation(RotpOTWA.MOD_ID, "diova_die_2"))
+            () -> new SoundEvent(new ResourceLocation(RotpOTWA.MOD_ID, "diova_die"))
+    );
+    public static final RegistryObject<SoundEvent> DIOVA_DIE_2 = SOUNDS.register("diova_die_2",
+            () -> new SoundEvent(new ResourceLocation(RotpOTWA.MOD_ID, "diova_die_2"))
     );
     public static final RegistryObject<SoundEvent> DIOVA_TIME_STOP = SOUNDS.register("diova_time_stop",
             () -> new MultiSoundEvent(new ResourceLocation(RotpOTWA.MOD_ID, "diova_time_stop"), new ResourceLocation(RotpOTWA.MOD_ID, "diova_time_stop_2"), new ResourceLocation(RotpOTWA.MOD_ID, "diova_time_stop_3"), new ResourceLocation(RotpOTWA.MOD_ID, "diova_toki_yo_tomare"), new ResourceLocation(RotpOTWA.MOD_ID, "diova_tomare_toki_yo"))
@@ -68,6 +71,9 @@ public class InitSounds {
     );
     public static final Supplier<SoundEvent> OTW_BARRAGE = SOUNDS.register("otw_barrage",
             () -> new SoundEvent(new ResourceLocation(RotpOTWA.MOD_ID, "otw_barrage"))
+    );
+    public static final RegistryObject<SoundEvent> OTW_JUMP = SOUNDS.register("otw_jump",
+            () -> new SoundEvent(new ResourceLocation(RotpOTWA.MOD_ID, "otw_jump"))
     );
     public static final Supplier<SoundEvent> OTW_ULTRA_PUNCH = SOUNDS.register("otw_ultra_punch",
             () -> new SoundEvent(new ResourceLocation(RotpOTWA.MOD_ID, "otw_ultra_punch"))
