@@ -22,11 +22,16 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 public class OTWEntity extends StandEntity {
-    // The cast itself takes 1.0 s of the original 2.2 s clip (the whole windup). Then the
-    // stand simply holds the "arms thrown wide" pose for the rest of the animation, instead
-    // of walking the arms back down like the original clip does - that part read as the
-    // stand waving its arms around. Only the short recovery blends back into the idle pose.
-    private static final int TIME_STOP_HOLD_TICKS = 24;
+    // The key times of the regular The World's timeStop animation: the cast fires at
+    // 1.0 s of a 2.2 s clip, so the arms come down over the next 1.2 s (24 ticks) and the
+    // last keyframe blends the stand back into its idle pose. The blend itself is kept
+    // short (6 ticks instead of the original 20) so the stand reaches its idle pose - and
+    // the head starts following the cursor - right after the arms are back down.
+    // The tail of the clip - the arms coming back down - is half of the 24 ticks of the
+    // original, so it plays twice as fast and the stand settles into its idle pose (and
+    // starts following the cursor with its head) in 12 ticks instead of 24.
+    private static final int TIME_STOP_PERFORM_TICKS = 12;
+    private static final int TIME_STOP_HOLD_TICKS = 8;
     private static final int TIME_STOP_RECOVERY_TICKS = 6;
 
     public OTWEntity(StandEntityType<OTWEntity> type, World world) {
@@ -81,21 +86,22 @@ public class OTWEntity extends StandEntity {
             if (elapsed >= TIME_STOP_TOTAL) {
                 onSetPoseAnimEnded();
             }
-            boolean recovering = elapsed >= TIME_STOP_HOLD_TICKS;
+            boolean recovering = elapsed >= TIME_STOP_PERFORM_TICKS + TIME_STOP_HOLD_TICKS;
             return StandPoseData.start().standPose(TimeStop.ANIM)
                     .actionPhase(recovering ? Phase.RECOVERY : Phase.PERFORM)
-                    // PERFORM walks the arms back down over the whole hold, the same way
-                    // the original keyframes do - it must not sit on its last frame.
+                    // PERFORM plays the tail of the original clip over TIME_STOP_PERFORM_TICKS
+                    // instead of the full 24 ticks, the HOLD then keeps the last keyframe so
+                    // the stand does not start the wave-down animation all over again.
                     .phaseCompletion(recovering
-                            ? Math.min((elapsed - TIME_STOP_HOLD_TICKS) / TIME_STOP_RECOVERY_TICKS, 1F)
-                            : Math.min(elapsed / TIME_STOP_HOLD_TICKS, 1F))
+                            ? Math.min((elapsed - TIME_STOP_PERFORM_TICKS - TIME_STOP_HOLD_TICKS) / TIME_STOP_RECOVERY_TICKS, 1F)
+                            : Math.min(elapsed / TIME_STOP_PERFORM_TICKS, 1F))
                     .animTime(elapsed).end();
         }
         timeStopAnimStart = -1;
         return super.getCurPose(partialTick);
     }
 
-    private static final int TIME_STOP_TOTAL = TIME_STOP_HOLD_TICKS + TIME_STOP_RECOVERY_TICKS;
+    private static final int TIME_STOP_TOTAL = TIME_STOP_PERFORM_TICKS + TIME_STOP_HOLD_TICKS + TIME_STOP_RECOVERY_TICKS;
 
     // A stand is frozen by its own stopped time, so neither its tickCount nor the render
     // ticks advance while the animation has to play. The world time keeps going, so the
