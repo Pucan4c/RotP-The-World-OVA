@@ -14,6 +14,8 @@ import com.github.standobyte.jojo.power.impl.stand.type.EntityStandType;
 import com.github.standobyte.jojo.power.impl.stand.type.StandType;
 import com.pucan4c.rotp_otw.RotpOTWA;
 import com.pucan4c.rotp_otw.action.stand.*;
+import com.pucan4c.rotp_otw.action.stand.OTWFlipSmash;
+import com.pucan4c.rotp_otw.action.stand.OTWSmash;
 
 import com.github.standobyte.jojo.action.stand.TimeResume;
 import com.github.standobyte.jojo.action.stand.TimeStop;
