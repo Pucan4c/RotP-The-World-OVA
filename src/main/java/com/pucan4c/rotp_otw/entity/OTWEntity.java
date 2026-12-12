@@ -1,21 +1,30 @@
 package com.pucan4c.rotp_otw.entity;
 
 import com.pucan4c.rotp_otw.init.InitSounds;
+import com.pucan4c.rotp_otw.init.InitStands;
+import com.github.standobyte.jojo.action.stand.StandEntityAction.Phase;
+import com.github.standobyte.jojo.action.stand.TimeStop;
 import com.github.standobyte.jojo.capability.entity.PlayerUtilCapProvider;
 import com.github.standobyte.jojo.capability.world.TimeStopHandler;
+import com.github.standobyte.jojo.client.render.entity.animnew.stand.StandPoseData;
 import com.github.standobyte.jojo.entity.itemprojectile.KnifeEntity;
 import com.github.standobyte.jojo.entity.stand.StandEntity;
 import com.github.standobyte.jojo.entity.stand.StandEntityType;
 import com.github.standobyte.jojo.entity.stand.StandRelativeOffset;
 import com.github.standobyte.jojo.init.ModSounds;
 import com.github.standobyte.jojo.item.KnifeItem;
+import com.github.standobyte.jojo.power.impl.stand.IStandPower;
 
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.SoundCategory;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 public class OTWEntity extends StandEntity {
+    // Match RotP's 1.2-second finish after the time stop fires.
+    private static final int TIME_STOP_PERFORM_TICKS = 14;
+    private static final int TIME_STOP_RECOVERY_TICKS = 10;
 
     public OTWEntity(StandEntityType<OTWEntity> type, World world) {
         super(type, world);
@@ -27,6 +36,44 @@ public class OTWEntity extends StandEntity {
 
     public StandRelativeOffset getDefaultOffsetFromUser() {
         return isArmsOnlyMode() ? offsetDefaultArmsOnly : offsetDefault;
+    }
+
+    private static boolean isChargingTimeStop(IStandPower power) {
+        return power != null && power.getHeldAction() == InitStands.OTW_TIME_STOP.get() && power.getUser() != null;
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        // TimeStop sets a pose without a stand task. Unlike Gecko, the legacy animator
+        // never ends it, so release it here even when the stand is off screen.
+        if (level.isClientSide() && getStandPose() == TimeStop.ANIM
+                && (tickCount - setPoseTime >= TIME_STOP_PERFORM_TICKS + TIME_STOP_RECOVERY_TICKS
+                    || isChargingTimeStop(getUserPower()))) {
+            onSetPoseAnimEnded();
+        }
+    }
+
+    @Override
+    public StandPoseData getCurPose(float partialTick) {
+        IStandPower power = getUserPower();
+        // Some RotP 0.2.2 builds omit WINDUP, so derive it from the current hold.
+        if (isChargingTimeStop(power)) {
+            int duration = Math.max(1, InitStands.OTW_TIME_STOP.get().getHoldDurationMax(power));
+            float progress = (power.getHeldActionTicks() + partialTick) / duration;
+            return StandPoseData.start().standPose(TimeStop.ANIM)
+                    .actionPhase(Phase.WINDUP)
+                    .phaseCompletion(MathHelper.clamp(progress, 0F, 1F)).end();
+        }
+        if (getStandPose() == TimeStop.ANIM) {
+            float elapsed = tickCount - setPoseTime + partialTick;
+            float recovery = (elapsed - TIME_STOP_PERFORM_TICKS) / TIME_STOP_RECOVERY_TICKS;
+            return StandPoseData.start().standPose(TimeStop.ANIM)
+                    .actionPhase(recovery < 0 ? Phase.PERFORM : Phase.RECOVERY)
+                    .phaseCompletion(recovery < 0 ? 1F : Math.min(recovery, 1F))
+                    .animTime(elapsed).end();
+        }
+        return super.getCurPose(partialTick);
     }
 
     private boolean prevTickJumpInput = false;
