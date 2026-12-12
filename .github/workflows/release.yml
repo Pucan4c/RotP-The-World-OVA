@@ -1,0 +1,65 @@
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing or new tag to attach the release to (e.g. v0.5.1)"
+        required: true
+      title:
+        description: "Release title (defaults to the tag)"
+        required: false
+      notes:
+        description: "Release notes"
+        required: false
+      prerelease:
+        description: "Mark the release as a pre-release"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 8
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '8'
+
+      - name: Set up Gradle cache
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Make gradlew executable
+        run: chmod +x gradlew
+
+      - name: Build
+        run: ./gradlew build --no-daemon
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: RotP-The-World-OVA
+          path: build/libs/*.jar
+          if-no-files-found: error
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+          TITLE: ${{ inputs.title }}
+          NOTES: ${{ inputs.notes }}
+          PRERELEASE: ${{ inputs.prerelease }}
+        run: |
+          args=(release create "$TAG" build/libs/*.jar --target "$GITHUB_SHA")
+          if [ -z "$TITLE" ]; then TITLE="$TAG"; fi
+          args+=(--title "$TITLE")
+          if [ -n "$NOTES" ]; then args+=(--notes "$NOTES"); else args+=(--notes "Сборка мода RotP: The World (OVA) с исправлением анимации остановки времени."); fi
+          if [ "$PRERELEASE" = "true" ]; then args+=(--prerelease); fi
+          gh "${args[@]}"
