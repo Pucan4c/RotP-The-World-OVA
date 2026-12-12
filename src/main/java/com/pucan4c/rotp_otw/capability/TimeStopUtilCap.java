@@ -28,8 +28,6 @@ public class TimeStopUtilCap implements INBTSerializable<CompoundNBT> {
         return castRotation;
     }
 
-
-    // Save to & load from save file.
     @Override
     public CompoundNBT serializeNBT() {
         return new CompoundNBT();

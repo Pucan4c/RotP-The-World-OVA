@@ -79,7 +79,6 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
         headpiece.setPos(0.0F, -2.0F, -5.3F);
         head.addChild(headpiece);
 
-
         slopeNew = new ModelRenderer(this);
         slopeNew.setPos(0.0F, -6.4F, 1.3F);
         headpiece.addChild(slopeNew);
@@ -117,7 +116,6 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
             .createFace()
         .buildCube().addCube(slopeNew);
         
-        
         faceRightNew = new ModelRenderer(this);
         faceRightNew.setPos(-4.2F, -6.4F, 1.3F);
         headpiece.addChild(faceRightNew);
@@ -133,7 +131,6 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
                 .withVertex(-4.2005,   -6.4,   0.0266,  78,  21)
                 .withVertex(-4.2005,  -6.75,    -1.31,  78,  22)
             .createFace()
-//            .startFaceCalcNormal()
             .startFace(new Vector3f(-0.5f, 0, -0.86602540378f))
                 .withVertex(      0,      0,      0,      70,  22)
                 .withVertex(      0,   -6.4,      0,      70,  28)
@@ -148,7 +145,6 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
             .createFace()
         .buildCube().addCube(faceRightNew);
         
-
         faceLeftNew = new ModelRenderer(this);
         faceLeftNew.setPos(4.2F, -6.4F, 1.3F);
         headpiece.addChild(faceLeftNew);
@@ -164,7 +160,6 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
                 .withVertex( 4.2005,    -6.4,  0.0266,     89,  21)
                 .withVertex(      0,    -6.4,       0,     85,  22)
             .createFace()
-//            .startFaceCalcNormal()
             .startFace(new Vector3f(0.5f, 0, -0.86602540378f))
                 .withVertex( 4.2005,    -0.5,   -1.31,     85,  22)
                 .withVertex( 4.2005,   -6.75,   -1.31,     85,  28)
@@ -179,11 +174,9 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
             .createFace()
         .buildCube().addCube(faceLeftNew);
         
-
         heartSmallHead = new ModelRenderer(this);
         heartSmallHead.setPos(0.0F, 0.55F, -4.0F);
         head.addChild(heartSmallHead);
-
 
         smallHeartCube4 = new ModelRenderer(this);
         smallHeartCube4.setPos(0.0F, 0.0F, 0.0F);
@@ -206,11 +199,9 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
         body = new ModelRenderer(this);
         body.setPos(0.0F, 0.0F, 0.0F);
 
-
         upperPart = new ModelRenderer(this);
         upperPart.setPos(0.0F, 12.0F, 0.0F);
         body.addChild(upperPart);
-
 
         torso = new ModelRenderer(this);
         torso.setPos(0.0F, -12.0F, 0.0F);
@@ -222,7 +213,6 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
         torso.texOffs(9, 80).addBox(0.6F, 1.0F, 2.0F, 2.0F, 5.0F, 2.0F, 0.1F, true);
         torso.texOffs(0, 80).addBox(-2.6F, 1.0F, 2.0F, 2.0F, 5.0F, 2.0F, 0.1F, false);
 
-        // Tubes run from the back of the torso up into the helmet, same as the original OVA model.
         leftCable = new ModelRenderer(this);
         leftCable.setPos(1.5F, 2.25F, 1.25F);
         torso.addChild(leftCable);
@@ -265,7 +255,6 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
         heartLargeAbdomen.setPos(0.0F, 11.5F, -2.0F);
         torso.addChild(heartLargeAbdomen);
 
-
         largeHeartCube1 = new ModelRenderer(this);
         largeHeartCube1.setPos(0.0F, 2.0F, 0.25F);
         heartLargeAbdomen.addChild(largeHeartCube1);
@@ -287,7 +276,6 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
         heartSmallAbdomen = new ModelRenderer(this);
         heartSmallAbdomen.setPos(0.0F, 11.3F, -2.05F);
         torso.addChild(heartSmallAbdomen);
-
 
         smallHeartCube1 = new ModelRenderer(this);
         smallHeartCube1.setPos(0.0F, 0.0F, 0.0F);
@@ -318,7 +306,6 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
         heartLeftArm = new ModelRenderer(this);
         heartLeftArm.setPos(0.0F, 3.8F, 1.8F);
         leftArm.addChild(heartLeftArm);
-
 
         heartCube4 = new ModelRenderer(this);
         heartCube4.setPos(0.0F, 0.0F, 0.0F);
@@ -364,7 +351,6 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
         heartRightArm.setPos(0.0F, 3.8F, 1.8F);
         rightArm.addChild(heartRightArm);
 
-
         heartCube1 = new ModelRenderer(this);
         heartCube1.setPos(0.0F, 0.0F, 0.0F);
         heartRightArm.addChild(heartCube1);
@@ -408,7 +394,6 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
         heartRightLeg.setPos(0.0F, 6.0F, -1.8F);
         leftLeg.addChild(heartRightLeg);
 
-
         heartCube10 = new ModelRenderer(this);
         heartCube10.setPos(0.0F, 0.05F, 0.0F);
         heartRightLeg.addChild(heartCube10);
@@ -448,7 +433,6 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
         heartLeftLeg = new ModelRenderer(this);
         heartLeftLeg.setPos(0.0F, 6.0F, -1.8F);
         rightLeg.addChild(heartLeftLeg);
-
 
         heartCube7 = new ModelRenderer(this);
         heartCube7.setPos(0.0F, 0.05F, 0.0F);
@@ -526,13 +510,6 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
         };
     }
 
-    // The regular The World turns its head towards the cursor from the moment the arms
-    // are thrown wide: the gecko animation switches the head to its query.head_x_rotation
-    // / query.head_y_rotation values and keeps them until the end of the clip. The legacy
-    // animator has no molang queries, so the same thing is done here by hand - the head is
-    // lerped towards the look direction over the keyframe angles. This way the head starts
-    // following the cursor while the arms are still coming down, instead of waiting for
-    // the animation to end and the stand to drop back into its idle pose.
     private ModelPose<OTWEntity> withHeadFollowingCursor(ModelPose<OTWEntity> pose, float headXOffsetDeg) {
         pose.setAdditionalAnim((rotationAmount, entity, ticks, yRotOffsetRad, xRotRad) -> {
             if (rotationAmount <= 0.0F) {
@@ -545,10 +522,6 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
         return pose;
     }
 
-    // The block pose of the base mod is left untouched - the hands sit exactly where the
-    // base mod puts them. The only thing that changes is the height of the whole stand: the
-    // root part (the parent of every other part, the head included) is pushed down a little,
-    // so the stand crouches behind its guard instead of standing at its full height.
     private static final float BLOCK_DROP_ROOT_Y = 4.0F;
 
     @Override
@@ -560,27 +533,11 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
             applyFinisherFlip();
         }
 
-        // 16 model units are one block and +y goes down in this rig (the feet sit at y 24),
-        // so pushing the root down is just adding to its y. The root is restored together
-        // with the rest of the pose every frame, so the offset does not stack up.
         if (entity != null && entity.getStandPose() == StandPose.BLOCK && root != null) {
             root.y += BLOCK_DROP_ROOT_Y;
         }
     }
 
-    // The OVA head is a root part of its own, it does not follow the torso. During the
-    // somersault of the finisher that is very visible: the body turns a full circle and the
-    // head would either stay behind or be dragged around its own axis. So during the
-    // finisher the head is put back on the neck every frame:
-    //   * its position is the point where the neck of the torso actually ends up - the hips
-    //     at (0, 12, 0) rotated by the body, plus the neck offset rotated by the body and
-    //     the upper part together;
-    //   * its rotation is that same combined rotation, so it is turned over with the torso
-    //     instead of spinning on its own.
-    // The body itself rotates around its own pivot, which in this rig sits on the neck line,
-    // so the whole stand is shifted by the opposite of the hips' displacement - otherwise the
-    // somersault would turn around the head. On top of that the stand rises off the ground
-    // while it is upside down, so the head does not sweep through the floor.
     private static final float FINISHER_JUMP_HEIGHT = 6.0F;
 
     private void applyFinisherFlip() {
@@ -591,24 +548,20 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
         float cosBodyX = MathHelper.cos(bodyX);
         float cosUpperX = MathHelper.cos(upperX);
 
-        // Where the hips are after the body rotation, and where the neck ends up from there.
         float hipsX = -12.0F * cosBodyX * MathHelper.sin(bodyZ);
         float hipsY = 12.0F * cosBodyX * MathHelper.cos(bodyZ);
         float hipsZ = 12.0F * MathHelper.sin(bodyX);
         head.x = hipsX + 12.0F * cosUpperX * MathHelper.sin(upperZ);
         head.y = hipsY - 12.0F * cosUpperX * MathHelper.cos(upperZ);
         head.z = hipsZ - 12.0F * MathHelper.sin(upperX);
-        // Turned over together with the torso, keeping the pose rotation of the head.
         head.xRot = upperX;
         head.yRot = 0.0F;
         head.zRot = upperZ;
 
         if (root != null) {
-            // Keep the hips in place instead of letting the body pivot around the neck line.
             root.x -= hipsX;
             root.y += 12.0F - hipsY;
             root.z -= hipsZ;
-            // ... and jump: at 90 degrees of the flip the stand is at the top of the arc.
             root.y -= FINISHER_JUMP_HEIGHT * Math.abs(MathHelper.sin(bodyX));
         }
     }
@@ -623,11 +576,6 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
     @Override
     protected void initActionPoses() {
 
-        // Time stop: the whole keyframe track of the regular The World's timeStop
-        // animation (re-created as legacy poses, sampled at the original key times).
-        // WINDUP ends with the arms thrown wide, PERFORM walks them back down to the
-        // resting pose - exactly like the Gecko animation, so the stand keeps moving
-        // for as long as the stopped time lasts and never hangs in one pose.
         ModelPose<OTWEntity> timeStopPose025 = new ModelPose<>(new RotationAngle[] {
                 RotationAngle.fromDegrees(head, 27.5F, 0.0F, 0.0F),
                 RotationAngle.fromDegrees(body, 0.0F, 0.0F, 0.0F),
@@ -724,23 +672,17 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
                 RotationAngle.fromDegrees(rightLeg, 6.8105F, -11.29238F, 10.64142F),
                 RotationAngle.fromDegrees(rightLowerLeg, 20.0F, 0.0F, 0.0F)
         });
-        // The original animation switches the head to query.head_x_rotation /
-        // query.head_y_rotation at 1.15 s - right after the arms are thrown wide and the
-        // stand starts coming back down. Same here: from that keyframe on the head follows
-        // the cursor while the rest of the body keeps finishing the animation.
         withHeadFollowingCursor(timeStopPose115, -15.0F);
         withHeadFollowingCursor(timeStopPose167, 0.0F);
         withHeadFollowingCursor(timeStopPose198, 0.0F);
         withHeadFollowingCursor(timeStopPose220, 0.0F);
 
-        // The 1.0 s keyframe only moves the arms, so the rest keeps the 0.8333 s pose.
         actionAnim.put(TimeStop.ANIM, new PosedActionAnimation.Builder<OTWEntity>()
                 .addPose(StandEntityAction.Phase.WINDUP, new ModelPoseTransitionMultiple.Builder<>(idlePose)
                         .addPose(0.15F, timeStopPose025)
                         .addPose(0.62F, timeStopPose833)
                         .addPose(0.88F, timeStopPose090)
                         .build(timeStopPose100))
-                // 1.0 s -> 2.2 s of the original: the arms come down and the legs land.
                 .addPose(StandEntityAction.Phase.PERFORM, new ModelPoseTransitionMultiple.Builder<>(timeStopPose100)
                         .addPose(0.13F, timeStopPose115)
                         .addPose(0.55F, timeStopPose167)
@@ -749,11 +691,6 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
                 .addPose(StandEntityAction.Phase.RECOVERY, new ModelPoseTransition<>(timeStopPose220, idlePose))
                 .build(idlePose));
 
-        // The finisher is no longer the spin kick of the regular The World: the stand jumps
-        // into a forward somersault and comes down with a straight-legged kick from above.
-        // The head of this model is a separate root part, it does not follow the body by
-        // itself, so through the whole flip it is carried around the hips together with the
-        // torso (see attachHeadToFlippingBody below).
         ModelPose<OTWEntity> flipCrouch = new ModelPose<>(new RotationAngle[] {
                 RotationAngle.fromDegrees(body, 30.0F, 0.0F, 0.0F),
                 RotationAngle.fromDegrees(upperPart, 15.0F, 0.0F, 0.0F),
@@ -766,7 +703,6 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
                 RotationAngle.fromDegrees(rightLeg, -55.0F, 0.0F, 0.0F),
                 RotationAngle.fromDegrees(rightLowerLeg, 85.0F, 0.0F, 0.0F)
         });
-        // Halfway through the flip: the body is upside down and the legs are tucked in.
         ModelPose<OTWEntity> flipAirborne = new ModelPose<>(new RotationAngle[] {
                 RotationAngle.fromDegrees(body, 170.0F, 0.0F, 0.0F),
                 RotationAngle.fromDegrees(upperPart, 20.0F, 0.0F, 0.0F),
@@ -779,7 +715,6 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
                 RotationAngle.fromDegrees(rightLeg, -70.0F, 0.0F, 0.0F),
                 RotationAngle.fromDegrees(rightLowerLeg, 100.0F, 0.0F, 0.0F)
         });
-        // Coming out of the flip the right leg is already on its way down, still bent.
         ModelPose<OTWEntity> flipWindUp = new ModelPose<>(new RotationAngle[] {
                 RotationAngle.fromDegrees(body, 330.0F, 0.0F, 0.0F),
                 RotationAngle.fromDegrees(upperPart, 10.0F, 0.0F, 0.0F),
@@ -792,8 +727,6 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
                 RotationAngle.fromDegrees(rightLeg, -50.0F, 0.0F, 0.0F),
                 RotationAngle.fromDegrees(rightLowerLeg, 35.0F, 0.0F, 0.0F)
         });
-        // The kick: the flip has finished and the right leg is snapped out straight, so the
-        // heel comes down on the target from above, with the whole body hanging over it.
         ModelPose<OTWEntity> flipAxeKick = new ModelPose<>(new RotationAngle[] {
                 RotationAngle.fromDegrees(body, 360.0F, 0.0F, 0.0F),
                 RotationAngle.fromDegrees(upperPart, 0.0F, 0.0F, 0.0F),
@@ -803,13 +736,10 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
                 RotationAngle.fromDegrees(rightForeArm, -40.0F, 0.0F, -20.0F),
                 RotationAngle.fromDegrees(leftLeg, 8.0F, 0.0F, -6.0F),
                 RotationAngle.fromDegrees(leftLowerLeg, 30.0F, 0.0F, 0.0F),
-                // straight out of the hip: the kick is made with a straight leg
                 RotationAngle.fromDegrees(rightLeg, -55.0F, 0.0F, 0.0F),
                 RotationAngle.fromDegrees(rightLowerLeg, 0.0F, 0.0F, 0.0F)
         });
         actionAnim.put(StandPose.HEAVY_ATTACK_FINISHER, new PosedActionAnimation.Builder<OTWEntity>()
-                // The whole flip is the windup, so it plays over the full windup of the heavy
-                // attack instead of being squeezed into the last frames of it.
                 .addPose(StandEntityAction.Phase.WINDUP, new ModelPoseTransitionMultiple.Builder<>(idlePose)
                         .addPose(0.25F, flipCrouch)
                         .addPose(0.6F, flipAirborne)
@@ -831,10 +761,6 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
                 }))
                 .build(idlePose));
 
-        // DIE! plays the "Time Breaker" animation of the base mod's The World (the same
-        // keyframes as its gecko "timeBreaker" clip): the arm is wound up behind the back
-        // and then thrown forward in a single strike. The head follows the cursor from the
-        // moment the strike lands, just like it does in the original clip.
         ModelPose<OTWEntity> timeBreakerWindup = new ModelPose<>(new RotationAngle[] {
                 RotationAngle.fromDegrees(head, 0.0F, 0.0F, 0.0F),
                 RotationAngle.fromDegrees(body, 40.0F, 45.0F, 0.0F),
@@ -877,13 +803,10 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
         withHeadFollowingCursor(timeBreakerImpact, 0.0F);
         actionAnim.put(OTWUltraPunch.ULTRA_PUNCH, new PosedActionAnimation.Builder<OTWEntity>()
                 .addPose(StandEntityAction.Phase.BUTTON_HOLD, new ModelPoseTransition<>(idlePose, timeBreakerWindup))
-                // WINDUP: the arm is pulled back and the body is wound up.
                 .addPose(StandEntityAction.Phase.WINDUP, new ModelPoseTransition<>(timeBreakerWindup, timeBreakerWindupEnd)
                         .setEasing(pr -> pr * pr))
-                // PERFORM: the strike itself, thrown forward in one motion.
                 .addPose(StandEntityAction.Phase.PERFORM, new ModelPoseTransition<>(timeBreakerWindupEnd, timeBreakerImpact)
                         .setEasing(pr -> 1.0F - (1.0F - pr) * (1.0F - pr)))
-                // RECOVERY: the pose is held for a moment and then let go back to idle.
                 .addPose(StandEntityAction.Phase.RECOVERY, new ModelPoseTransitionMultiple.Builder<>(timeBreakerImpact)
                         .addPose(0.65F, timeBreakerImpact)
                         .build(idlePose))
@@ -891,8 +814,6 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
 
         super.initActionPoses();
 
-        // Time Breaker: the same animation as the base mod's The World
-        // (its gecko "timeBreaker" keyframes, re-created as legacy poses).
         ModelPose<OTWEntity> tsPunchPose1 = new ModelPose<>(new RotationAngle[] {
                 RotationAngle.fromDegrees(head, 0.0F, 0.0F, 0F),
                 RotationAngle.fromDegrees(body, 40F, 45F, 0F),
@@ -935,27 +856,18 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
                         .build(idlePose))
                 .build(idlePose));
 
-        // Kick barrage: only the leg moves. The torso, the arms and the head keep exactly
-        // the rotations of the idle pose - the poses below do not mention them at all - so
-        // the body stays upright and the stand turns towards the target with the whole body,
-        // the same way the arm barrage does. The right leg is the one that kicks: it is
-        // drawn back between the kicks and thrown forward from there. The left leg is the
-        // support, planted on the ground, it never leaves it.
         RotationAngle[] kickSupport = new RotationAngle[] {
                 RotationAngle.fromDegrees(leftLeg, 4.0F, -4.0F, -6.0F),
                 RotationAngle.fromDegrees(leftLowerLeg, 0.0F, 0.0F, 0.0F)
         };
-        // The kicking leg is pulled back, the knee bent, ready for the next kick.
         ModelPose<OTWEntity> kickChamberPose = new ModelPose<>(concat(kickSupport, new RotationAngle[] {
                 RotationAngle.fromDegrees(rightLeg, -55.0F, 6.0F, -4.0F),
                 RotationAngle.fromDegrees(rightLowerLeg, 65.0F, 0.0F, 0.0F)
         }));
-        // ... and thrown straight forward, the shin snapping out to the full length.
         ModelPose<OTWEntity> kickKickPose = new ModelPose<>(concat(kickSupport, new RotationAngle[] {
                 RotationAngle.fromDegrees(rightLeg, -98.0F, 6.0F, -4.0F),
                 RotationAngle.fromDegrees(rightLowerLeg, 2.0F, 0.0F, 0.0F)
         }));
-        // The stance the leg returns to between the kicks: still up on the left leg only.
         ModelPose<OTWEntity> kickStancePose = new ModelPose<>(concat(kickSupport, new RotationAngle[] {
                 RotationAngle.fromDegrees(rightLeg, -68.0F, 6.0F, -4.0F),
                 RotationAngle.fromDegrees(rightLowerLeg, 74.0F, 0.0F, 0.0F)
@@ -969,8 +881,6 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
     @Override
     public void addBarrageSwings(OTWEntity entity) {
         super.addBarrageSwings(entity);
-        // The base animator only adds afterimage swings for the regular BARRAGE pose,
-        // so the kick barrage (its own pose) is handled here.
         if (this.kickBarrageAnim != null
                 && entity.getStandPose() == OTWKickBarrage.KICK_BARRAGE
                 && entity.getCurrentTaskPhase().map(phase -> phase == StandEntityAction.Phase.PERFORM).orElse(false)) {
@@ -978,10 +888,6 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
         }
     }
 
-    // The idle pose is the base pose of the regular The World (the 0 s keyframe of its
-    // gecko "idle" clip) - the stand stands the same way it comes out of vanilla. The
-    // idle loop then plays the rest of that clip: the 2 s keyframe where the arms open a
-    // little and the whole body rises by 0.75 of a pixel, exactly like the original.
     @Override
     protected ModelPose<OTWEntity> initIdlePose() {
         return new ModelPose<>(new RotationAngle[] {

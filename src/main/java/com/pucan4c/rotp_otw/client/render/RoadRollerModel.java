@@ -7,7 +7,6 @@ import com.mojang.blaze3d.vertex.IVertexBuilder;
 import net.minecraft.client.renderer.entity.model.EntityModel;
 import net.minecraft.client.renderer.model.ModelRenderer;
 
-
 public class RoadRollerModel extends EntityModel<FuelTruckEntity> {
     private final ModelRenderer roadRoller;
     private final ModelRenderer frontWheel;

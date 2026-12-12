@@ -27,8 +27,6 @@ public class OTWHeavyPunch extends StandEntityHeavyAttack {
                 .impactSound(InitSounds.OTW_PUNCH_HEAVY);
     }
 
-
-
     public static class TheWorldHeavyPunchInstance extends HeavyPunchInstance {
 
         public TheWorldHeavyPunchInstance(StandEntity stand, Entity target, StandEntityDamageSource dmgSource) {

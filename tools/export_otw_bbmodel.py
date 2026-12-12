@@ -7,7 +7,7 @@ The geometry is copied verbatim from the Java source: every ModelRenderer, its p
 its rotation, every texOffs/addBox cube (including the flared cubes and the mirrored
 ones) and every MeshModelBox face with its raw UV coordinates.
 """
-import json, math, re, sys, uuid
+import base64, json, re, sys, uuid
 from pathlib import Path
 
 SRC = Path(sys.argv[1])
@@ -34,7 +34,7 @@ rot_re = re.compile(r'^\s{8}setRotationAngle\((\w+), ([-\d.F]+), ([-\d.F]+), ([-
 
 parts = {}          # name -> dict(size, rotation, children, ...)
 order = []
-pending_pivot = None
+current_part = None
 for raw in norm_indent(java).splitlines():
     line = raw.strip()
     m = part_re.match(raw)
@@ -43,6 +43,7 @@ for raw in norm_indent(java).splitlines():
         parts[name] = {'name': name, 'origin': None, 'rotation': [0, 0, 0],
                        'cubes': [], 'children': []}
         order.append(name)
+        current_part = name
         continue
     m = setpos_re.match(raw)
     if m:
@@ -73,18 +74,30 @@ for raw in norm_indent(java).splitlines():
         continue
     name = m.group(1)
     if name not in parts:
+        # boxes of the stand's block pose are written without the part name
+        name = current_part
+    if name not in parts:
         continue
     u, v = fnum(m.group(2)), fnum(m.group(3))
     x, y, z, dx, dy, dz, inflate = (fnum(m.group(i)) for i in range(4, 11))
     mirror = m.group(11) == 'true'
     # Minecraft box space -> Blockbench (same orientation, +y up, -z forward)
+    # Blockbench 4.x: the cube is stored as an axis aligned box (from/to) plus an UV offset.
+    # The inflate of the Minecraft box is already baked into the bounds, so the cube keeps
+    # its real size instead of being scaled by an extra offset.
     parts[name]['cubes'].append({
         'type': 'cube',
-        'origin': [round(x - inflate, 5), round(y - inflate, 5), round(z - inflate, 5)],
-        'size': [round(dx + 2 * inflate, 5), round(dy + 2 * inflate, 5), round(dz + 2 * inflate, 5)],
+        'name': 'c',
+        'from': [round(x - inflate, 5), round(y - inflate, 5), round(z - inflate, 5)],
+        'to': [round(x + dx + inflate, 5), round(y + dy + inflate, 5), round(z + dz + inflate, 5)],
         'uv_offset': [round(u, 5), round(v, 5)],
-        'mirror': mirror,
-        'inflate': round(inflate, 5),
+        'rotation': [0, 0, 0],
+        'origin': [round(x - inflate, 5), round(y - inflate, 5), round(z - inflate, 5)],
+        'box_uv': True,
+        'mirror_uv': mirror,
+        'inflate': 0,
+        'color': 0,
+        'uuid': None,
     })
 
 # ---------------------------------------------------------------- 3. mesh cubes (MeshModelBox)
@@ -112,10 +125,16 @@ while i < len(lines):
                 # livingEntityRenderHacks flips x and y, so undo that for Blockbench
                 pts = [[-fnum(x), -fnum(y), fnum(z)] for x, y, z, _, _ in verts]
                 uvs = [[fnum(u), fnum(v)] for _, _, _, u, v in verts]
+                xs = [pt[0] for pt in pts]
+                ys = [pt[1] for pt in pts]
+                zs = [pt[2] for pt in pts]
                 parts[target]['cubes'].append({
                     'type': 'mesh',
-                    'name': f'mesh_{mesh_index}',
+                    'name': 'c' if mesh_index else 'c',
+                    'from': [min(xs), min(ys), min(zs)],
+                    'to': [max(xs), max(ys), max(zs)],
                     'origin': [0, 0, 0],
+                    'rotation': [0, 0, 0],
                     'vertices': {str(k): pts[k] for k in range(len(pts))},
                     'faces': {},
                     '_raw_uvs': uvs,
@@ -134,6 +153,17 @@ if m: tex_h = int(m.group(1))
 # ---------------------------------------------------------------- 5. build the bbmodel tree
 def uid():
     return str(uuid.uuid4())
+
+
+def texture_data_url():
+    # The texture lives next to the project, the project embeds it (a data URL) so that
+    # Blockbench shows the skin right away instead of untextured white cubes.
+    png = (Path.cwd() / 'src' / 'main' / 'resources' / 'assets' / 'rotp_otw'
+           / 'textures' / 'entity' / 'stand' / 'the_world_ova.png')
+    if not png.exists():
+        return ''
+    data = base64.b64encode(png.read_bytes()).decode('ascii')
+    return 'data:image/png;base64,' + data
 
 # The engine builds a "root" part on top of every stand model (StandEntityModel.afterInit)
 # and the gecko clips move it (the idle bob), so it has to exist in the Blockbench project.
@@ -170,8 +200,8 @@ for el in elements:
 
 model = {
     'meta': {'format_version': '4.5', 'model_format': 'modded_entity', 'box_uv': False},
-    'name': 'The World OVA',
-    'model_identifier': 'rotp_otw:otw',
+    'name': 'otw',
+    'model_identifier': 'otw',
     'visible_box': [1, 1, 0],
     'variable_placeholders': '',
     'variable_placeholder_buttons': [],
@@ -197,6 +227,8 @@ model = {
         'saved': False,
         'uuid': uid(),
         'relative_path': TEXTURE,
+        # Blockbench keeps the bitmap inside the project, so the model is not opened white
+        'source': texture_data_url(),
     }],
 }
 
@@ -214,7 +246,7 @@ for name in order:
             faces = {}
             for f in range(n // 4):
                 idx = [f * 4 + k for k in range(4)]
-                quv = [uvs[i] for i in idx] if len(uvs) >= f * 4 + 4 else [[0, 0]] * 4
+                quv = uvs[f * 4:f * 4 + 4] if len(uvs) >= f * 4 + 4 else [[0, 0]] * 4
                 faces[f'face{f}'] = {
                     'vertices': idx,
                     # Blockbench stores UVs normalised relative to the texture size

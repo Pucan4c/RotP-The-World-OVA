@@ -12,10 +12,6 @@ import com.pucan4c.rotp_otw.init.InitSounds;
 
 import net.minecraft.entity.Entity;
 
-/**
- * "Time Breaker" - a short time stop blink followed by a heavy punch,
- * identical to The World's Time Breaker but using the OVA voice lines and sounds.
- */
 public class OTWTSHeavyAttack extends TheWorldTSHeavyAttack {
 
     public OTWTSHeavyAttack(StandEntityAction.Builder builder, Supplier<TimeStopInstant> timeStopBlink) {

@@ -13,8 +13,6 @@ public class InitEntities {
     public static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(
             ForgeRegistries.ENTITIES, RotpOTWA.MOD_ID);
     
-    
-    
     public static final RegistryObject<EntityType<FuelTruckEntity>> FUEL_TRUCK = ENTITIES.register("fuel_truck",
             () -> EntityType.Builder.<FuelTruckEntity>of(FuelTruckEntity::new, EntityClassification.MISC)
             .sized(1.0F, 1.0F)
