@@ -5,15 +5,21 @@
 
 | Файл | Что это |
 |---|---|
-| `the_world_ova.bbmodel` | модель стенда для Blockbench (формат **Modded Entity**), 55 костей, 71 куб |
+| `the_world_ova.bbmodel` | проект модели: 55 групп-костей, 71 элемент, текстура внутри файла, клипы в вкладке Animate |
 | `the_world_ova.png` | текстура стенда (128×128), та же, что в моде |
-| `otw.animation.json` | стартовый набор анимаций в формате gecko/Blockbench (`tools/make_animations_json.py`) |
+| `otw.animation.json` | те же клипы в gecko-формате (`tools/make_animations_json.py`) |
+| `bones.json` | id костей (uuid) — по ним клипы привязаны к группам |
 
 ## Как открыть
 
-Blockbench 4.x → **File → Open Model** → `the_world_ova.bbmodel`.
-Формат уже выставлен в Modded Entity, текстура подхватится сама. Анимации:
-вкладка **Animate** → **File → Import Animation** → `otw.animation.json`.
+Blockbench 4.x → **File → Open Model** → `the_world_ova.bbmodel`. Текстура уже вшита в
+проект, клипы лежат во вкладке **Animate**. Отдельно импортировать `otw.animation.json`
+не нужно — он для сборки поз в коде.
+
+Проект собран как обычная модель: части — это группы (`head`, `body`, `upperPart`,
+`torso`, …), геометрия — отдельные элементы с координатами от центра модели. Кости с
+поворотом (сердечки, кабели, ремни) имеют и группу, и сам элемент с `rotation`, поэтому
+в Blockbench они крутятся как в игре.
 
 Кости названы точно как части модели и как их ждёт RotP: `root`, `head`, `body`,
 `upperPart`, `torso`, `leftArm`, `leftForeArm`, `rightArm`, `rightForeArm`,
