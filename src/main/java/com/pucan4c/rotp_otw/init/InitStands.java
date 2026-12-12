@@ -40,9 +40,7 @@ public class InitStands {
     //// Need to repair
     public static final RegistryObject<StandEntityAction> OTW_PUNCH = ACTIONS.register("otw_punch",
             () -> new StandEntityLightAttack(new StandEntityLightAttack.Builder()
-                    .punchSound(InitSounds.OTW_PUNCH)
-            )
-    );
+                    .punchSound(InitSounds.OTW_PUNCH)));
 
     public static final RegistryObject<StandEntityHeavyAttack> OTW_ULTRA_PUNCH = ACTIONS.register("otw_ultra_punch",
          () -> new OTWUltraPunch(new StandEntityHeavyAttack.Builder().holdToFire(16, false).staminaCost(350)
@@ -52,8 +50,7 @@ public class InitStands {
                     .punchSound(InitSounds.OTW_ULTRA_PUNCH)
                     .standPose(OTWUltraPunch.ULTRA_PUNCH)
                     .shout(InitSounds.DIOVA_DIE)
-                    .partsRequired(StandInstance.StandPart.ARMS))
-    );
+                    .partsRequired(StandInstance.StandPart.ARMS)));
 
 
     public static final RegistryObject<StandEntityAction> OTW_BARRAGE = ACTIONS.register("otw_barrage",
@@ -62,27 +59,21 @@ public class InitStands {
                     .standSound(InitSounds.OTW_BARRAGE)
                     .shout(() -> new com.github.standobyte.jojo.util.mc.MultiSoundEvent(
                             new ResourceLocation(RotpOTWA.MOD_ID, "diova_barrage"),
-                            new ResourceLocation(RotpOTWA.MOD_ID, "diova_die_2")))
-            )
-    );
+                            new ResourceLocation(RotpOTWA.MOD_ID, "diova_die_2")))));
 
     public static final RegistryObject<StandEntityAction> OTW_KICK_BARRAGE = ACTIONS.register("otw_kick_barrage",
             () -> new OTWKickBarrage(new StandEntityMeleeBarrage.Builder()
                     .standPose(OTWKickBarrage.KICK_BARRAGE)
                     .barrageHitSound(InitSounds.OTW_BARRAGE_HIT)
                     .standSound(InitSounds.OTW_BARRAGE)
-                    .partsRequired(StandInstance.StandPart.LEGS)
-            )
-    );
+                    .partsRequired(StandInstance.StandPart.LEGS)));
 
     public static final RegistryObject<StandEntityHeavyAttack> OTW_SMASH = ACTIONS.register("otw_smash",
             () -> new OTWSmash(new StandEntityHeavyAttack.Builder()
                     .standOffsetFromUser(0, 0.5, -0.5)
                     .punchSound(InitSounds.OTW_HEAVY_PUNCH)
                     .standPose(StandPose.HEAVY_ATTACK_FINISHER)
-                    .partsRequired(StandInstance.StandPart.ARMS)
-            )
-    );
+                    .partsRequired(StandInstance.StandPart.ARMS)));
 
     public static final RegistryObject<StandEntityHeavyAttack> OTW_HEAVY_PUNCH = ACTIONS.register("otw_heavy_punch",
             () -> new StandEntityHeavyAttack(new StandEntityHeavyAttack.Builder()
@@ -90,13 +81,10 @@ public class InitStands {
                     .standPose(StandPose.HEAVY_ATTACK)
                     .partsRequired(StandInstance.StandPart.ARMS)
                     .setFinisherVariation(OTW_SMASH)
-                    .shiftVariationOf(OTW_BARRAGE).shiftVariationOf(OTW_PUNCH)
-            )
-    );
+                    .shiftVariationOf(OTW_BARRAGE).shiftVariationOf(OTW_PUNCH)));
 
     public static final RegistryObject<StandEntityAction> OTW_BLOCK = ACTIONS.register("otw_block",
-            StandEntityBlock::new
-    );
+            () -> new StandEntityBlock());
 
     public static final RegistryObject<TimeStop> OTW_TIME_STOP = ACTIONS.register("otw_time_stop",
             () -> new TheWorldTimeStop(new TimeStop.Builder().holdToFire(32, false).staminaCost(225).staminaCostTick(7.5F).heldWalkSpeed(0)
@@ -118,8 +106,7 @@ public class InitStands {
                     .ignoresPerformerStun()
                     .partsRequired(StandInstance.StandPart.MAIN_BODY),
                     OTW_TIME_STOP, InitSounds.OTW_TIME_STOP_BLINK,
-                    true)
-    );
+                    true));
 
     public static final RegistryObject<OTWTSHeavyAttack> OTW_TS_HEAVY_ATTACK = ACTIONS.register("otw_ts_punch",
             () -> new OTWTSHeavyAttack(new StandEntityAction.Builder()
@@ -127,8 +114,7 @@ public class InitStands {
                     .resolveLevelToUnlock(3).standUserWalkSpeed(0.8F)
                     .standPose(TheWorldTSHeavyAttack.TS_PUNCH_POSE).standWindupDuration(5).cooldown(40)
                     .partsRequired(StandInstance.StandPart.MAIN_BODY, StandInstance.StandPart.ARMS),
-                    OTW_TIME_STOP_BLINK)
-                    );
+                    OTW_TIME_STOP_BLINK));
 
     public static final RegistryObject<OTWZoom> OTW_ZOOM = ACTIONS.register("otw_zoom",
             () -> new OTWZoom(new StandEntityAction.Builder()
