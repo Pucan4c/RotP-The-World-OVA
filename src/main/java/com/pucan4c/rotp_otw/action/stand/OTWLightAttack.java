@@ -8,12 +8,6 @@ import com.pucan4c.rotp_otw.init.InitSounds;
 
 import net.minecraft.entity.Entity;
 
-/**
- * The stand's light punch. It is the regular light attack of the base mod, but the
- * impact sound is forced to the punch sound of this addon: the builder's punchSound
- * alone is enough only while nothing overrides punchEntity, and that is easy to break
- * when the class is edited.
- */
 public class OTWLightAttack extends StandEntityLightAttack {
 
     public OTWLightAttack(Builder builder) {

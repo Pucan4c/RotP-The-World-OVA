@@ -32,10 +32,7 @@ public class InitStands {
     public static final DeferredRegister<StandType<?>> STANDS = DeferredRegister.create(
             (Class<StandType<?>>) ((Class<?>) StandType.class), RotpOTWA.MOD_ID);
     
- // ======================================== The World Ova ========================================
     public static final RegistryObject<StandEntityHeavyAttack> OTW_ULTRA_PUNCH = ACTIONS.register("otw_ultra_punch",
-         // 16 ticks of holding + 10 of windup = the punch lands 26 ticks after the click,
-         // just after the diova_die voice line (~20 ticks) ends.
          () -> new OTWUltraPunch(new StandEntityHeavyAttack.Builder().holdToFire(16, false).staminaCost(350)
                     .resolveLevelToUnlock(3)
                     .standOffsetFromUser(-0.15, 0.75, 0)
@@ -85,7 +82,6 @@ public class InitStands {
                     .standPose(StandPose.HEAVY_ATTACK)
                     .partsRequired(StandInstance.StandPart.ARMS)
                     .setFinisherVariation(OTW_SMASH)
-                    // Shift + any melee attack throws the heavy punch instead of that attack.
                     .shiftVariationOf(OTW_PUNCH).shiftVariationOf(OTW_BARRAGE).shiftVariationOf(OTW_KICK_BARRAGE)
             )
     );

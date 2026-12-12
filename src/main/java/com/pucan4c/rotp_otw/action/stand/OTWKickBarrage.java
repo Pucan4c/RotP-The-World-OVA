@@ -17,11 +17,8 @@ import net.minecraft.world.World;
 public class OTWKickBarrage extends StandEntityMeleeBarrage {
     public static final StandPose KICK_BARRAGE = new StandPose("kickBarrage");
 
-    // The kicks land slower than the fists, but the stand throws them from further away.
     private static final int SLOWDOWN = 2;
     public static final float KICK_ANIM_LOOP_LEN = 4F * SLOWDOWN;
-    // The arm barrage stands 1.5 blocks away, which puts its fists 4 blocks from the
-    // target. The kicks stand 2.5 blocks away and reach 2.5 blocks more: 5 blocks.
     private static final double KICK_STANDOFF = 2.5D;
 
     public OTWKickBarrage(Builder builder) {
@@ -66,9 +63,6 @@ public class OTWKickBarrage extends StandEntityMeleeBarrage {
         }
     }
 
-    // The core punch throws away a target that is outside of the stand's melee reach, so
-    // on the server the already selected target is kicked directly. The client still goes
-    // through the regular path to keep the sounds and the swing in sync.
     private void kick(StandEntity standEntity, StandEntityTask task, World world) {
         if (!world.isClientSide()) {
             ActionTarget target = task.getTarget();
@@ -77,7 +71,6 @@ public class OTWKickBarrage extends StandEntityMeleeBarrage {
                 if (entity != null && standEntity.canHarm(entity)) {
                     StandEntityDamageSource dmgSource = standEntity.getDamageSource();
                     StandEntityPunch punch = punchEntity(standEntity, entity, dmgSource);
-                    // doHit applies the hit itself, the reach check is skipped on purpose.
                     punch.doHit(task);
                     playPunchImpactSound(punch, ActionTarget.TargetType.ENTITY, true, false);
                     return;
@@ -87,8 +80,6 @@ public class OTWKickBarrage extends StandEntityMeleeBarrage {
         standEntity.punch(task, this, task.getTarget());
     }
 
-    // The stand keeps its distance and kicks from there, so the kick lands 5 blocks away
-    // instead of 4 like the arms do. Out of reach targets are still hit (see kick()).
     @Override
     public StandRelativeOffset getOffsetFromUser(IStandPower standPower, StandEntity standEntity, StandEntityTask task) {
         double offset = Math.min(KICK_STANDOFF, standEntity.getMaxEffectiveRange());

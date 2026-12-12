@@ -18,8 +18,6 @@ public class OTWSmash extends StandEntityHeavyAttack {
     public OTWSmash(Builder builder) {super(builder);
     }
 
-    // The finisher comes down on the target from above, so the ground under it cracks: a
-    // small crater of the same footprint as the target, at most two blocks deep.
     private static final int CRATER_RADIUS = 1;
     private static final int CRATER_DEPTH = 2;
 
@@ -34,8 +32,6 @@ public class OTWSmash extends StandEntityHeavyAttack {
         }
     }
 
-    // Starting from the feet of the target, the two blocks below it are sought first, so
-    // that a mob standing on the surface leaves nothing but a shallow dip behind.
     private void crushGround(StandEntity stand, Entity target) {
         BlockPos feet = target.blockPosition();
         for (int dy = 0; dy >= -CRATER_DEPTH; dy--) {

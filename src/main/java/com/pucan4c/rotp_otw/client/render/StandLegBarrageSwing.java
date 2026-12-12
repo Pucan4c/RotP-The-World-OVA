@@ -8,10 +8,6 @@ import net.minecraft.client.renderer.entity.model.EntityModel;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.HandSide;
 
-/**
- * An afterimage swing for the kick barrage: renders the model with only one leg
- * visible, instead of an arm like the regular fist barrage does.
- */
 public class StandLegBarrageSwing extends ArmBarrageSwing {
 
     public StandLegBarrageSwing(IBarrageAnimation barrageAnim, float ticks, float ticksMax, HandSide side, double maxOffset) {

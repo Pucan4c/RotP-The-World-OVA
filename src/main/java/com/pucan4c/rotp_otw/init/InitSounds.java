@@ -62,7 +62,6 @@ public class InitSounds {
     public static final RegistryObject<SoundEvent> OTW_TIME_STOP_UNREVEALED = SOUNDS.register("otw_time_stop_unrevealed",
             () -> new SoundEvent(new ResourceLocation(RotpOTWA.MOD_ID, "otw_time_stop_unrevealed"))
     );
-    // these two were both registered as "otw_punch_heavy" -> "Duplicate registration" crash on game start
     public static final Supplier<SoundEvent> OTW_PUNCH_HEAVY = SOUNDS.register("otw_heavy_punch_impact",
             () -> new SoundEvent(new ResourceLocation(RotpOTWA.MOD_ID, "otw_heavy_punch_impact"))
     );

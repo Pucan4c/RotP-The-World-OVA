@@ -18,15 +18,10 @@ public class OTWUltraPunch extends StandEntityHeavyAttack {
         super(builder);
     }
 
-    // The windup is fixed (not the usual stat-based formula) so that the timing stays
-    // consistent: hold duration + 10 ticks of windup, just after the diova_die shout ends.
     @Override
     public int getStandWindupTicks(IStandPower standPower, StandEntity standEntity) {
         return 10;
     }
-
-    // No cooldown override on purpose: the base class already skips the cooldown for
-    // creative players, while survival keeps the normal one from the builder.
 
     @Override
     public StandEntityPunch punchEntity(StandEntity stand, Entity target, StandEntityDamageSource dmgSource) {
@@ -35,8 +30,6 @@ public class OTWUltraPunch extends StandEntityHeavyAttack {
                 .addKnockback(14F)
                 .knockbackXRot(-2)
                 .disableBlocking((float) stand.getProximityRatio(target) - 0.25F)
-                // The DIE! punch has its own impact sound (the base class used to force
-                // OTW_PUNCH_HEAVY here, which silently overrode the builder setting).
                 .impactSound(InitSounds.OTW_ULTRA_PUNCH);
     }
 
