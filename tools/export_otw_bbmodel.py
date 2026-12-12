@@ -1,205 +1,365 @@
 #!/usr/bin/env python3
-"""Exports the OVA The World stand model (client/render/OTWModel.java) into a
-Blockbench "Modded Entity" project (.bbmodel) so that the animations can be authored
-by hand in Blockbench 4.x and pasted back as legacy poses.
+"""Builds blockbench/the_world_ova.bbmodel from OTWModel.java.
 
-The geometry is copied verbatim from the Java source: every ModelRenderer, its pivot,
-its rotation, every texOffs/addBox cube (including the flared cubes and the mirrored
-ones) and every MeshModelBox face with its raw UV coordinates.
+Groups = ModelRenderer bones, elements = addBox / MeshModelBox geometry in absolute
+coordinates, the Minecraft model space is converted to the Blockbench one.
 """
-import base64, json, re, sys, uuid
+import base64
+import json
+import math
+import re
+import sys
+import uuid
 from pathlib import Path
 
-SRC = Path(sys.argv[1])
-OUT = Path(sys.argv[2])
-TEXTURE = sys.argv[3]
-java = SRC.read_text()
+ROOT = Path(__file__).resolve().parent.parent
+SRC = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / 'src/main/java/com/pucan4c/rotp_otw/client/render/OTWModel.java'
+OUT = Path(sys.argv[2]) if len(sys.argv) > 2 else ROOT / 'blockbench/the_world_ova.bbmodel'
+TEXTURE = sys.argv[3] if len(sys.argv) > 3 else 'the_world_ova.png'
+ANIMATIONS = sys.argv[4] if len(sys.argv) > 4 else str(ROOT / 'blockbench/otw.animation.json')
+PNG = ROOT / 'src/main/resources/assets/rotp_otw/textures/entity/stand/the_world_ova.png'
 
-# ---------------------------------------------------------------- light Java helpers
+java = SRC.read_text().replace('\t', '    ')
+# feet of a living entity sit at y = 24 in the model space
+GROUND = 24.0
+
+
 def fnum(text):
     return float(text.rstrip('Ff'))
 
-def indent(line):
-    return len(line) - len(line.lstrip(' \t'))
 
-def norm_indent(text):
-    # tabs in the original source are 4 spaces worth
-    return text.replace('\t', '    ')
-
-# ---------------------------------------------------------------- 1. parts and pivots
-part_re = re.compile(r'^\s{8}(\w+) = (?:convertLimb\()?new (?:XRotation)?ModelRenderer\(this\)\)?;$')
-setpos_re = re.compile(r'^\s{8}(\w+)\.setPos\(([-\d.F]+), ([-\d.F]+), ([-\d.F]+)\);$')
-addchild_re = re.compile(r'^\s{8}(\w+)\.addChild\((\w+)\);$')
-rot_re = re.compile(r'^\s{8}setRotationAngle\((\w+), ([-\d.F]+), ([-\d.F]+), ([-\d.F]+)\);$')
-
-parts = {}          # name -> dict(size, rotation, children, ...)
-order = []
-current_part = None
-for raw in norm_indent(java).splitlines():
-    line = raw.strip()
-    m = part_re.match(raw)
-    if m:
-        name = m.group(1)
-        parts[name] = {'name': name, 'origin': None, 'rotation': [0, 0, 0],
-                       'cubes': [], 'children': []}
-        order.append(name)
-        current_part = name
-        continue
-    m = setpos_re.match(raw)
-    if m:
-        name, x, y, z = m.group(1), fnum(m.group(2)), fnum(m.group(3)), fnum(m.group(4))
-        if name in parts:
-            parts[name]['origin'] = [x, y, z]
-        continue
-    m = addchild_re.match(raw)
-    if m:
-        parent, child = m.group(1), m.group(2)
-        if parent in parts:
-            parts[parent]['children'].append(child)
-        continue
-    m = rot_re.match(raw)
-    if m:
-        name = m.group(1)
-        if name in parts:
-            parts[name]['rotation'] = [-fnum(m.group(2)), -fnum(m.group(3)), fnum(m.group(4))]
-
-# ---------------------------------------------------------------- 2. addBox cubes
-# texOffs(u, v).addBox(x, y, z, dx, dy, dz, inflate, mirror)
-box_re = re.compile(
-    r'^\s{8}(\w+)\.texOffs\(\s*([-\d.]+),\s*([-\d.]+)\)\s*\.addBox\(\s*([-\d.F]+),\s*([-\d.F]+),\s*([-\d.F]+),\s*'
-    r'([-\d.F]+),\s*([-\d.F]+),\s*([-\d.F]+),\s*([-\d.F]+),\s*(true|false)\);$')
-for raw in norm_indent(java).splitlines():
-    m = box_re.match(raw)
-    if not m:
-        continue
-    name = m.group(1)
-    if name not in parts:
-        # boxes of the stand's block pose are written without the part name
-        name = current_part
-    if name not in parts:
-        continue
-    u, v = fnum(m.group(2)), fnum(m.group(3))
-    x, y, z, dx, dy, dz, inflate = (fnum(m.group(i)) for i in range(4, 11))
-    mirror = m.group(11) == 'true'
-    # Minecraft box space -> Blockbench (same orientation, +y up, -z forward)
-    # Blockbench 4.x: the cube is stored as an axis aligned box (from/to) plus an UV offset.
-    # The inflate of the Minecraft box is already baked into the bounds, so the cube keeps
-    # its real size instead of being scaled by an extra offset.
-    parts[name]['cubes'].append({
-        'type': 'cube',
-        'name': 'c',
-        'from': [round(x - inflate, 5), round(y - inflate, 5), round(z - inflate, 5)],
-        'to': [round(x + dx + inflate, 5), round(y + dy + inflate, 5), round(z + dz + inflate, 5)],
-        'uv_offset': [round(u, 5), round(v, 5)],
-        'rotation': [0, 0, 0],
-        'origin': [round(x - inflate, 5), round(y - inflate, 5), round(z - inflate, 5)],
-        'box_uv': True,
-        'mirror_uv': mirror,
-        'inflate': 0,
-        'color': 0,
-        'uuid': None,
-    })
-
-# ---------------------------------------------------------------- 3. mesh cubes (MeshModelBox)
-# Each builder block is: new MeshModelBox.Builder(true, this) ... .buildCube().addCube(part);
-mesh_start_re = re.compile(r'^\s{8}new MeshModelBox\.Builder\(true, this\)$')
-vertex_re = re.compile(r'\.withVertex\(\s*([-\d.]+),\s*([-\d.]+),\s*([-\d.]+),\s*([-\d.]+),\s*([-\d.]+)\)')
-addcube_re = re.compile(r'^\s{8}\.buildCube\(\)\.addCube\((\w+)\);$')
-
-lines = norm_indent(java).splitlines()
-i = 0
-mesh_index = 0
-while i < len(lines):
-    if mesh_start_re.match(lines[i]):
-        block = []
-        j = i
-        while j < len(lines) and not addcube_re.match(lines[j]):
-            block.append(lines[j])
-            j += 1
-        if j < len(lines):
-            target = addcube_re.match(lines[j]).group(1)
-            verts = vertex_re.findall('\n'.join(block))
-            if target in parts and verts:
-                mesh_index += 1
-                # the source stores coordinates already negated for living entities:
-                # livingEntityRenderHacks flips x and y, so undo that for Blockbench
-                pts = [[-fnum(x), -fnum(y), fnum(z)] for x, y, z, _, _ in verts]
-                uvs = [[fnum(u), fnum(v)] for _, _, _, u, v in verts]
-                xs = [pt[0] for pt in pts]
-                ys = [pt[1] for pt in pts]
-                zs = [pt[2] for pt in pts]
-                parts[target]['cubes'].append({
-                    'type': 'mesh',
-                    'name': 'c' if mesh_index else 'c',
-                    'from': [min(xs), min(ys), min(zs)],
-                    'to': [max(xs), max(ys), max(zs)],
-                    'origin': [0, 0, 0],
-                    'rotation': [0, 0, 0],
-                    'vertices': {str(k): pts[k] for k in range(len(pts))},
-                    'faces': {},
-                    '_raw_uvs': uvs,
-                })
-            i = j
-    i += 1
-
-# ---------------------------------------------------------------- 4. texture size
-tex_w = 128
-tex_h = 128
-m = re.search(r'texWidth = (\d+);', java)
-if m: tex_w = int(m.group(1))
-m = re.search(r'texHeight = (\d+);', java)
-if m: tex_h = int(m.group(1))
-
-# ---------------------------------------------------------------- 5. build the bbmodel tree
 def uid():
     return str(uuid.uuid4())
 
 
-def texture_data_url():
-    # The texture lives next to the project, the project embeds it (a data URL) so that
-    # Blockbench shows the skin right away instead of untextured white cubes.
-    png = (Path.cwd() / 'src' / 'main' / 'resources' / 'assets' / 'rotp_otw'
-           / 'textures' / 'entity' / 'stand' / 'the_world_ova.png')
-    if not png.exists():
-        return ''
-    data = base64.b64encode(png.read_bytes()).decode('ascii')
-    return 'data:image/png;base64,' + data
+def rnd(values):
+    return [round(v, 5) for v in values]
 
-# The engine builds a "root" part on top of every stand model (StandEntityModel.afterInit)
-# and the gecko clips move it (the idle bob), so it has to exist in the Blockbench project.
-parts['root'] = {'name': 'root', 'origin': [0, 0, 0], 'rotation': [0, 0, 0],
-                 'cubes': [], 'children': ['head', 'body']}
-order.append('root')
-top_level = ['root']
+
+PART_RE = re.compile(r'^\s{8}(\w+) = (?:convertLimb\()?new (?:XRotation)?ModelRenderer\(this\)\)?;$')
+POS_RE = re.compile(r'^\s{8}(\w+)\.setPos\(([-\d.F]+), ([-\d.F]+), ([-\d.F]+)\);$')
+ROT_RE = re.compile(r'^\s{8}setRotationAngle\((\w+), ([-\d.F]+), ([-\d.F]+), ([-\d.F]+)\);$')
+CHILD_RE = re.compile(r'^\s{8}(\w+)\.addChild\((\w+)\);$')
+BOX_RE = re.compile(
+    r'^\s{8}(\w+)\.texOffs\(\s*([-\d.]+),\s*([-\d.]+)\)\s*\.addBox\(\s*([-\d.F]+),\s*([-\d.F]+),\s*([-\d.F]+),\s*'
+    r'([-\d.F]+),\s*([-\d.F]+),\s*([-\d.F]+),\s*([-\d.F]+),\s*(true|false)\);$')
+VERTEX_RE = re.compile(r'\.withVertex\(\s*([-\d.]+),\s*([-\d.]+),\s*([-\d.]+),\s*([-\d.]+),\s*([-\d.]+)\)')
+ADDCUBE_RE = re.compile(r'^\s{8}\.buildCube\(\)\.addCube\((\w+)\);$')
+
+# ------------------------------------------------------------------ 1. bones
+parts = {}
+order = []
+current = None
+for raw in java.splitlines():
+    m = PART_RE.match(raw)
+    if m:
+        current = m.group(1)
+        parts[current] = {'name': current, 'pivot': [0.0, 0.0, 0.0], 'rot': [0.0, 0.0, 0.0],
+                          'children': [], 'boxes': [], 'meshes': []}
+        order.append(current)
+        continue
+    m = POS_RE.match(raw)
+    if m and m.group(1) in parts:
+        parts[m.group(1)]['pivot'] = [fnum(m.group(i)) for i in (2, 3, 4)]
+        continue
+    m = ROT_RE.match(raw)
+    if m and m.group(1) in parts:
+        parts[m.group(1)]['rot'] = [math.degrees(fnum(m.group(i))) for i in (2, 3, 4)]
+        continue
+    m = CHILD_RE.match(raw)
+    if m and m.group(1) in parts:
+        parts[m.group(1)]['children'].append(m.group(2))
+
+# ------------------------------------------------------------------ 2. boxes
+for raw in java.splitlines():
+    m = BOX_RE.match(raw)
+    if not m:
+        continue
+    name = m.group(1) if m.group(1) in parts else current
+    if name not in parts:
+        continue
+    parts[name]['boxes'].append({
+        'uv': (fnum(m.group(2)), fnum(m.group(3))),
+        'x': fnum(m.group(4)), 'y': fnum(m.group(5)), 'z': fnum(m.group(6)),
+        'size': (fnum(m.group(7)), fnum(m.group(8)), fnum(m.group(9))),
+        'inflate': fnum(m.group(10)), 'mirror': m.group(11) == 'true',
+    })
+
+# ------------------------------------------------------------------ 3. meshes
+lines = java.splitlines()
+i = 0
+while i < len(lines):
+    if lines[i].strip() == 'new MeshModelBox.Builder(true, this)':
+        faces = []
+        j = i + 1
+        while j < len(lines) and not ADDCUBE_RE.match(lines[j]):
+            if '.startFace' in lines[j]:
+                faces.append([])
+            m = VERTEX_RE.search(lines[j])
+            if m and faces:
+                faces[-1].append(tuple(fnum(m.group(k)) for k in range(1, 6)))
+            j += 1
+        if j < len(lines):
+            target = ADDCUBE_RE.match(lines[j]).group(1)
+            if target in parts and faces:
+                parts[target]['meshes'].append(faces)
+            i = j
+    i += 1
+
+# ------------------------------------------------------------------ 4. world positions
+children_of = {n: [] for n in parts}
+for name, part in parts.items():
+    for child in part['children']:
+        if child in parts:
+            children_of[name].append(child)
+child_set = {c for cs in children_of.values() for c in cs}
+roots = [n for n in order if n not in child_set]
+
+abs_pivot = {}
+
+
+def walk(name, parent_mc):
+    px, py, pz = parts[name]['pivot']
+    mc = [parent_mc[0] + px, parent_mc[1] + py, parent_mc[2] + pz]
+    abs_pivot[name] = mc
+    for child in children_of[name]:
+        walk(child, mc)
+
+
+for name in roots:
+    walk(name, [0.0, 0.0, 0.0])
+
+
+def to_bb(point):
+    """Model space (y down, feet at 24) -> Blockbench (y up, feet at 0)."""
+    return [-point[0], GROUND - point[1], point[2]]
+
+
+def pivot_bb(name):
+    return to_bb(abs_pivot[name])
+
+
+# ------------------------------------------------------------------ 5. texture size
+tex_w, tex_h = 128, 128
+m = re.search(r'texWidth = (\d+);', java)
+if m:
+    tex_w = int(m.group(1))
+m = re.search(r'texHeight = (\d+);', java)
+if m:
+    tex_h = int(m.group(1))
+
+# ------------------------------------------------------------------ 6. elements
 elements = []
+owner = {}
+
+
+def box_faces(size, uv_offset, mirror):
+    dx, dy, dz = size
+    u, v = uv_offset
+    layout = {
+        'east': ([0, dz], [dz, dy]),
+        'west': ([dz + dx, dz], [dz, dy]),
+        'up': ([dz + dx, dz], [-dx, -dz]),
+        'down': ([dz + dx * 2, 0], [-dx, dz]),
+        'south': ([dz * 2 + dx, dz], [dx, dy]),
+        'north': ([dz, dz], [dx, dy]),
+    }
+    if mirror:
+        # mirrored boxes flip U on every face and swap the sides
+        mirrored = {}
+        for key, (start, span) in layout.items():
+            mirrored[key] = ([start[0] + span[0], start[1]], [-span[0], span[1]])
+        mirrored['east'], mirrored['west'] = mirrored['west'], mirrored['east']
+        layout = mirrored
+    return {key: {'uv': rnd([u + start[0], v + start[1],
+                             u + start[0] + span[0], v + start[1] + span[1]]),
+                  'texture': 0}
+            for key, (start, span) in layout.items()}
+
+
 for name in order:
-    p = parts[name]
-    origin = p['origin'] or [0, 0, 0]
-    el = {
+    part = parts[name]
+    pivot = abs_pivot[name]
+    for box in part['boxes']:
+        inf = box['inflate']
+        size = [box['size'][k] + 2 * inf for k in range(3)]
+        lo = to_bb([pivot[0] + box['x'] - inf,
+                    pivot[1] + box['y'] - inf,
+                    pivot[2] + box['z'] - inf])
+        hi = to_bb([pivot[0] + box['x'] - inf + size[0],
+                    pivot[1] + box['y'] - inf + size[1],
+                    pivot[2] + box['z'] - inf + size[2]])
+        element = {
+            'name': 'c',
+            'box_uv': True,
+            'rescale': False,
+            'locked': False,
+            'light_emission': 0,
+            'render_order': 'default',
+            'allow_mirror_modeling': False,
+            'from': rnd([min(lo[k], hi[k]) for k in range(3)]),
+            'to': rnd([max(lo[k], hi[k]) for k in range(3)]),
+            'autouv': 0,
+            'color': 0,
+            'origin': [0, 0, 0],
+            'faces': box_faces(size, box['uv'], box['mirror']),
+            'type': 'cube',
+            'uuid': uid(),
+            'inflate': 0,
+        }
+        owner[element['uuid']] = name
+        elements.append(element)
+
+for name in order:
+    part = parts[name]
+    origin = pivot_bb(name)
+    for mesh in part['meshes']:
+        vertices = {}
+        keys = {}
+
+        def vertex_key(point):
+            # kept as written in the code, relative to the bone pivot
+            key = tuple(round(c, 4) for c in point)
+            if key not in keys:
+                label = 'v%03d' % len(keys)
+                keys[key] = label
+                vertices[label] = rnd(point[:3])
+            return keys[key]
+
+        faces = {}
+        for face in mesh:
+            if len(face) < 3:
+                continue
+            faces['f%02d' % len(faces)] = {
+                'uv': {vertex_key(point[:3]): rnd([point[3], point[4]]) for point in face},
+                'vertices': [vertex_key(point[:3]) for point in face],
+                'texture': 0,
+            }
+        if not faces:
+            continue
+        element = {
+            'name': 'c',
+            'type': 'mesh',
+            'origin': rnd(origin),
+            'uuid': uid(),
+            'vertices': vertices,
+            'faces': faces,
+            'autouv': 0,
+            'color': 0,
+            'locked': False,
+            'visibility': True,
+            'export': True,
+        }
+        owner[element['uuid']] = name
+        elements.append(element)
+
+# ------------------------------------------------------------------ 7. outliner
+UUID_BY_NAME = {name: uid() for name in parts}
+
+
+def group_node(name):
+    part = parts[name]
+    node = {
         'name': name,
-        'uuid': uid(),
-        'type': 'bone',
+        'origin': rnd(pivot_bb(name)),
+        'color': 0,
+        'uuid': UUID_BY_NAME[name],
         'export': True,
         'mirror_uv': False,
+        'isOpen': True,
         'locked': False,
         'visibility': True,
-        'origin': origin,
-        'rotation': p['rotation'],
-        'children': [parts[c]['uuid'] if False else c for c in p['children']],
+        'autouv': 0,
+        'selected': False,
+        'children': [element['uuid'] for element in elements if owner.get(element['uuid']) == name],
     }
-    elements.append(el)
+    rotation = [-part['rot'][0], -part['rot'][1], part['rot'][2]]
+    if any(abs(v) > 1e-6 for v in rotation):
+        node['rotation'] = rnd(rotation)
+    node['children'] += [group_node(child) for child in children_of[name]]
+    return node
 
-by_name = {el['name']: el for el in elements}
-for name in order:
-    el = by_name[name]
-    el['children'] = [by_name[c]['uuid'] for c in parts[name]['children'] if c in by_name]
 
-outline = []
-for el in elements:
-    outline.append({'uuid': el['uuid'], 'name': el['name'], 'isOpen': False, 'children': []})
+root = {
+    'name': 'root',
+    'origin': [0, 0, 0],
+    'color': 0,
+    'uuid': uid(),
+    'export': True,
+    'mirror_uv': False,
+    'isOpen': True,
+    'locked': False,
+    'visibility': True,
+    'autouv': 0,
+    'selected': False,
+    'children': [group_node(name) for name in roots],
+}
+
+# ------------------------------------------------------------------ 8. animations
+def convert_animation(source):
+    """Gecko style clips -> Blockbench keyframes, the bone name is resolved to its uuid."""
+    animations = []
+    for clip_name, clip in source.get('animations', {}).items():
+        animators = {}
+        for bone_name, bone in clip.get('bones', {}).items():
+            if bone_name not in UUID_BY_NAME:
+                continue
+            keyframes = []
+            for channel, block in (('rotation', bone.get('rotation')), ('position', bone.get('position'))):
+                if not block:
+                    continue
+                points = []
+                if isinstance(block, dict) and 'vector' in block:
+                    points.append((0.0, block['vector']))
+                elif isinstance(block, dict):
+                    for time, value in block.items():
+                        vec = value.get('vector', value) if isinstance(value, dict) else value
+                        points.append((float(time), vec))
+                for time, vec in points:
+                    if channel == 'position':
+                        vec = [-vec[0] / 1.0, -vec[1] / 1.0, vec[2] / 1.0]
+                    keyframes.append({
+                        'channel': channel,
+                        'data_points': [{'x': str(vec[0]), 'y': str(vec[1]), 'z': str(vec[2])}],
+                        'uuid': uid(),
+                        'time': time,
+                        'color': -1,
+                        'interpolation': 'linear',
+                    })
+            if keyframes:
+                animators[UUID_BY_NAME[bone_name]] = {
+                    'name': bone_name, 'type': 'bone', 'keyframes': keyframes}
+        if not animators:
+            continue
+        loop = clip.get('loop')
+        animations.append({
+            'uuid': uid(),
+            'name': clip_name,
+            'loop': 'loop' if loop is True else 'once',
+            'override': False,
+            'length': clip.get('animation_length', 0) or 0,
+            'snapping': 20,
+            'selected': False,
+            'anim_time_update': '',
+            'blend_weight': '',
+            'start_delay': '',
+            'loop_delay': '',
+            'animators': animators,
+        })
+    return animations
+
+
+animations = []
+if ANIMATIONS and Path(ANIMATIONS).exists():
+    animations = convert_animation(json.loads(Path(ANIMATIONS).read_text()))
+
+# ------------------------------------------------------------------ 9. project
+texture_source = ''
+if PNG.exists():
+    texture_source = 'data:image/png;base64,' + base64.b64encode(PNG.read_bytes()).decode('ascii')
 
 model = {
-    'meta': {'format_version': '4.5', 'model_format': 'modded_entity', 'box_uv': False},
+    'meta': {'format_version': '4.10', 'model_format': 'free', 'box_uv': True},
     'name': 'otw',
     'model_identifier': 'otw',
     'visible_box': [1, 1, 0],
@@ -209,12 +369,12 @@ model = {
     'unhandled_root_fields': {},
     'resolution': {'width': tex_w, 'height': tex_h},
     'elements': elements,
-    'outliner': [by_name['root']['uuid']],
+    'outliner': [root],
     'textures': [{
         'path': '',
         'name': Path(TEXTURE).name,
         'folder': 'entity/stand',
-        'namespace': '',
+        'namespace': 'rotp_otw',
         'id': '0',
         'width': tex_w,
         'height': tex_h,
@@ -227,36 +387,18 @@ model = {
         'saved': False,
         'uuid': uid(),
         'relative_path': TEXTURE,
-        # Blockbench keeps the bitmap inside the project, so the model is not opened white
-        'source': texture_data_url(),
+        'source': texture_source,
     }],
+    'animations': animations,
 }
 
-# the cubes have to sit on their bones
-for name in order:
-    el = by_name[name]
-    cubes = []
-    for cube in parts[name]['cubes']:
-        c = dict(cube)
-        c['uuid'] = uid()
-        if c['type'] == 'mesh':
-            # build quad faces out of the raw vertex list, 4 vertices per face in order
-            n = len(c['vertices'])
-            uvs = c.pop('_raw_uvs', [])
-            faces = {}
-            for f in range(n // 4):
-                idx = [f * 4 + k for k in range(4)]
-                quv = uvs[f * 4:f * 4 + 4] if len(uvs) >= f * 4 + 4 else [[0, 0]] * 4
-                faces[f'face{f}'] = {
-                    'vertices': idx,
-                    # Blockbench stores UVs normalised relative to the texture size
-                    'uv': [round(quv[0][0] / tex_w, 6), round(quv[0][1] / tex_h, 6),
-                           round(quv[2][0] / tex_w, 6), round(quv[2][1] / tex_h, 6)],
-                }
-            c['faces'] = faces
-        cubes.append(c)
-    el['cubes'] = cubes
-
+OUT.parent.mkdir(parents=True, exist_ok=True)
 OUT.write_text(json.dumps(model, indent=2))
-print(f'wrote {OUT}: {len(elements)} bones, '
-      f'{sum(len(e["cubes"]) for e in elements)} cubes')
+
+
+# bone ids for the animation clips
+bones = {name: UUID_BY_NAME[name] for name in parts}
+(OUT.parent / 'bones.json').write_text(json.dumps(bones, indent=2, sort_keys=True))
+
+print('wrote %s: %d groups, %d elements, %d animations'
+      % (OUT, len(parts) + 1, len(elements), len(animations)))
