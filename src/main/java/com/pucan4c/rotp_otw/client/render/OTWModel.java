@@ -773,50 +773,54 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
                         .build(idlePose))
                 .build(idlePose));
 
-        // Kick barrage: the stand floats horizontally in the air, the alternating leg
-        // kicks are baked into the two loop poses, the lean is applied once (no doubling).
-        ModelPose<OTWEntity> kickLeanPose = new ModelPose<>(new RotationAngle[] {
-                RotationAngle.fromDegrees(body, -75F, 0.0F, 0.0F),
-                RotationAngle.fromDegrees(upperPart, -15F, 0.0F, 0.0F),
-                RotationAngle.fromDegrees(head, 35F, 0.0F, 0.0F),
-                RotationAngle.fromDegrees(leftArm, -35F, 10F, -35F),
-                RotationAngle.fromDegrees(leftForeArm, -35F, 0.0F, 0.0F),
-                RotationAngle.fromDegrees(rightArm, -35F, -10F, 35F),
-                RotationAngle.fromDegrees(rightForeArm, -35F, 0.0F, 0.0F),
-                RotationAngle.fromDegrees(leftLeg, -10F, -5F, -5F),
-                RotationAngle.fromDegrees(leftLowerLeg, 20F, 0.0F, 0.0F),
-                RotationAngle.fromDegrees(rightLeg, -10F, 5F, 5F),
-                RotationAngle.fromDegrees(rightLowerLeg, 20F, 0.0F, 0.0F)
-        });
-        ModelPose<OTWEntity> kickLeftPose = new ModelPose<>(new RotationAngle[] {
-                RotationAngle.fromDegrees(body, -75F, 0.0F, 0.0F),
-                RotationAngle.fromDegrees(upperPart, -15F, 0.0F, 0.0F),
-                RotationAngle.fromDegrees(head, 35F, 0.0F, 0.0F),
-                RotationAngle.fromDegrees(leftArm, -35F, 10F, -35F),
-                RotationAngle.fromDegrees(leftForeArm, -35F, 0.0F, 0.0F),
-                RotationAngle.fromDegrees(rightArm, -35F, -10F, 35F),
-                RotationAngle.fromDegrees(rightForeArm, -35F, 0.0F, 0.0F),
-                RotationAngle.fromDegrees(leftLeg, -105F, -5F, -5F),
-                RotationAngle.fromDegrees(leftLowerLeg, 65F, 0.0F, 0.0F),
-                RotationAngle.fromDegrees(rightLeg, 8F, 5F, 5F),
-                RotationAngle.fromDegrees(rightLowerLeg, 45F, 0.0F, 0.0F)
-        });
+        // Kick barrage: the stand balances on one leg and drives the other one straight
+        // forward, alternating the legs between the two loop poses. The body only leans
+        // in, so the kick reads as a standing kick and not as a dive.
+        // Left leg planted, right leg kicking.
         ModelPose<OTWEntity> kickRightPose = new ModelPose<>(new RotationAngle[] {
-                RotationAngle.fromDegrees(body, -75F, 0.0F, 0.0F),
-                RotationAngle.fromDegrees(upperPart, -15F, 0.0F, 0.0F),
-                RotationAngle.fromDegrees(head, 35F, 0.0F, 0.0F),
-                RotationAngle.fromDegrees(leftArm, -35F, 10F, -35F),
-                RotationAngle.fromDegrees(leftForeArm, -35F, 0.0F, 0.0F),
-                RotationAngle.fromDegrees(rightArm, -35F, -10F, 35F),
-                RotationAngle.fromDegrees(rightForeArm, -35F, 0.0F, 0.0F),
-                RotationAngle.fromDegrees(leftLeg, 8F, -5F, -5F),
-                RotationAngle.fromDegrees(leftLowerLeg, 45F, 0.0F, 0.0F),
-                RotationAngle.fromDegrees(rightLeg, -105F, 5F, 5F),
-                RotationAngle.fromDegrees(rightLowerLeg, 65F, 0.0F, 0.0F)
+                RotationAngle.fromDegrees(body, -12F, 0.0F, 0.0F),
+                RotationAngle.fromDegrees(upperPart, -4F, 0.0F, 0.0F),
+                RotationAngle.fromDegrees(head, 14F, 0.0F, 0.0F),
+                RotationAngle.fromDegrees(leftArm, -18F, 12F, -48F),
+                RotationAngle.fromDegrees(leftForeArm, -58F, 0.0F, 18F),
+                RotationAngle.fromDegrees(rightArm, -22F, -14F, 52F),
+                RotationAngle.fromDegrees(rightForeArm, -62F, 0.0F, -20F),
+                RotationAngle.fromDegrees(leftLeg, 8F, -4F, -6F),
+                RotationAngle.fromDegrees(leftLowerLeg, 4F, 0.0F, 0.0F),
+                RotationAngle.fromDegrees(rightLeg, -98F, 2F, 6F),
+                RotationAngle.fromDegrees(rightLowerLeg, 10F, 0.0F, 0.0F)
+        });
+        // Right leg planted, left leg kicking.
+        ModelPose<OTWEntity> kickLeftPose = new ModelPose<>(new RotationAngle[] {
+                RotationAngle.fromDegrees(body, -12F, 0.0F, 0.0F),
+                RotationAngle.fromDegrees(upperPart, -4F, 0.0F, 0.0F),
+                RotationAngle.fromDegrees(head, 14F, 0.0F, 0.0F),
+                RotationAngle.fromDegrees(leftArm, -18F, 12F, -48F),
+                RotationAngle.fromDegrees(leftForeArm, -58F, 0.0F, 18F),
+                RotationAngle.fromDegrees(rightArm, -22F, -14F, 52F),
+                RotationAngle.fromDegrees(rightForeArm, -62F, 0.0F, -20F),
+                RotationAngle.fromDegrees(leftLeg, -98F, -2F, -6F),
+                RotationAngle.fromDegrees(leftLowerLeg, 10F, 0.0F, 0.0F),
+                RotationAngle.fromDegrees(rightLeg, 8F, 4F, 6F),
+                RotationAngle.fromDegrees(rightLowerLeg, 4F, 0.0F, 0.0F)
+        });
+        // The stance the kicks return to: still up on one leg, ready for the next kick.
+        ModelPose<OTWEntity> kickStancePose = new ModelPose<>(new RotationAngle[] {
+                RotationAngle.fromDegrees(body, -12F, 0.0F, 0.0F),
+                RotationAngle.fromDegrees(upperPart, -4F, 0.0F, 0.0F),
+                RotationAngle.fromDegrees(head, 14F, 0.0F, 0.0F),
+                RotationAngle.fromDegrees(leftArm, -18F, 12F, -48F),
+                RotationAngle.fromDegrees(leftForeArm, -58F, 0.0F, 18F),
+                RotationAngle.fromDegrees(rightArm, -22F, -14F, 52F),
+                RotationAngle.fromDegrees(rightForeArm, -62F, 0.0F, -20F),
+                RotationAngle.fromDegrees(leftLeg, 6F, -4F, -6F),
+                RotationAngle.fromDegrees(leftLowerLeg, 6F, 0.0F, 0.0F),
+                RotationAngle.fromDegrees(rightLeg, -40F, 2F, 6F),
+                RotationAngle.fromDegrees(rightLowerLeg, 58F, 0.0F, 0.0F)
         });
         this.kickBarrageAnim = new KickBarrageAnimation(this,
                 new ModelPoseTransition<>(kickLeftPose, kickRightPose).setEasing(HumanoidStandModel::barrageHitEasing),
-                new ModelPoseTransition<>(kickLeanPose, idlePose));
+                new ModelPoseTransition<>(kickStancePose, idlePose));
         actionAnim.put(OTWKickBarrage.KICK_BARRAGE, this.kickBarrageAnim);
     }
 
