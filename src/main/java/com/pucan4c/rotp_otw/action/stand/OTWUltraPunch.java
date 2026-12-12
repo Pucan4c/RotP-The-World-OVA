@@ -25,12 +25,8 @@ public class OTWUltraPunch extends StandEntityHeavyAttack {
         return 10;
     }
 
-    // RotP skips action cooldowns for creative players, which made DIE! feel like it
-    // had no cooldown at all. Keep it even in creative so it can't be chain-spammed.
-    @Override
-    protected int getCooldownAdditional(IStandPower power, int ticksHeld) {
-        return this.cooldown;
-    }
+    // No cooldown override on purpose: the base class already skips the cooldown for
+    // creative players, while survival keeps the normal one from the builder.
 
     @Override
     public StandEntityPunch punchEntity(StandEntity stand, Entity target, StandEntityDamageSource dmgSource) {

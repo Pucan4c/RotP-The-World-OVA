@@ -11,6 +11,7 @@ import com.github.standobyte.jojo.client.render.entity.model.stand.HumanoidStand
 import com.github.standobyte.jojo.client.render.MeshModelBox;
 import com.github.standobyte.jojo.client.render.entity.pose.ModelPose;
 import com.github.standobyte.jojo.client.render.entity.pose.ModelPoseTransitionMultiple;
+import com.github.standobyte.jojo.client.render.entity.pose.RigidModelPose;
 import com.github.standobyte.jojo.client.render.entity.pose.RotationAngle;
 import com.github.standobyte.jojo.client.render.entity.pose.anim.PosedActionAnimation;
 import com.github.standobyte.jojo.util.general.MathUtil;
@@ -546,44 +547,78 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
     }
 
     // In the OVA model the head is a separate top-level part: it sits on top of the torso
-    // and does not follow it by itself. As soon as the torso is bent over, the neck moves
-    // away from the head's default spot, so the head is carried over to the new neck
-    // position and tilted together with the back. The blend factor is animated by hand, so
-    // the head slides into place when the barrage starts and back when it ends.
-    private float headKickBlend = 0.0F;
-    private float headKickBlendTick = -1.0F;
+    // but is not a child of it, so when the whole back is bent over the head would stay
+    // behind and drift after the body. Here it is pinned to the neck every frame, using the
+    // rotation the pose has already applied to the upper part - so it follows the body
+    // exactly, without any lag, and comes back on its own when the pose blends out.
+    private void attachHeadToTorso() {
+        // The upper part rotates around the hips at (0, 12, 0); in this model y grows
+        // downwards, so the neck sits 12 units up the local axis from there.
+        float xRad = upperPart.xRot;
+        float zRad = upperPart.zRot;
+        float cosX = MathHelper.cos(xRad);
+        float sinX = MathHelper.sin(xRad);
+        float cosZ = MathHelper.cos(zRad);
+        float sinZ = MathHelper.sin(zRad);
+
+        head.x = -12.0F * sinZ * cosX;
+        head.y = 12.0F - 12.0F * cosZ * cosX;
+        head.z = 12.0F * sinX;
+
+        // The head leans with the body but not all the way down: the stand still looks
+        // where it is kicking instead of staring at the sky.
+        head.xRot = xRad * 0.55F;
+        head.yRot = 0.0F;
+        head.zRot = zRad * 0.7F;
+    }
 
     @Override
     public void setupAnim(OTWEntity entity, float walkAnimPos, float walkAnimSpeed, float ticks,
             float yRotationOffset, float xRotation) {
         super.setupAnim(entity, walkAnimPos, walkAnimSpeed, ticks, yRotationOffset, xRotation);
-
-        // Frame-rate independent blend, so the head slides over in the same time on any FPS.
-        float deltaTicks = headKickBlendTick < 0.0F ? 1.0F : MathHelper.clamp(ticks - headKickBlendTick, 0.0F, 2.0F);
-        headKickBlendTick = ticks;
-        boolean kicking = entity != null && entity.getStandPose() == OTWKickBarrage.KICK_BARRAGE;
-        headKickBlend = MathHelper.clamp(headKickBlend + (kicking ? 0.2F : -0.2F) * deltaTicks, 0.0F, 1.0F);
-        if (headKickBlend <= 0.0F) {
-            return;
+        if (entity != null && entity.getStandPose() == OTWKickBarrage.KICK_BARRAGE) {
+            attachHeadToTorso();
         }
+    }
 
-        // The torso rotates around the hips at (0, 12, 0), so the neck lands at
-        // hips + R * (0, -12, 0) with R being the rotation of the upper part.
-        float torsoX = upperPart.xRot;
-        float torsoZ = upperPart.zRot;
-        float cosX = MathHelper.cos(torsoX);
-        float neckX = 12.0F * cosX * MathHelper.sin(torsoZ);
-        float neckY = 12.0F - 12.0F * cosX * MathHelper.cos(torsoZ);
-        float neckZ = -12.0F * MathHelper.sin(torsoX);
+    // The block pose of the base mod keeps the hands at the level of the face, but on this
+    // model they end up above the head. Here the stand crouches a bit and holds the forearms
+    // in front of the face instead: the elbows stay out to the sides, the hands meet right in
+    // front of the head, and the forearms follow the cursor up and down.
+    private void initBlockPose() {
+        ModelPose<OTWEntity> blockPose = new ModelPose<>(new RotationAngle[] {
+                RotationAngle.fromDegrees(body, 6.0F, 0.0F, 0.0F),
+                RotationAngle.fromDegrees(upperPart, 8.0F, 0.0F, 0.0F),
+                RotationAngle.fromDegrees(leftLeg, -12.0F, -4.0F, -5.0F),
+                RotationAngle.fromDegrees(leftLowerLeg, 26.0F, 0.0F, 0.0F),
+                RotationAngle.fromDegrees(rightLeg, -10.0F, 4.0F, 5.0F),
+                RotationAngle.fromDegrees(rightLowerLeg, 24.0F, 0.0F, 0.0F)
+        });
+        blockPose.setAdditionalAnim((rotationAmount, entity, ticks, yRotOffsetRad, xRotRad) -> {
+            // The crouch lowers the whole body, so the arms are angled a bit further in.
+            body.y = 12.0F * 1.6F * rotationAmount;
+            float blockXRot = MathHelper.clamp(xRotRad, -60.0F * MathUtil.DEG_TO_RAD, 60.0F * MathUtil.DEG_TO_RAD) / 2;
+            float baseArmXRot = -130.0F * MathUtil.DEG_TO_RAD;
 
-        head.x = MathHelper.lerp(headKickBlend, head.x, neckX);
-        head.y = MathHelper.lerp(headKickBlend, head.y, neckY);
-        head.z = MathHelper.lerp(headKickBlend, head.z, neckZ);
-        // The head is tilted with the back, but not all the way down - the face still looks
-        // at whatever the stand is kicking.
-        head.xRot = MathHelper.lerp(headKickBlend, head.xRot, torsoX - 25.0F * MathUtil.DEG_TO_RAD);
-        head.yRot = MathHelper.lerp(headKickBlend, head.yRot, 0.0F);
-        head.zRot = MathHelper.lerp(headKickBlend, head.zRot, torsoZ);
+            rightArm.xRot = baseArmXRot + blockXRot;
+            leftArm.xRot = rightArm.xRot;
+
+            rightArm.yRot = blockXRot / 2;
+            leftArm.yRot = -rightArm.yRot;
+
+            rightArm.zRot = -25.0F * MathUtil.DEG_TO_RAD - Math.abs(blockXRot) / 4;
+            leftArm.zRot = -rightArm.zRot;
+
+            leftForeArm.xRot = -50.0F * MathUtil.DEG_TO_RAD - blockXRot;
+            rightForeArm.xRot = leftForeArm.xRot;
+            leftForeArm.yRot = -20.0F * MathUtil.DEG_TO_RAD;
+            rightForeArm.yRot = -leftForeArm.yRot;
+            leftForeArm.zRot = 80.0F * MathUtil.DEG_TO_RAD;
+            rightForeArm.zRot = -leftForeArm.zRot;
+        });
+        actionAnim.put(StandPose.BLOCK, new PosedActionAnimation.Builder<OTWEntity>()
+                .addPose(StandEntityAction.Phase.BUTTON_HOLD, blockPose)
+                .build(idlePose));
     }
 
     private static RotationAngle[] concat(RotationAngle[] first, RotationAngle[] second) {
@@ -649,77 +684,22 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
                 RotationAngle.fromDegrees(rightLeg, -41.22339F, 9.68368F, 12.53277F),
                 RotationAngle.fromDegrees(rightLowerLeg, 60.0F, 0.0F, 0.0F)
         });
-        ModelPose<OTWEntity> timeStopPose115 = new ModelPose<>(new RotationAngle[] {
-                RotationAngle.fromDegrees(head, 20.0F, 0.0F, 0.0F),
-                RotationAngle.fromDegrees(body, -6.0F, 0.0F, 0.0F),
-                RotationAngle.fromDegrees(leftArm, -5.58254F, -57.62624F, -87.1739F),
-                RotationAngle.fromDegrees(rightArm, -24.18432F, 66.18072F, 92.96071F),
-                RotationAngle.fromDegrees(leftForeArm, -55.68044F, 4.4748F, 9.83316F),
-                RotationAngle.fromDegrees(rightForeArm, -63.35972F, -11.12577F, 6.0613F),
-                RotationAngle.fromDegrees(leftLeg, -7.54171F, -13.66168F, -19.80292F),
-                RotationAngle.fromDegrees(leftLowerLeg, 45.0F, 0.0F, 0.0F),
-                RotationAngle.fromDegrees(rightLeg, -10.0431F, 9.39168F, 17.59706F),
-                RotationAngle.fromDegrees(rightLowerLeg, 58.125F, 0.0F, 0.0F)
-        });
-        ModelPose<OTWEntity> timeStopPose167 = new ModelPose<>(new RotationAngle[] {
-                RotationAngle.fromDegrees(head, 20.0F, 0.0F, 0.0F),
-                RotationAngle.fromDegrees(body, -7.40918F, 0.0F, 0.0F),
-                RotationAngle.fromDegrees(leftArm, 67.12067F, -66.93845F, -92.28613F),
-                RotationAngle.fromDegrees(rightArm, 2.73318F, 59.51486F, 29.73007F),
-                RotationAngle.fromDegrees(leftForeArm, -37.36464F, -18.90597F, 47.52399F),
-                RotationAngle.fromDegrees(rightForeArm, -42.51639F, 15.22858F, -39.2384F),
-                RotationAngle.fromDegrees(leftLeg, -7.54171F, -13.66168F, -19.80292F),
-                RotationAngle.fromDegrees(leftLowerLeg, 34.86738F, 0.0F, 0.0F),
-                RotationAngle.fromDegrees(rightLeg, -10.49844F, 9.39168F, 17.59706F),
-                RotationAngle.fromDegrees(rightLowerLeg, 49.34086F, 0.0F, 0.0F)
-        });
-        ModelPose<OTWEntity> timeStopPose198 = new ModelPose<>(new RotationAngle[] {
-                RotationAngle.fromDegrees(head, 20.0F, 0.0F, 0.0F),
-                RotationAngle.fromDegrees(body, -5.26366F, 0.0F, 0.0F),
-                RotationAngle.fromDegrees(leftArm, 21.71295F, -55.73771F, -80.49089F),
-                RotationAngle.fromDegrees(rightArm, 5.33513F, 55.88462F, 62.12354F),
-                RotationAngle.fromDegrees(leftForeArm, -63.7129F, -7.75471F, 53.33921F),
-                RotationAngle.fromDegrees(rightForeArm, -61.14847F, 2.14401F, -46.6754F),
-                RotationAngle.fromDegrees(leftLeg, -17.54171F, -13.66168F, -19.80292F),
-                RotationAngle.fromDegrees(leftLowerLeg, 19.61911F, 0.0F, 0.0F),
-                RotationAngle.fromDegrees(rightLeg, -12.00967F, 3.03176F, 15.45835F),
-                RotationAngle.fromDegrees(rightLowerLeg, 32.11911F, 0.0F, 0.0F)
-        });
-        ModelPose<OTWEntity> timeStopPose220 = new ModelPose<>(new RotationAngle[] {
-                RotationAngle.fromDegrees(head, 20.0F, 0.0F, 0.0F),
-                RotationAngle.fromDegrees(body, -10.34527F, 14.76689F, -2.66399F),
-                RotationAngle.fromDegrees(leftArm, 12.26163F, 9.8242F, -25.06122F),
-                RotationAngle.fromDegrees(rightArm, 3.06669F, -8.12721F, 29.62946F),
-                RotationAngle.fromDegrees(leftForeArm, -12.08836F, 2.80018F, 18.57154F),
-                RotationAngle.fromDegrees(rightForeArm, -34.60001F, -4.57955F, -21.70887F),
-                RotationAngle.fromDegrees(leftLeg, 20.21513F, -12.15456F, -12.22291F),
-                RotationAngle.fromDegrees(leftLowerLeg, 7.5F, 0.0F, 0.0F),
-                RotationAngle.fromDegrees(rightLeg, 6.8105F, -11.29238F, 10.64142F),
-                RotationAngle.fromDegrees(rightLowerLeg, 20.0F, 0.0F, 0.0F)
-        });
-        // The original animation switches the head to query.head_x_rotation /
-        // query.head_y_rotation at 1.15 s - right after the arms are thrown wide and the
-        // stand starts coming back down. Same here: from that keyframe on the head follows
-        // the cursor while the rest of the body keeps finishing the animation.
-        withHeadFollowingCursor(timeStopPose115, -15.0F);
-        withHeadFollowingCursor(timeStopPose167, 0.0F);
-        withHeadFollowingCursor(timeStopPose198, 0.0F);
-        withHeadFollowingCursor(timeStopPose220, 0.0F);
+        // The cast ends on the "arms thrown wide" pose. The original clip keeps going and
+        // brings the arms back down, but played on top of the idle loop that reads as the
+        // stand waving its arms around, so the track stops right there: the stand holds the
+        // pose for the whole time stop and drops straight into idle when it ends.
+        withHeadFollowingCursor(timeStopPose833, 0.0F);
 
-        // The 1.0 s keyframe only moves the arms, so the rest keeps the 0.8333 s pose.
         actionAnim.put(TimeStop.ANIM, new PosedActionAnimation.Builder<OTWEntity>()
                 .addPose(StandEntityAction.Phase.WINDUP, new ModelPoseTransitionMultiple.Builder<>(idlePose)
                         .addPose(0.15F, timeStopPose025)
                         .addPose(0.62F, timeStopPose833)
                         .addPose(0.88F, timeStopPose090)
                         .build(timeStopPose100))
-                // 1.0 s -> 2.2 s of the original: the arms come down and the legs land.
-                .addPose(StandEntityAction.Phase.PERFORM, new ModelPoseTransitionMultiple.Builder<>(timeStopPose100)
-                        .addPose(0.13F, timeStopPose115)
-                        .addPose(0.55F, timeStopPose167)
-                        .addPose(0.82F, timeStopPose198)
-                        .build(timeStopPose220))
-                .addPose(StandEntityAction.Phase.RECOVERY, new ModelPoseTransition<>(timeStopPose220, idlePose))
+                // Keep the wide-open pose, the head alone follows the cursor.
+                .addPose(StandEntityAction.Phase.PERFORM, new RigidModelPose<>(timeStopPose833))
+                // Then settle into the idle pose over the short recovery, no arm waving.
+                .addPose(StandEntityAction.Phase.RECOVERY, new ModelPoseTransition<>(timeStopPose833, idlePose))
                 .build(idlePose));
 
         ModelPose<OTWEntity> kickPose1 = new ModelPose<>(new RotationAngle[] {
@@ -794,18 +774,35 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
                 RotationAngle.fromDegrees(rightLeg, 10F, 0.0F, 10F),
                 RotationAngle.fromDegrees(rightLowerLeg, 32.5F, 0.0F, 0.0F)
         });
+        // The windup stays the same, but the very last part of it snaps: the arm is thrown
+        // all the way through the target in a couple of ticks instead of gliding into place,
+        // so the punch reads as a hit and not as a pat.
+        ModelPose<OTWEntity> ultraPunchImpact = new ModelPose<>(new RotationAngle[] {
+                RotationAngle.fromDegrees(body, 0.0F, 42.0F, 0.0F),
+                RotationAngle.fromDegrees(upperPart, 0.0F, 52.0F, 0.0F),
+                RotationAngle.fromDegrees(leftArm, 8.0F, 0.0F, -28.0F),
+                RotationAngle.fromDegrees(leftForeArm, -40.0F, -10.0F, 20.0F),
+                RotationAngle.fromDegrees(rightArm, -82.0F, 20.0F, 10.0F),
+                RotationAngle.fromDegrees(rightForeArm, -6.0F, 0.0F, 0.0F),
+                RotationAngle.fromDegrees(leftLeg, 16.0F, 0.0F, -10.0F),
+                RotationAngle.fromDegrees(leftLowerLeg, 18.0F, 0.0F, 0.0F),
+                RotationAngle.fromDegrees(rightLeg, 20.0F, 0.0F, 12.0F),
+                RotationAngle.fromDegrees(rightLowerLeg, 26.0F, 0.0F, 0.0F)
+        });
         actionAnim.put(OTWUltraPunch.ULTRA_PUNCH, new PosedActionAnimation.Builder<OTWEntity>()
                 .addPose(StandEntityAction.Phase.BUTTON_HOLD, new ModelPoseTransition<>(idlePose, ultraPunchPose1))
                 .addPose(StandEntityAction.Phase.WINDUP, new ModelPoseTransitionMultiple.Builder<>(ultraPunchPose1)
-                        .addPose(0.5F, ultraPunchPose1)
-                        .addPose(1F, ultraPunchPose2)
-                        .build(ultraPunchPose2))
-                .addPose(StandEntityAction.Phase.RECOVERY, new ModelPoseTransitionMultiple.Builder<>(ultraPunchPose2)
-                        .addPose(0.5F, ultraPunchPose2)
+                        .addPose(0.55F, ultraPunchPose1)
+                        // The arm keeps its windup until the very end, then the punch lands.
+                        .addPose(0.92F, ultraPunchPose2)
+                        .build(ultraPunchImpact))
+                .addPose(StandEntityAction.Phase.RECOVERY, new ModelPoseTransitionMultiple.Builder<>(ultraPunchImpact)
+                        .addPose(0.55F, ultraPunchImpact)
                         .build(idlePose))
                 .build(idlePose));
 
         super.initActionPoses();
+        initBlockPose();
 
         // Time Breaker: the same animation as the base mod's The World
         // (its gecko "timeBreaker" keyframes, re-created as legacy poses).
@@ -851,34 +848,37 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
                         .build(idlePose))
                 .build(idlePose));
 
-        // Kick barrage: the stand keeps its left leg planted and bends the whole back over
-        // to the side, so that the torso lies almost horizontally and the head goes with it.
-        // Only the right leg kicks - it is drawn back between the kicks and thrown forward
-        // from there, the left leg never leaves the ground.
+        // Kick barrage: the stand keeps its left leg planted and bends the whole back
+        // backwards and to the left, so that the torso lies almost horizontally, the kicking
+        // right leg is the upper one and the planted left leg points straight down. Only the
+        // right leg kicks: it is drawn back and then thrown forward, the left one never moves.
         RotationAngle[] kickBody = new RotationAngle[] {
                 RotationAngle.fromDegrees(body, 0.0F, 0.0F, 0.0F),
-                RotationAngle.fromDegrees(upperPart, 74F, 0.0F, 16F),
-                RotationAngle.fromDegrees(leftArm, -20F, 0.0F, -30F),
-                RotationAngle.fromDegrees(leftForeArm, -50F, 0.0F, 20F),
-                RotationAngle.fromDegrees(rightArm, -25F, 0.0F, 35F),
-                RotationAngle.fromDegrees(rightForeArm, -55F, 0.0F, -25F),
-                RotationAngle.fromDegrees(leftLeg, 4F, -3F, -4F),
-                RotationAngle.fromDegrees(leftLowerLeg, -4F, 0.0F, 0.0F)
+                // Backwards (x rotates the torso up axis towards +z) and to the left (+z roll).
+                RotationAngle.fromDegrees(upperPart, 88F, 0.0F, 18F),
+                // Tucked in close to the body, out of the way of the kick.
+                RotationAngle.fromDegrees(leftArm, -65F, 0.0F, -22F),
+                RotationAngle.fromDegrees(leftForeArm, -70F, 0.0F, 10F),
+                RotationAngle.fromDegrees(rightArm, -60F, 0.0F, 26F),
+                RotationAngle.fromDegrees(rightForeArm, -75F, 0.0F, -10F),
+                // The supporting leg is straight down, so it reaches the ground.
+                RotationAngle.fromDegrees(leftLeg, 4F, -4F, -6F),
+                RotationAngle.fromDegrees(leftLowerLeg, 2F, 0.0F, 0.0F)
         };
-        // The kicking leg is pulled back, the knee bent, ready for the next kick.
+        // The kicking leg is pulled back, the knee bent - ready for the next kick.
         ModelPose<OTWEntity> kickChamberPose = new ModelPose<>(concat(kickBody, new RotationAngle[] {
-                RotationAngle.fromDegrees(rightLeg, -60F, 0.0F, 6F),
-                RotationAngle.fromDegrees(rightLowerLeg, 70F, 0.0F, 0.0F)
+                RotationAngle.fromDegrees(rightLeg, -58F, 8F, -6F),
+                RotationAngle.fromDegrees(rightLowerLeg, 68F, 0.0F, 0.0F)
         }));
         // ... and thrown straight forward, the shin snapping out to the full length.
         ModelPose<OTWEntity> kickKickPose = new ModelPose<>(concat(kickBody, new RotationAngle[] {
-                RotationAngle.fromDegrees(rightLeg, -95F, 0.0F, 2F),
-                RotationAngle.fromDegrees(rightLowerLeg, 2F, 0.0F, 0.0F)
+                RotationAngle.fromDegrees(rightLeg, -96F, 8F, -6F),
+                RotationAngle.fromDegrees(rightLowerLeg, 4F, 0.0F, 0.0F)
         }));
         // The stance the leg returns to between the kicks: still up on the left leg only.
         ModelPose<OTWEntity> kickStancePose = new ModelPose<>(concat(kickBody, new RotationAngle[] {
-                RotationAngle.fromDegrees(rightLeg, -72F, 0.0F, 6F),
-                RotationAngle.fromDegrees(rightLowerLeg, 78F, 0.0F, 0.0F)
+                RotationAngle.fromDegrees(rightLeg, -70F, 8F, -6F),
+                RotationAngle.fromDegrees(rightLowerLeg, 76F, 0.0F, 0.0F)
         }));
         this.kickBarrageAnim = new KickBarrageAnimation(this,
                 new ModelPoseTransition<>(kickChamberPose, kickKickPose).setEasing(HumanoidStandModel::barrageHitEasing),
