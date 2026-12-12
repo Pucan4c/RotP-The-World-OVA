@@ -4,7 +4,7 @@
 
 Добавляет стенд **The World (OVA)** из OVA 1993 года
 
-## Требования
+# Требования
 | Minecraft | 1.16.5 |
 | Forge | 36.x |
-| Ripples of the Past (`jojo`) | 0.2.2+ |
+| Ripples of the Past | 0.2.2+ |
