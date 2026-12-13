@@ -1074,10 +1074,21 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
         }
     }
 
+    /**
+     * The idle lets the head follow the look of the player, which the base model does by
+     * writing the look straight onto the head. The look is measured from the ground and the
+     * head now hangs off the chest, so that would turn the head twice - once here and once
+     * more by {@link #hangHeadOnChest()}. The same turn is set up in the space of the chest
+     * instead, exactly like the poses that ask for it themselves.
+     */
+    @Override
+    protected IModelPose<OTWEntity> initBaseIdlePose() {
+        return withHeadFollowingCursor(initIdlePose(), 0.0F);
+    }
+
     @Override
     protected ModelPose<OTWEntity> initIdlePose() {
         return new ModelPose<>(new RotationAngle[] {
-                RotationAngle.fromDegrees(head,                 10F,       -15F,         0F),
                 RotationAngle.fromDegrees(body,         -10.34527F, 14.76689F,  -2.66399F),
                 RotationAngle.fromDegrees(upperPart,            0F,        0F,         0F),
                 RotationAngle.fromDegrees(torso,                0F,        0F,         0F),
