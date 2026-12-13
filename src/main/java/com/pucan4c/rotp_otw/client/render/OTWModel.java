@@ -536,6 +536,26 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
         if (entity != null && entity.getStandPose() == StandPose.BLOCK && root != null) {
             root.y += BLOCK_DROP_ROOT_Y;
         }
+
+        if (entity != null && entity.getStandPose() == OTWKickBarrage.KICK_BARRAGE) {
+            applyKickBarrageSpin(entity);
+        }
+    }
+
+    private static final float KICK_BARRAGE_LIFT = 3.0F;
+    private static final float KICK_BARRAGE_SPIN_DEG = 360.0F;
+
+    /**
+     * The kick barrage turns the stand once per loop and keeps it off the ground, the way
+     * the clip does. The turn is a whole circle, so it ends exactly where it started.
+     */
+    private void applyKickBarrageSpin(OTWEntity entity) {
+        if (root == null) {
+            return;
+        }
+        float loopProgress = (ticks % OTWKickBarrage.KICK_ANIM_LOOP_LEN) / OTWKickBarrage.KICK_ANIM_LOOP_LEN;
+        body.yRot += KICK_BARRAGE_SPIN_DEG * loopProgress * MathUtil.DEG_TO_RAD;
+        root.y += KICK_BARRAGE_LIFT;
     }
 
     private static final float FINISHER_JUMP_HEIGHT = 6.0F;
@@ -856,25 +876,13 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
                         .build(idlePose))
                 .build(idlePose));
 
-        RotationAngle[] kickSupport = new RotationAngle[] {
-                RotationAngle.fromDegrees(leftLeg, 4.0F, -4.0F, -6.0F),
-                RotationAngle.fromDegrees(leftLowerLeg, 0.0F, 0.0F, 0.0F)
-        };
-        ModelPose<OTWEntity> kickChamberPose = new ModelPose<>(concat(kickSupport, new RotationAngle[] {
-                RotationAngle.fromDegrees(rightLeg, -55.0F, 6.0F, -4.0F),
-                RotationAngle.fromDegrees(rightLowerLeg, 65.0F, 0.0F, 0.0F)
-        }));
-        ModelPose<OTWEntity> kickKickPose = new ModelPose<>(concat(kickSupport, new RotationAngle[] {
-                RotationAngle.fromDegrees(rightLeg, -98.0F, 6.0F, -4.0F),
-                RotationAngle.fromDegrees(rightLowerLeg, 2.0F, 0.0F, 0.0F)
-        }));
-        ModelPose<OTWEntity> kickStancePose = new ModelPose<>(concat(kickSupport, new RotationAngle[] {
-                RotationAngle.fromDegrees(rightLeg, -68.0F, 6.0F, -4.0F),
-                RotationAngle.fromDegrees(rightLowerLeg, 74.0F, 0.0F, 0.0F)
-        }));
+        ModelPose<OTWEntity> kickChamberPose = OTWKickBarragePoses.chamber(this);
+        ModelPose<OTWEntity> kickKickPose = OTWKickBarragePoses.kick(this);
+        ModelPose<OTWEntity> kickRetractPose = OTWKickBarragePoses.retract(this);
         this.kickBarrageAnim = new KickBarrageAnimation(this,
-                new ModelPoseTransition<>(kickChamberPose, kickKickPose).setEasing(HumanoidStandModel::barrageHitEasing),
-                new ModelPoseTransition<>(kickStancePose, idlePose));
+                new BarragePoseLoop<OTWEntity>(kickChamberPose, kickKickPose, kickRetractPose)
+                        .setEasing(HumanoidStandModel::barrageHitEasing),
+                new ModelPoseTransition<>(kickRetractPose, idlePose));
         actionAnim.put(OTWKickBarrage.KICK_BARRAGE, this.kickBarrageAnim);
     }
 
@@ -885,6 +893,29 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
                 && entity.getStandPose() == OTWKickBarrage.KICK_BARRAGE
                 && entity.getCurrentTaskPhase().map(phase -> phase == StandEntityAction.Phase.PERFORM).orElse(false)) {
             this.kickBarrageAnim.addSwings(entity, HandSide.RIGHT, this.ticks);
+        }
+    }
+
+    /** Model part by the name the blockbench project uses, for the pose tables. */
+    public ModelRenderer part(String name) {
+        switch (name) {
+        case "body":         return body;
+        case "upperPart":    return upperPart;
+        case "torso":        return torso;
+        case "head":         return head;
+        case "leftArm":      return leftArm;
+        case "rightArm":     return rightArm;
+        case "leftArmXRot":  return leftArmXRot;
+        case "rightArmXRot": return rightArmXRot;
+        case "leftForeArm":  return leftForeArm;
+        case "rightForeArm": return rightForeArm;
+        case "leftLeg":      return leftLeg;
+        case "rightLeg":     return rightLeg;
+        case "leftLegXRot":  return leftLegXRot;
+        case "rightLegXRot": return rightLegXRot;
+        case "leftLowerLeg": return leftLowerLeg;
+        case "rightLowerLeg":return rightLowerLeg;
+        default:             return null;
         }
     }
 
