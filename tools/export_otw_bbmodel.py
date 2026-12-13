@@ -43,7 +43,7 @@ CHILD_RE = re.compile(r'^\s{8}(\w+)\.addChild\((\w+)\);$')
 BOX_RE = re.compile(
     r'^\s{8}(\w+)\.texOffs\(\s*([-\d.]+),\s*([-\d.]+)\)\s*\.addBox\(\s*([-\d.F]+),\s*([-\d.F]+),\s*([-\d.F]+),\s*'
     r'([-\d.F]+),\s*([-\d.F]+),\s*([-\d.F]+),\s*([-\d.F]+),\s*(true|false)\);$')
-VERTEX_RE = re.compile(r'\.withVertex\(\s*([-\d.]+),\s*([-\d.]+),\s*([-\d.]+),\s*([-\d.]+),\s*([-\d.]+)\)')
+VERTEX_RE = re.compile(r'\.withVertex\(([^)]*)\)')
 ADDCUBE_RE = re.compile(r'^\s{8}\.buildCube\(\)\.addCube\((\w+)\);$')
 
 # ------------------------------------------------------------------ 1. bones
@@ -95,9 +95,10 @@ while i < len(lines):
         while j < len(lines) and not ADDCUBE_RE.match(lines[j]):
             if '.startFace' in lines[j]:
                 faces.append([])
-            m = VERTEX_RE.search(lines[j])
-            if m and faces:
-                faces[-1].append(tuple(fnum(m.group(k)) for k in range(1, 6)))
+            for chunk in VERTEX_RE.findall(lines[j]):
+                values = [fnum(part) for part in chunk.split(',') if part.strip()]
+                if faces and len(values) >= 3:
+                    faces[-1].append(tuple(values))
             j += 1
         if j < len(lines):
             target = ADDCUBE_RE.match(lines[j]).group(1)
@@ -218,6 +219,7 @@ for name in order:
             'type': 'cube',
             'uuid': uid(),
             'inflate': box['inflate'],
+            'mirror_uv': box['mirror'],
         }
         owner[element['uuid']] = name
         elements.append(element)
