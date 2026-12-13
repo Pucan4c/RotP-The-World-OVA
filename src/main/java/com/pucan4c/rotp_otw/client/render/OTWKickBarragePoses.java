@@ -163,6 +163,6 @@ public class OTWKickBarragePoses {
         }
         // The stance of the clip turns the body hard, and the head is a part of the root in this
         // model, so the turn of the body has to be added to the head here.
-        return model.withHeadCarriedByBody(new ModelPose<OTWEntity>(rotations));
+        return OTWModel.withHeadCarriedByBody(model, new ModelPose<OTWEntity>(rotations));
     }
 }

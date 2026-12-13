@@ -83,5 +83,11 @@ public class KickBarrageAnimation implements IActionAnimation<OTWEntity> {
             frameAt(frames, Math.max(0.0F, Math.min(loopProgress, 0.9999F)))
                     .poseModel(1.0F, entity, ticks, yRotOffsetRad, xRotRad, HandSide.RIGHT);
         }
+
+        @Override
+        public IModelPose<OTWEntity> setEasing(java.util.function.UnaryOperator<Float> function) {
+            // The frames are played one by one, easing between them would blend them together.
+            return this;
+        }
     }
 }
