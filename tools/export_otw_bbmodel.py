@@ -154,41 +154,50 @@ owner = {}
 
 
 def box_faces(size, uv_offset, mirror):
+    """The Minecraft box UV layout in whole pixels, stretched onto each face."""
     dx, dy, dz = size
     u, v = uv_offset
-    layout = {
-        'east': ([0, dz], [dz, dy]),
-        'west': ([dz + dx, dz], [dz, dy]),
-        'up': ([dz + dx, dz], [-dx, -dz]),
-        'down': ([dz + dx * 2, 0], [-dx, dz]),
-        'south': ([dz * 2 + dx, dz], [dx, dy]),
-        'north': ([dz, dz], [dx, dy]),
+    ix, iy, iz = math.ceil(dx - 1e-4), math.ceil(dy - 1e-4), math.ceil(dz - 1e-4)
+    boxes = {
+        'east': ((0, iz), (iz, iy)),
+        'west': ((iz + ix, iz), (iz, iy)),
+        'up': ((iz + ix, iz), (-ix, -iz)),
+        'down': ((iz + 2 * ix, 0), (-ix, iz)),
+        'south': ((2 * iz + ix, iz), (ix, iy)),
+        'north': ((iz, iz), (ix, iy)),
     }
     if mirror:
-        # mirrored boxes flip U on every face and swap the sides
-        mirrored = {}
-        for key, (start, span) in layout.items():
-            mirrored[key] = ([start[0] + span[0], start[1]], [-span[0], span[1]])
-        mirrored['east'], mirrored['west'] = mirrored['west'], mirrored['east']
-        layout = mirrored
-    return {key: {'uv': rnd([u + start[0], v + start[1],
-                             u + start[0] + span[0], v + start[1] + span[1]]),
-                  'texture': 0}
-            for key, (start, span) in layout.items()}
+        boxes = {key: ((start[0] + span[0], start[1]), (-span[0], span[1]))
+                 for key, (start, span) in boxes.items()}
+        boxes['east'], boxes['west'] = boxes['west'], boxes['east']
+    edges = {}
+    for key, (start, span) in boxes.items():
+        wide = dx if key in ('north', 'south', 'up', 'down') else dz
+        tall = dz if key in ('up', 'down') else dy
+        edges[key] = (abs(span[0]) / wide if wide else 0.0,
+                      abs(span[1]) / tall if tall else 0.0)
+    faces = {}
+    for key, (start, span) in boxes.items():
+        scale_u, scale_v = edges[key]
+        faces[key] = {
+            'uv': rnd([u + start[0], v + start[1],
+                       u + start[0] + span[0] * scale_u, v + start[1] + span[1] * scale_v]),
+            'texture': 0,
+        }
+    return faces
 
 
 for name in order:
     part = parts[name]
     pivot = abs_pivot[name]
     for box in part['boxes']:
-        inf = box['inflate']
-        size = [box['size'][k] + 2 * inf for k in range(3)]
-        lo = to_bb([pivot[0] + box['x'] - inf,
-                    pivot[1] + box['y'] - inf,
-                    pivot[2] + box['z'] - inf])
-        hi = to_bb([pivot[0] + box['x'] - inf + size[0],
-                    pivot[1] + box['y'] - inf + size[1],
-                    pivot[2] + box['z'] - inf + size[2]])
+        # The box itself keeps the size written in the code, the inflate is a separate
+        # field: Blockbench grows the cube on screen exactly like the game does.
+        size = box['size']
+        lo = to_bb([pivot[0] + box['x'], pivot[1] + box['y'], pivot[2] + box['z']])
+        hi = to_bb([pivot[0] + box['x'] + size[0],
+                    pivot[1] + box['y'] + size[1],
+                    pivot[2] + box['z'] + size[2]])
         element = {
             'name': name,
             'box_uv': True,
@@ -202,13 +211,13 @@ for name in order:
             'autouv': 0,
             'color': 0,
             'origin': [0, 0, 0],
-            'faces': box_faces(box['size'], box['uv'], box['mirror']),
+            'faces': box_faces(size, box['uv'], box['mirror']),
             # Blockbench rebuilds the box UV from this pair, without it the whole skin
             # would be squeezed into a single pixel and the model shows untextured
             'uv_offset': rnd(list(box['uv'])),
             'type': 'cube',
             'uuid': uid(),
-            'inflate': 0,
+            'inflate': box['inflate'],
         }
         owner[element['uuid']] = name
         elements.append(element)
