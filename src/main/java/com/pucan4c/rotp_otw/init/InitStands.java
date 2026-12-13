@@ -59,7 +59,6 @@ public class InitStands {
                     .standPose(OTWKickBarrage.KICK_BARRAGE)
                     .barrageHitSound(InitSounds.OTW_BARRAGE_HIT)
                     .standSound(InitSounds.OTW_BARRAGE)
-                    .standWindupDuration(OTWKickBarrage.SPIN_TICKS)
                     .partsRequired(StandInstance.StandPart.LEGS)));
 
     public static final RegistryObject<StandEntityHeavyAttack> OTW_SMASH = ACTIONS.register("otw_smash",
