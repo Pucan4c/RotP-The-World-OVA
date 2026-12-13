@@ -17,9 +17,15 @@ import net.minecraft.world.World;
 public class OTWKickBarrage extends StandEntityMeleeBarrage {
     public static final StandPose KICK_BARRAGE = new StandPose("kickBarrage");
 
-    private static final int SLOWDOWN = 2;
+    /** The kick is a wider, heavier swing than a punch, so it is played slower. */
+    private static final int SLOWDOWN = 3;
     public static final float KICK_ANIM_LOOP_LEN = 4F * SLOWDOWN;
-    private static final double KICK_STANDOFF = 2.5D;
+    /**
+     * The leg needs room, so the stand steps further away from the user than it does for the
+     * hand barrage, which keeps it almost right next to them.
+     */
+    private static final double KICK_STANDOFF_MIN = 2.0D;
+    private static final double KICK_STANDOFF = 3.0D;
 
     public OTWKickBarrage(Builder builder) {
         super(builder);
@@ -82,9 +88,12 @@ public class OTWKickBarrage extends StandEntityMeleeBarrage {
 
     @Override
     public StandRelativeOffset getOffsetFromUser(IStandPower standPower, StandEntity standEntity, StandEntityTask task) {
-        double offset = Math.min(KICK_STANDOFF, standEntity.getMaxEffectiveRange());
+        // A step further than the reach the stand can punch from, and the stand never ends up
+        // past the target, the offset helper clamps it to the distance to the target.
+        double minOffset = Math.min(KICK_STANDOFF_MIN, standEntity.getMaxEffectiveRange());
+        double maxOffset = Math.min(KICK_STANDOFF, standEntity.getMaxEffectiveRange() + 1.0D);
 
-        return front3dOffset(standPower, standEntity, task.getTarget(), offset, offset)
+        return front3dOffset(standPower, standEntity, task.getTarget(), minOffset, maxOffset)
                 .orElse(super.getOffsetFromUser(standPower, standEntity, task));
     }
 }

@@ -510,16 +510,128 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
         };
     }
 
-    /**
-     * Keeps the head on the torso: without this the game turns it towards where the user
-     * looks, which tears it off the animated pose.
-     */
-    private ModelPose<OTWEntity> withHeadLockedToTorso(ModelPose<OTWEntity> pose) {
+    /** The turn the head has relative to the chest, in radians. */
+    private final float[] headTurn = new float[] { 0.0F, 0.0F, 0.0F };
+
+    private ModelPose<OTWEntity> withHeadWeldedToChest(ModelPose<OTWEntity> pose,
+            float headTurnXDeg, float headTurnYDeg, float headTurnZDeg) {
+        float x = headTurnXDeg * MathUtil.DEG_TO_RAD;
+        float y = headTurnYDeg * MathUtil.DEG_TO_RAD;
+        float z = headTurnZDeg * MathUtil.DEG_TO_RAD;
         pose.setAdditionalAnim((rotationAmount, entity, ticks, yRotOffsetRad, xRotRad) -> {
-            head.yRot = 0.0F;
-            head.xRot = 0.0F;
+            // A transition builds its pose from the previous one, so the turn blends into the
+            // next pose instead of snapping to it.
+            if (rotationAmount >= 1.0F) {
+                headTurn[0] = x;
+                headTurn[1] = y;
+                headTurn[2] = z;
+            }
+            else {
+                headTurn[0] = MathUtil.rotLerpRad(rotationAmount, headTurn[0], x);
+                headTurn[1] = MathUtil.rotLerpRad(rotationAmount, headTurn[1], y);
+                headTurn[2] = MathUtil.rotLerpRad(rotationAmount, headTurn[2], z);
+            }
+            weldHeadToChest();
         });
         return pose;
+    }
+
+    /**
+     * The head turn of the clip only belongs to the barrage. Once the stand is back to its
+     * idle, the head should not keep leaning to the side with it.
+     */
+    private void resetHeadTurn() {
+        headTurn[0] = 0.0F;
+        headTurn[1] = 0.0F;
+        headTurn[2] = 0.0F;
+    }
+
+    /**
+     * The head of the OVA stand is a root part that sits next to the body, it is not a child
+     * of the torso. So it only looks attached while its own rotation and position match where
+     * the chest actually ends up - otherwise the seam at the neck opens up and the head floats
+     * near the shoulders.
+     *
+     * This copies the whole transform of the chest onto the head:
+     *   * the chest pivot lands at the upper part offset, then back down to the torso, both
+     *     rotated by the parts above them;
+     *   * the chest is turned by the body and the upper part, in that order.
+     * The head then hangs off exactly that point, and its own turn from the pose is applied
+     * on top of the chest instead of replacing it, so it cannot separate from the body.
+     */
+    private void weldHeadToChest() {
+        float[] bodyMatrix = rotationMatrix(body.xRot, body.yRot, body.zRot);
+        float[] upperMatrix = rotationMatrix(upperPart.xRot, upperPart.yRot, upperPart.zRot);
+        float[] shoulders = new float[] { 0.0F, UPPER_PART_Y, 0.0F };
+        float[] backDown = transform(upperMatrix, 0.0F, -UPPER_PART_Y, 0.0F);
+
+        float[] offset = transform(bodyMatrix,
+                shoulders[0] + backDown[0],
+                shoulders[1] + backDown[1],
+                shoulders[2] + backDown[2]);
+        head.x = offset[0];
+        head.y = offset[1];
+        head.z = offset[2];
+
+        float[] chest = multiply(bodyMatrix, upperMatrix);
+        // The head keeps the turn the clip gives it, but relative to the chest, so the neck
+        // seam cannot open up no matter how far the body is bent.
+        float[] headMatrix = multiply(chest, rotationMatrix(headTurn[0], headTurn[1], headTurn[2]));
+        head.xRot = eulerX(headMatrix);
+        head.yRot = eulerY(headMatrix);
+        head.zRot = eulerZ(headMatrix);
+    }
+
+    /** Where the upper part hangs off the body, in model units. */
+    private static final float UPPER_PART_Y = 12.0F;
+
+    /**
+     * The rotation a model part applies. The game turns around z first, then y, then x, so
+     * the matrix is Rz * Ry * Rx.
+     */
+    private static float[] rotationMatrix(float xRot, float yRot, float zRot) {
+        float cx = MathHelper.cos(xRot), sx = MathHelper.sin(xRot);
+        float cy = MathHelper.cos(yRot), sy = MathHelper.sin(yRot);
+        float cz = MathHelper.cos(zRot), sz = MathHelper.sin(zRot);
+        return new float[] {
+                cy * cz, cz * sx * sy - cx * sz, cx * cz * sy + sx * sz,
+                cy * sz, cx * cz + sx * sy * sz, cx * sy * sz - cz * sx,
+                -sy,     cy * sx,                cx * cy
+        };
+    }
+
+    private static float[] multiply(float[] a, float[] b) {
+        float[] result = new float[9];
+        for (int row = 0; row < 3; row++) {
+            for (int column = 0; column < 3; column++) {
+                float sum = 0.0F;
+                for (int k = 0; k < 3; k++) {
+                    sum += a[row * 3 + k] * b[k * 3 + column];
+                }
+                result[row * 3 + column] = sum;
+            }
+        }
+        return result;
+    }
+
+    private static float[] transform(float[] matrix, float x, float y, float z) {
+        return new float[] {
+                matrix[0] * x + matrix[1] * y + matrix[2] * z,
+                matrix[3] * x + matrix[4] * y + matrix[5] * z,
+                matrix[6] * x + matrix[7] * y + matrix[8] * z
+        };
+    }
+
+    private static float eulerX(float[] matrix) {
+        return (float) Math.atan2(matrix[7], matrix[8]);
+    }
+
+    private static float eulerY(float[] matrix) {
+        return (float) Math.asin(MathHelper.clamp(-matrix[6], -1.0F, 1.0F));
+    }
+
+    private static float eulerZ(float[] matrix) {
+        return (float) Math.atan2(matrix[3], matrix[0]);
     }
 
     private ModelPose<OTWEntity> withHeadFollowingCursor(ModelPose<OTWEntity> pose, float headXOffsetDeg) {
@@ -558,41 +670,42 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
 
     /**
      * The clip holds the stand off the ground for the whole barrage, so the model does the
-     * same. The stance turn of the clip is part of the poses themselves.
+     * same. +y points down in this model space, hence the lift goes negative. The stance turn
+     * of the clip is part of the poses themselves.
      */
     private void applyKickBarrageStance(OTWEntity entity) {
         if (root == null) {
             return;
         }
-        root.y += KICK_BARRAGE_LIFT;
+        root.y -= KICK_BARRAGE_LIFT;
     }
 
     private static final float FINISHER_JUMP_HEIGHT = 6.0F;
 
+    /**
+     * The somersault of the finisher turns around the chest, not around the hips: the pivot
+     * of the body part is the neck line the torso hangs from, and nothing pulls the stand back
+     * to the hips any more, so the whole body swings around that axis and the flip reads as a
+     * wide swing of the upper body.
+     *
+     * The head is welded to the chest for the whole turn. The stand is lifted while it is
+     * upside down, otherwise the head would sweep through the ground.
+     */
     private void applyFinisherFlip() {
-        float bodyX = body.xRot;
-        float bodyZ = body.zRot;
-        float upperX = bodyX + upperPart.xRot;
-        float upperZ = bodyZ + upperPart.zRot;
-        float cosBodyX = MathHelper.cos(bodyX);
-        float cosUpperX = MathHelper.cos(upperX);
+        headTurn[0] = 0.0F;
+        headTurn[1] = 0.0F;
+        headTurn[2] = 0.0F;
+        weldHeadToChest();
 
-        float hipsX = -12.0F * cosBodyX * MathHelper.sin(bodyZ);
-        float hipsY = 12.0F * cosBodyX * MathHelper.cos(bodyZ);
-        float hipsZ = 12.0F * MathHelper.sin(bodyX);
-        head.x = hipsX + 12.0F * cosUpperX * MathHelper.sin(upperZ);
-        head.y = hipsY - 12.0F * cosUpperX * MathHelper.cos(upperZ);
-        head.z = hipsZ - 12.0F * MathHelper.sin(upperX);
-        head.xRot = upperX;
-        head.yRot = 0.0F;
-        head.zRot = upperZ;
-
-        if (root != null) {
-            root.x -= hipsX;
-            root.y += 12.0F - hipsY;
-            root.z -= hipsZ;
-            root.y -= FINISHER_JUMP_HEIGHT * Math.abs(MathHelper.sin(bodyX));
+        if (root == null) {
+            return;
         }
+        // The body turns around the chest, which sits a torso length above the ground line,
+        // so the whole stand is dropped back onto the ground for the duration of the flip and
+        // lifted while it hangs upside down.
+        float chestY = torso.y + UPPER_PART_Y;
+        root.y += chestY * (1.0F - MathHelper.cos(body.xRot));
+        root.y -= FINISHER_JUMP_HEIGHT * Math.abs(MathHelper.sin(body.xRot));
     }
 
     private static RotationAngle[] concat(RotationAngle[] first, RotationAngle[] second) {
@@ -885,8 +998,10 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
                         .build(idlePose))
                 .build(idlePose));
 
-        ModelPose<OTWEntity> kickKickPose = withHeadLockedToTorso(OTWKickBarragePoses.kick(this));
-        ModelPose<OTWEntity> kickRetractPose = withHeadLockedToTorso(OTWKickBarragePoses.retract(this));
+        ModelPose<OTWEntity> kickKickPose = withHeadWeldedToChest(OTWKickBarragePoses.kick(this),
+                OTWKickBarragePoses.KICK_HEAD_X, OTWKickBarragePoses.KICK_HEAD_Y, OTWKickBarragePoses.KICK_HEAD_Z);
+        ModelPose<OTWEntity> kickRetractPose = withHeadWeldedToChest(OTWKickBarragePoses.retract(this),
+                OTWKickBarragePoses.RETRACT_HEAD_X, OTWKickBarragePoses.RETRACT_HEAD_Y, OTWKickBarragePoses.RETRACT_HEAD_Z);
         this.kickBarrageAnim = new KickBarrageAnimation(this,
                 new ModelPoseTransition<>(kickKickPose, kickRetractPose)
                         .setEasing(HumanoidStandModel::barrageHitEasing),
@@ -961,6 +1076,7 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
 
     @Override
     public void poseIdleLoop(OTWEntity entity, float ticks, float yRotOffsetRad, float xRotRad, HandSide swingingHand) {
+        resetHeadTurn();
         super.poseIdleLoop(entity, ticks, yRotOffsetRad, xRotRad, swingingHand);
     }
 
