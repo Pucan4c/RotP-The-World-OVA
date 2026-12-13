@@ -190,7 +190,7 @@ for name in order:
                     pivot[1] + box['y'] - inf + size[1],
                     pivot[2] + box['z'] - inf + size[2]])
         element = {
-            'name': 'c',
+            'name': name,
             'box_uv': True,
             'rescale': False,
             'locked': False,
@@ -202,7 +202,10 @@ for name in order:
             'autouv': 0,
             'color': 0,
             'origin': [0, 0, 0],
-            'faces': box_faces(size, box['uv'], box['mirror']),
+            'faces': box_faces(box['size'], box['uv'], box['mirror']),
+            # Blockbench rebuilds the box UV from this pair, without it the whole skin
+            # would be squeezed into a single pixel and the model shows untextured
+            'uv_offset': rnd(list(box['uv'])),
             'type': 'cube',
             'uuid': uid(),
             'inflate': 0,
@@ -238,7 +241,7 @@ for name in order:
         if not faces:
             continue
         element = {
-            'name': 'c',
+            'name': name,
             'type': 'mesh',
             'origin': rnd(origin),
             'uuid': uid(),
@@ -373,18 +376,28 @@ model = {
     'textures': [{
         'path': '',
         'name': Path(TEXTURE).name,
-        'folder': 'entity/stand',
+        'folder': '',
         'namespace': 'rotp_otw',
         'id': '0',
+        'group': '',
         'width': tex_w,
         'height': tex_h,
         'uv_width': tex_w,
         'uv_height': tex_h,
         'particle': False,
+        'use_as_default': False,
+        'layers_enabled': False,
+        'sync_to_project': '',
         'render_mode': 'default',
+        'render_sides': 'auto',
+        'pbr_channel': 'color',
+        'frame_time': 1,
+        'frame_order_type': 'loop',
+        'frame_order': '',
+        'frame_interpolate': False,
         'visible': True,
-        'mode': 'bitmap',
-        'saved': False,
+        'internal': True,
+        'saved': True,
         'uuid': uid(),
         'relative_path': TEXTURE,
         'source': texture_source,
