@@ -161,8 +161,9 @@ public class OTWKickBarragePoses {
             rotations[i] = RotationAngle.fromDegrees(part,
                     (Float) angles[i * 4 + 1], (Float) angles[i * 4 + 2], (Float) angles[i * 4 + 3]);
         }
-        // The turn of the body is added to the head by the model at the end of every frame
-        // (OTWModel.carryHeadWithBody), so the clip's head angles stay relative to the chest.
+        // The clip's head angles are root relative, like the head group in the project, so
+        // they are used as they are. The model only seats the head pivot on the neck point
+        // at the end of every frame (OTWModel.seatHeadOnNeck); it does not add the body turn.
         return new ModelPose<OTWEntity>(rotations);
     }
 }

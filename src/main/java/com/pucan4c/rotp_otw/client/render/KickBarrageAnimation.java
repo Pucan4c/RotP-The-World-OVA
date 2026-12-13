@@ -3,6 +3,7 @@ package com.pucan4c.rotp_otw.client.render;
 import com.github.standobyte.jojo.action.stand.StandEntityAction;
 import com.github.standobyte.jojo.client.render.entity.pose.IModelPose;
 import com.github.standobyte.jojo.client.render.entity.pose.ModelPose;
+import com.github.standobyte.jojo.client.render.entity.pose.ModelPoseTransition;
 import com.github.standobyte.jojo.client.render.entity.pose.ModelPoseTransitionMultiple;
 import com.github.standobyte.jojo.client.render.entity.pose.anim.IActionAnimation;
 import com.pucan4c.rotp_otw.action.stand.OTWKickBarrage;
@@ -66,33 +67,47 @@ public class KickBarrageAnimation implements IActionAnimation<OTWEntity> {
         }
     }
 
-    /** The pose of the frame the loop is on. */
-    static ModelPose<OTWEntity> frameAt(ModelPose<OTWEntity>[] frames, float loopProgress) {
-        int index = (int) Math.floor(loopProgress * frames.length);
-        return frames[Math.floorMod(index, frames.length)];
-    }
-
     /**
-     * The loop of the barrage, played frame by frame. A transition between two poses would
-     * blend the frames, and its easing would smooth away the fold between the kicks.
+     * The loop of the barrage. The clip frames are poses the leg passes through, not stills to
+     * hold: playing one frame per tick and jumping to the next made the animation step frame
+     * by frame and snap. So each pair of neighbouring frames (the last one wraps back to the
+     * first) is a transition, and the loop blends through it for the whole segment.
+     *
+     * The blend is eased with a smoothstep, which is slow at both ends of a segment: the leg
+     * gathers for an instant in the fold, swings fast through the middle where the kick lands,
+     * and settles for an instant at full extension before it folds again. The fold between
+     * kicks survives, it just stops being a jump cut.
      */
     private static class Loop implements IModelPose<OTWEntity> {
-        private final ModelPose<OTWEntity>[] frames;
+        private final ModelPoseTransition<OTWEntity>[] transitions;
 
+        @SuppressWarnings("unchecked")
         Loop(ModelPose<OTWEntity>[] frames) {
-            this.frames = frames;
+            this.transitions = new ModelPoseTransition[frames.length];
+            for (int i = 0; i < frames.length; i++) {
+                ModelPose<OTWEntity> next = frames[(i + 1) % frames.length];
+                this.transitions[i] = new ModelPoseTransition<OTWEntity>(frames[i], next)
+                        .setEasing(progress -> {
+                            float t = MathHelper.clamp(progress.floatValue(), 0.0F, 1.0F);
+                            return t * t * (3.0F - 2.0F * t);
+                        });
+            }
         }
 
         @Override
         public void poseModel(float loopProgress, OTWEntity entity, float ticks,
                 float yRotOffsetRad, float xRotRad, HandSide side) {
-            frameAt(frames, MathHelper.clamp(loopProgress, 0.0F, 0.9999F))
-                    .poseModel(1.0F, entity, ticks, yRotOffsetRad, xRotRad, HandSide.RIGHT);
+            float scaled = MathHelper.clamp(loopProgress, 0.0F, 0.9999F) * transitions.length;
+            int index = (int) Math.floor(scaled);
+            float segmentProgress = scaled - index;
+            transitions[Math.floorMod(index, transitions.length)]
+                    .poseModel(segmentProgress, entity, ticks, yRotOffsetRad, xRotRad, HandSide.RIGHT);
         }
 
         @Override
         public IModelPose<OTWEntity> setEasing(java.util.function.UnaryOperator<Float> function) {
-            // The frames are played one by one, easing between them would blend them together.
+            // The segments carry their own easing; blending the whole loop would not line up
+            // with the frames the hits land on.
             return this;
         }
     }
