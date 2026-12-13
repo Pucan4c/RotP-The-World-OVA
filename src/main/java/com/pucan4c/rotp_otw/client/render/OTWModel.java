@@ -510,6 +510,18 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
         };
     }
 
+    /**
+     * Keeps the head on the torso: without this the game turns it towards where the user
+     * looks, which tears it off the animated pose.
+     */
+    private ModelPose<OTWEntity> withHeadLockedToTorso(ModelPose<OTWEntity> pose) {
+        pose.setAdditionalAnim((rotationAmount, entity, ticks, yRotOffsetRad, xRotRad) -> {
+            head.yRot = 0.0F;
+            head.xRot = 0.0F;
+        });
+        return pose;
+    }
+
     private ModelPose<OTWEntity> withHeadFollowingCursor(ModelPose<OTWEntity> pose, float headXOffsetDeg) {
         pose.setAdditionalAnim((rotationAmount, entity, ticks, yRotOffsetRad, xRotRad) -> {
             if (rotationAmount <= 0.0F) {
@@ -543,19 +555,16 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
     }
 
     private static final float KICK_BARRAGE_LIFT = 3.0F;
-    private static final float KICK_BARRAGE_STANCE_YAW_DEG = 51.71F;
 
     /**
      * The clip holds the stand off the ground for the whole barrage, so the model does the
-     * same. The stance in the clip is also turned around; that turn is applied once here,
-     * otherwise every pose would carry it and the stand would face backwards.
+     * same. The stance turn of the clip is part of the poses themselves.
      */
     private void applyKickBarrageStance(OTWEntity entity) {
         if (root == null) {
             return;
         }
         root.y += KICK_BARRAGE_LIFT;
-        body.yRot += KICK_BARRAGE_STANCE_YAW_DEG * MathUtil.DEG_TO_RAD;
     }
 
     private static final float FINISHER_JUMP_HEIGHT = 6.0F;
@@ -876,8 +885,8 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
                         .build(idlePose))
                 .build(idlePose));
 
-        ModelPose<OTWEntity> kickKickPose = OTWKickBarragePoses.kick(this);
-        ModelPose<OTWEntity> kickRetractPose = OTWKickBarragePoses.retract(this);
+        ModelPose<OTWEntity> kickKickPose = withHeadLockedToTorso(OTWKickBarragePoses.kick(this));
+        ModelPose<OTWEntity> kickRetractPose = withHeadLockedToTorso(OTWKickBarragePoses.retract(this));
         this.kickBarrageAnim = new KickBarrageAnimation(this,
                 new ModelPoseTransition<>(kickKickPose, kickRetractPose)
                         .setEasing(HumanoidStandModel::barrageHitEasing),

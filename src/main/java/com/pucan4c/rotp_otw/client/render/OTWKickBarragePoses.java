@@ -10,15 +10,20 @@ import net.minecraft.client.renderer.model.ModelRenderer;
  * The kick barrage poses, taken from the clip animated in Blockbench.
  *
  * The clip is the same barrage the game plays with the arms, only on the right leg: two
- * poses alternate at the rate of the hits, and the recovery walks them back to the idle
- * stance. The clip also carries the stance the stand ends up in, which is turned around;
- * that turn is spent once, by the model itself, so the poses here do not repeat it.
+ * poses alternate at the rate of the hits and the recovery walks them back to the idle
+ * stance. The head is a bone of the clip like any other, so it keeps turning with the
+ * torso instead of following the camera.
+ *
+ * Values come from the clip like this: the file stores the whole stance mirrored against
+ * the game model, so x and y are negated, and the clip also wraps the stance turn to
+ * -360 degrees, which is brought back into -180..180 so the pose does not spin.
  */
 public class OTWKickBarragePoses {
     /** The leg is thrown out, this is the hit. */
     private static final Object[] KICK = {
-            "body", -43F, 0F, 36.2F,
+            "body", -43F, -51.71F, 36.2F,
             "upperPart", 0F, -2.5F, 25F,
+            "head", -25F, -12.5F, 50F,
             "leftArm", -51.63F, 29.18F, -19.87F,
             "leftForeArm", -77.5F, 2.49F, 0.22F,
             "rightArm", 47.5F, 0F, 12.5F,
@@ -31,8 +36,9 @@ public class OTWKickBarragePoses {
 
     /** The leg is pulled back in between two hits. */
     private static final Object[] RETRACT = {
-            "body", -43F, 0F, 36.2F,
+            "body", -43F, -51.71F, 36.2F,
             "upperPart", 0F, 2.5F, 25F,
+            "head", -25F, -12.5F, 50F,
             "leftArm", -41.63F, 29.18F, -22.37F,
             "leftForeArm", -77.5F, 2.49F, 0.22F,
             "rightArm", 42.5F, 0F, 12.5F,
