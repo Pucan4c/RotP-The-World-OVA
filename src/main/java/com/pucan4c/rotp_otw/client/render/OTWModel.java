@@ -546,16 +546,20 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
     private static final float KICK_BARRAGE_SPIN_DEG = 360.0F;
 
     /**
-     * The kick barrage turns the stand once per loop and keeps it off the ground, the way
-     * the clip does. The turn is a whole circle, so it ends exactly where it started.
+     * The kick barrage turns the stand once before the first kick and keeps it off the
+     * ground for the whole barrage, the way the clip does. The turn is a whole circle, so
+     * it ends exactly where it started.
      */
     private void applyKickBarrageSpin(OTWEntity entity) {
         if (root == null) {
             return;
         }
-        float loopProgress = (ticks % OTWKickBarrage.KICK_ANIM_LOOP_LEN) / OTWKickBarrage.KICK_ANIM_LOOP_LEN;
-        body.yRot += KICK_BARRAGE_SPIN_DEG * loopProgress * MathUtil.DEG_TO_RAD;
         root.y += KICK_BARRAGE_LIFT;
+        entity.getCurrentTaskPhase().ifPresent(phase -> {
+            if (phase == StandEntityAction.Phase.WINDUP) {
+                body.yRot += KICK_BARRAGE_SPIN_DEG * entity.getCurrentTaskPhaseCompletion(0F) * MathUtil.DEG_TO_RAD;
+            }
+        });
     }
 
     private static final float FINISHER_JUMP_HEIGHT = 6.0F;
@@ -876,13 +880,16 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
                         .build(idlePose))
                 .build(idlePose));
 
-        ModelPose<OTWEntity> kickChamberPose = OTWKickBarragePoses.chamber(this);
+        ModelPose<OTWEntity> kickSpinPose = OTWKickBarragePoses.windup(this);
+        ModelPose<OTWEntity> kickSpinEndPose = OTWKickBarragePoses.spinEnd(this);
         ModelPose<OTWEntity> kickKickPose = OTWKickBarragePoses.kick(this);
         ModelPose<OTWEntity> kickRetractPose = OTWKickBarragePoses.retract(this);
         this.kickBarrageAnim = new KickBarrageAnimation(this,
-                new BarragePoseLoop<OTWEntity>(kickChamberPose, kickKickPose, kickRetractPose)
+                new BarragePoseLoop<OTWEntity>(kickKickPose, kickRetractPose)
                         .setEasing(HumanoidStandModel::barrageHitEasing),
                 new ModelPoseTransition<>(kickRetractPose, idlePose));
+        this.kickBarrageAnim.setWindupPose(
+                new ModelPoseTransition<>(kickSpinPose, kickSpinEndPose));
         actionAnim.put(OTWKickBarrage.KICK_BARRAGE, this.kickBarrageAnim);
     }
 

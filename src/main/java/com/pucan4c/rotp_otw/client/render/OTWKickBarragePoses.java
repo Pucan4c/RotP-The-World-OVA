@@ -9,39 +9,31 @@ import net.minecraft.client.renderer.model.ModelRenderer;
 /**
  * The kick barrage poses, taken from the clip animated in Blockbench.
  *
- * The clip turns the stand a full circle while it kicks, and that turn is stored in the
- * body y angle of every frame. A full circle ends where it started, so the turn is played
- * by the model as one continuous spin and the poses here keep only the lean and the legs -
- * otherwise the same turn would be played twice and the model would jump backwards.
+ * The clip runs in four steps and the poses follow it in the same order:
+ * a full turn on the spot, one kick right after the turn, a short hold, then the looped
+ * right leg barrage, and finally the return to the idle stance.
+ *
+ * The turn itself is stored in the body y angle of every frame; a whole circle ends where
+ * it started, so the turn is played by the model as one continuous spin and the poses keep
+ * only the lean and the limbs.
  */
 public class OTWKickBarragePoses {
-    private static final Object[] WINDUP = {
-            "body", 10.34527F, 0F, -2.66399F,
-            "upperPart", 0F, -10F, 0F,
-            "leftArm", -12.26163F, 9.8242F, -25.06122F,
-            "leftForeArm", 12.08836F, 2.80018F, 18.57154F,
-            "rightArm", -3.06669F, -8.12721F, 29.62946F,
-            "rightForeArm", 34.60001F, -4.57955F, -21.70887F,
-            "leftLeg", -12.71513F, -7.15456F, -12.22291F,
-            "leftLowerLeg", -12.5F, 0F, 0F,
-            "rightLeg", -6.8105F, -11.29238F, 10.64142F,
-            "rightLowerLeg", -20F, 0F, 0F,
-    };
-
-    private static final Object[] CHAMBER = {
+    /** Mid turn: the kicking leg is lifted and cocked. */
+    private static final Object[] SPIN = {
             "body", 0F, 0F, 0F,
             "upperPart", 0F, 0F, 0F,
-            "leftArm", 0F, 0F, -30F,
-            "leftForeArm", 0F, 0F, 15F,
-            "rightArm", 32.5F, 22.5F, -22.5F,
-            "rightForeArm", 0F, 0F, -45F,
+            "leftArm", 0F, 0F, -45F,
+            "leftForeArm", 0F, 0F, 22.5F,
+            "rightArm", 25.28F, 17.5F, -17.5F,
+            "rightForeArm", 0F, 0F, -35F,
             "leftLeg", 0F, 0F, 0F,
-            "leftLowerLeg", -26.03F, 0F, 0F,
-            "rightLeg", 10F, 0F, 20F,
-            "rightLowerLeg", -50F, 0F, 0F,
+            "leftLowerLeg", -35.29F, 0F, 0F,
+            "rightLeg", 15F, 0F, 60F,
+            "rightLowerLeg", -25F, 0F, 0F,
     };
 
-    private static final Object[] KICK = {
+    /** The turn is done, the stand lands into the kick. */
+    private static final Object[] SPIN_END = {
             "body", 43.00306F, 0F, 36.20399F,
             "upperPart", 0F, 2.5F, 25F,
             "leftArm", 51.6292F, 34.1849F, -19.8669F,
@@ -54,7 +46,8 @@ public class OTWKickBarragePoses {
             "rightLowerLeg", 0F, 0F, 0F,
     };
 
-    private static final Object[] RETRACT = {
+    /** The kick after the turn, the right leg is thrown out. */
+    private static final Object[] KICK = {
             "body", 43F, 0F, 36.2F,
             "upperPart", 0F, -2.5F, 25F,
             "leftArm", 51.63F, 29.18F, -19.87F,
@@ -67,24 +60,38 @@ public class OTWKickBarragePoses {
             "rightLowerLeg", -95F, 0F, 0F,
     };
 
+    /** Between two barrage hits, the leg comes back in. */
+    private static final Object[] RETRACT = {
+            "body", 43F, 0F, 36.2F,
+            "upperPart", 0F, 2.5F, 25F,
+            "leftArm", 41.63F, 29.18F, -22.37F,
+            "leftForeArm", 77.5F, 2.49F, 0.22F,
+            "rightArm", -42.5F, 0F, 12.5F,
+            "rightForeArm", 67.5F, 0F, 0F,
+            "leftLeg", 39.45F, -14.49F, -15.54F,
+            "leftLowerLeg", -87.5F, 0F, 0F,
+            "rightLeg", 47.5F, 0F, 85F,
+            "rightLowerLeg", -22.5F, 0F, 0F,
+    };
+
     private OTWKickBarragePoses() {}
 
-    /** Windup, the leg pulls up before the turn. */
+    /** Start of the turn, the leg is already pulled up. */
     public static ModelPose<OTWEntity> windup(OTWModel model) {
-        return pose(model, WINDUP);
+        return pose(model, SPIN);
     }
 
-    /** Mid turn, the kicking leg is against the body. */
-    public static ModelPose<OTWEntity> chamber(OTWModel model) {
-        return pose(model, CHAMBER);
+    /** The turn is over and the stand is planted for the kick. */
+    public static ModelPose<OTWEntity> spinEnd(OTWModel model) {
+        return pose(model, SPIN_END);
     }
 
-    /** The hit, the right leg is thrown out. */
+    /** The kick right after the turn. */
     public static ModelPose<OTWEntity> kick(OTWModel model) {
         return pose(model, KICK);
     }
 
-    /** Between two hits, the leg comes back in. */
+    /** The leg pulled in between two barrage hits. */
     public static ModelPose<OTWEntity> retract(OTWModel model) {
         return pose(model, RETRACT);
     }
