@@ -17,16 +17,12 @@ import net.minecraft.world.World;
 public class OTWKickBarrage extends StandEntityMeleeBarrage {
     public static final StandPose KICK_BARRAGE = new StandPose("kickBarrage");
 
-    /**
-     * How many ticks one cycle of the clip takes. The clip is about six seconds long and holds
-     * one kick per half of the loop, so at four ticks a cycle the leg throws a kick every other
-     * tick and the beats still read one at a time.
-     */
+    /** The legs move at their own pace, close to the 20 ticks per second of the clip. */
     public static final float KICK_ANIM_LOOP_LEN = 4F;
     /**
-     * The kicks land less often than the punches of a hand barrage: a hit only goes through
-     * every other tick of the loop. The hits are then about three quarters of what a hand
-     * barrage does, while the leg keeps swinging quickly.
+     * The kicks land less often than the punches of a hand barrage: the animation cycles
+     * every 4 ticks, but a hit only goes through every other tick. The hits are then about
+     * three quarters of what a hand barrage does, while the leg keeps swinging quickly.
      */
     private static final int HIT_INTERVAL = 2;
     /**
