@@ -13,6 +13,8 @@
 | `the_world_ova_anims.bbmodel` | готовый проект: модель OVA + клипы TW + родные `finisherPunch`, `timeStop` |
 | `the_world_for_bbmodel.animation.json` | 12 клипов TW файлом, кости подогнаны под обычную модель |
 | `otw_twclips.animation.json` | те же клипы файлом для OVA-модели |
+| `kick_barrage_source.bbmodel` | исходник клипа `kickBarrage`, анимированный вручную в проекте обычного TW |
+| `tools/import_clip.py` | перенос клипа из сохранённого проекта в проект OVA (кости привязываются заново по uuid групп) |
 
 ## Как открыть
 
