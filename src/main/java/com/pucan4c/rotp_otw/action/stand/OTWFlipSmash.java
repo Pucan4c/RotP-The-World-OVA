@@ -13,7 +13,8 @@ import net.minecraft.util.math.vector.Vector3d;
 
 public class OTWFlipSmash extends OTWSmash {
 
-    private static final float FLIP_WINDUP_MULTIPLIER = 1.5F;
+    private static final float FLIP_WINDUP_MULTIPLIER = 1.1F;
+    private static final float FLIP_RECOVERY_MULTIPLIER = 0.5F;
     private static final double SLAM_SPEED = 0.7D;
 
     public OTWFlipSmash(Builder builder) {
@@ -25,6 +26,12 @@ public class OTWFlipSmash extends OTWSmash {
         int windup = StandStatFormulas.getHeavyAttackWindup(
                 standEntity.getAttackSpeed(), standEntity.getFinisherMeter());
         return Math.max(1, Math.round(windup * FLIP_WINDUP_MULTIPLIER));
+    }
+
+    @Override
+    public int getStandRecoveryTicks(IStandPower standPower, StandEntity standEntity) {
+        int recovery = super.getStandRecoveryTicks(standPower, standEntity);
+        return Math.max(1, Math.round(recovery * FLIP_RECOVERY_MULTIPLIER));
     }
 
     @Override

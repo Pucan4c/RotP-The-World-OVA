@@ -136,7 +136,10 @@ public class InitStands {
                             .tier(6)
                             .power(16, 20)
                             .speed(15, 20)
-                            .range(2, 10)
+                            // A bit wider than the base The World: the stand now has to step
+                            // back for the kick barrage, and anything past the effective range
+                            // both fades the stand out and weakens its hits.
+                            .range(3, 10)
                             .durability(13, 20)
                             .precision(16, 20)
                             .build("The World (Ova)"))

@@ -510,54 +510,16 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
         };
     }
 
-    /** The turn the head has relative to the chest, in radians. */
-    private final float[] headTurn = new float[] { 0.0F, 0.0F, 0.0F };
-
-    private ModelPose<OTWEntity> withHeadWeldedToChest(ModelPose<OTWEntity> pose,
-            float headTurnXDeg, float headTurnYDeg, float headTurnZDeg) {
-        float x = headTurnXDeg * MathUtil.DEG_TO_RAD;
-        float y = headTurnYDeg * MathUtil.DEG_TO_RAD;
-        float z = headTurnZDeg * MathUtil.DEG_TO_RAD;
-        pose.setAdditionalAnim((rotationAmount, entity, ticks, yRotOffsetRad, xRotRad) -> {
-            // A transition builds its pose from the previous one, so the turn blends into the
-            // next pose instead of snapping to it.
-            if (rotationAmount >= 1.0F) {
-                headTurn[0] = x;
-                headTurn[1] = y;
-                headTurn[2] = z;
-            }
-            else {
-                headTurn[0] = MathUtil.rotLerpRad(rotationAmount, headTurn[0], x);
-                headTurn[1] = MathUtil.rotLerpRad(rotationAmount, headTurn[1], y);
-                headTurn[2] = MathUtil.rotLerpRad(rotationAmount, headTurn[2], z);
-            }
-            weldHeadToChest();
-        });
-        return pose;
-    }
-
-    /**
-     * The head turn of the clip only belongs to the barrage. Once the stand is back to its
-     * idle, the head should not keep leaning to the side with it.
-     */
-    private void resetHeadTurn() {
-        headTurn[0] = 0.0F;
-        headTurn[1] = 0.0F;
-        headTurn[2] = 0.0F;
-    }
-
     /**
      * The head of the OVA stand is a root part that sits next to the body, it is not a child
      * of the torso. So it only looks attached while its own rotation and position match where
      * the chest actually ends up - otherwise the seam at the neck opens up and the head floats
      * near the shoulders.
      *
-     * This copies the whole transform of the chest onto the head:
-     *   * the chest pivot lands at the upper part offset, then back down to the torso, both
-     *     rotated by the parts above them;
-     *   * the chest is turned by the body and the upper part, in that order.
-     * The head then hangs off exactly that point, and its own turn from the pose is applied
-     * on top of the chest instead of replacing it, so it cannot separate from the body.
+     * So the head is put on the point the chest actually ends up at, every frame: the shoulders
+     * are where the upper part sits, carried down to the torso by the upper part turn and then
+     * around by the body turn. The rotation of the head is left to the pose, so the head keeps
+     * the turn the clip gives it and does not float off the shoulders.
      */
     private void weldHeadToChest() {
         float[] bodyMatrix = rotationMatrix(body.xRot, body.yRot, body.zRot);
@@ -572,14 +534,6 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
         head.x = offset[0];
         head.y = offset[1];
         head.z = offset[2];
-
-        float[] chest = multiply(bodyMatrix, upperMatrix);
-        // The head keeps the turn the clip gives it, but relative to the chest, so the neck
-        // seam cannot open up no matter how far the body is bent.
-        float[] headMatrix = multiply(chest, rotationMatrix(headTurn[0], headTurn[1], headTurn[2]));
-        head.xRot = eulerX(headMatrix);
-        head.yRot = eulerY(headMatrix);
-        head.zRot = eulerZ(headMatrix);
     }
 
     /** Where the upper part hangs off the body, in model units. */
@@ -600,20 +554,6 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
         };
     }
 
-    private static float[] multiply(float[] a, float[] b) {
-        float[] result = new float[9];
-        for (int row = 0; row < 3; row++) {
-            for (int column = 0; column < 3; column++) {
-                float sum = 0.0F;
-                for (int k = 0; k < 3; k++) {
-                    sum += a[row * 3 + k] * b[k * 3 + column];
-                }
-                result[row * 3 + column] = sum;
-            }
-        }
-        return result;
-    }
-
     private static float[] transform(float[] matrix, float x, float y, float z) {
         return new float[] {
                 matrix[0] * x + matrix[1] * y + matrix[2] * z,
@@ -622,18 +562,11 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
         };
     }
 
-    private static float eulerX(float[] matrix) {
-        return (float) Math.atan2(matrix[7], matrix[8]);
-    }
-
-    private static float eulerY(float[] matrix) {
-        return (float) Math.asin(MathHelper.clamp(-matrix[6], -1.0F, 1.0F));
-    }
-
-    private static float eulerZ(float[] matrix) {
-        return (float) Math.atan2(matrix[3], matrix[0]);
-    }
-
+    /**
+     * Turns the head after the player, with an extra tilt, on top of the pose rotations. The
+     * head is a root part of the model, so the idle does the same through the game animator,
+     * but the poses that want a different tilt have to do it themselves.
+     */
     private ModelPose<OTWEntity> withHeadFollowingCursor(ModelPose<OTWEntity> pose, float headXOffsetDeg) {
         pose.setAdditionalAnim((rotationAmount, entity, ticks, yRotOffsetRad, xRotRad) -> {
             if (rotationAmount <= 0.0F) {
@@ -653,7 +586,7 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
             float yRotationOffset, float xRotation) {
         super.setupAnim(entity, walkAnimPos, walkAnimSpeed, ticks, yRotationOffset, xRotation);
 
-        if (entity != null && entity.getStandPose() == StandPose.HEAVY_ATTACK_FINISHER) {
+        if (entity != null && root != null && entity.getStandPose() == StandPose.HEAVY_ATTACK_FINISHER) {
             applyFinisherFlip();
         }
 
@@ -663,6 +596,19 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
 
         if (entity != null && entity.getStandPose() == OTWKickBarrage.KICK_BARRAGE) {
             applyKickBarrageStance(entity);
+        }
+    }
+
+    /**
+     * The last thing that happens in a frame, after every pose of the transition has been
+     * applied. The head is a part of its own that the game would turn after the player, so
+     * putting it back on the chest here is what keeps it attached for every frame: in the
+     * barrage, in the flip, and on the way out of them.
+     */
+    public void poseStandPost(OTWEntity entity) {
+        if (entity != null && (entity.getStandPose() == OTWKickBarrage.KICK_BARRAGE
+                || entity.getStandPose() == StandPose.HEAVY_ATTACK_FINISHER)) {
+            weldHeadToChest();
         }
     }
 
@@ -684,25 +630,18 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
 
     /**
      * The somersault of the finisher turns around the chest, not around the hips: the pivot
-     * of the body part is the neck line the torso hangs from, and nothing pulls the stand back
-     * to the hips any more, so the whole body swings around that axis and the flip reads as a
-     * wide swing of the upper body.
+     * of the body part is the neck line the torso hangs from, so the whole body swings around
+     * that axis and the flip reads as a wide swing of the upper body.
      *
-     * The head is welded to the chest for the whole turn. The stand is lifted while it is
-     * upside down, otherwise the head would sweep through the ground.
+     * The stand is lifted while it is upside down, otherwise the head would sweep through the
+     * ground. The head itself is welded to the chest at the end of every frame.
      */
     private void applyFinisherFlip() {
-        headTurn[0] = 0.0F;
-        headTurn[1] = 0.0F;
-        headTurn[2] = 0.0F;
-        weldHeadToChest();
-
         if (root == null) {
             return;
         }
         // The body turns around the chest, which sits a torso length above the ground line,
-        // so the whole stand is dropped back onto the ground for the duration of the flip and
-        // lifted while it hangs upside down.
+        // so the whole stand is dropped back onto the ground for the duration of the flip.
         float chestY = torso.y + UPPER_PART_Y;
         root.y += chestY * (1.0F - MathHelper.cos(body.xRot));
         root.y -= FINISHER_JUMP_HEIGHT * Math.abs(MathHelper.sin(body.xRot));
@@ -888,9 +827,9 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
                         .build(flipWindUp))
                 .addPose(StandEntityAction.Phase.PERFORM, new ModelPoseTransition<>(flipWindUp, flipAxeKick)
                         .setEasing(pr -> pr * pr * pr))
-                .addPose(StandEntityAction.Phase.RECOVERY, new ModelPoseTransitionMultiple.Builder<>(flipAxeKick)
-                        .addPose(0.4F, flipAxeKick)
-                        .build(idlePose))
+                // The flip runs straight into the idle stance: the extra hold on the kicking
+                // pose here used to snap the stand back right before the idle.
+                .addPose(StandEntityAction.Phase.RECOVERY, new ModelPoseTransition<>(flipAxeKick, idlePose))
                 .build(idlePose));
 
         actionAnim.put(StandPose.RANGED_ATTACK, new PosedActionAnimation.Builder<OTWEntity>()
@@ -998,10 +937,8 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
                         .build(idlePose))
                 .build(idlePose));
 
-        ModelPose<OTWEntity> kickKickPose = withHeadWeldedToChest(OTWKickBarragePoses.kick(this),
-                OTWKickBarragePoses.KICK_HEAD_X, OTWKickBarragePoses.KICK_HEAD_Y, OTWKickBarragePoses.KICK_HEAD_Z);
-        ModelPose<OTWEntity> kickRetractPose = withHeadWeldedToChest(OTWKickBarragePoses.retract(this),
-                OTWKickBarragePoses.RETRACT_HEAD_X, OTWKickBarragePoses.RETRACT_HEAD_Y, OTWKickBarragePoses.RETRACT_HEAD_Z);
+        ModelPose<OTWEntity> kickKickPose = OTWKickBarragePoses.kick(this);
+        ModelPose<OTWEntity> kickRetractPose = OTWKickBarragePoses.retract(this);
         this.kickBarrageAnim = new KickBarrageAnimation(this,
                 new ModelPoseTransition<>(kickKickPose, kickRetractPose)
                         .setEasing(HumanoidStandModel::barrageHitEasing),
@@ -1076,7 +1013,6 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
 
     @Override
     public void poseIdleLoop(OTWEntity entity, float ticks, float yRotOffsetRad, float xRotRad, HandSide swingingHand) {
-        resetHeadTurn();
         super.poseIdleLoop(entity, ticks, yRotOffsetRad, xRotRad, swingingHand);
     }
 

@@ -17,15 +17,20 @@ import net.minecraft.world.World;
 public class OTWKickBarrage extends StandEntityMeleeBarrage {
     public static final StandPose KICK_BARRAGE = new StandPose("kickBarrage");
 
-    /** The kick is a wider, heavier swing than a punch, so it is played slower. */
-    private static final int SLOWDOWN = 3;
-    public static final float KICK_ANIM_LOOP_LEN = 4F * SLOWDOWN;
+    /** The legs move at their own pace, close to the 20 ticks per second of the clip. */
+    public static final float KICK_ANIM_LOOP_LEN = 4F;
+    /**
+     * The kicks land less often than the punches of a hand barrage: the animation cycles
+     * every 4 ticks, but a hit only goes through every other tick. The hits are then about
+     * three quarters of what a hand barrage does, while the leg keeps swinging quickly.
+     */
+    private static final int HIT_INTERVAL = 2;
     /**
      * The leg needs room, so the stand steps further away from the user than it does for the
      * hand barrage, which keeps it almost right next to them.
      */
     private static final double KICK_STANDOFF_MIN = 2.0D;
-    private static final double KICK_STANDOFF = 3.0D;
+    private static final double KICK_STANDOFF = 2.8D;
 
     public OTWKickBarrage(Builder builder) {
         super(builder);
@@ -34,7 +39,7 @@ public class OTWKickBarrage extends StandEntityMeleeBarrage {
     @Override
     public void standTickPerform(World world, StandEntity standEntity, IStandPower userPower, StandEntityTask task) {
         int hitsThisTick = 0;
-        int hitsPerSecond = StandStatFormulas.getBarrageHitsPerSecond(standEntity.getAttackSpeed()) / SLOWDOWN;
+        int hitsPerSecond = StandStatFormulas.getBarrageHitsPerSecond(standEntity.getAttackSpeed()) / HIT_INTERVAL;
         int extraTickSwings = hitsPerSecond / 20;
         for (int i = 0; i < extraTickSwings; i++) {
             hitsThisTick++;
