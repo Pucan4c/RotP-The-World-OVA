@@ -17,9 +17,20 @@ import net.minecraft.world.World;
 public class OTWKickBarrage extends StandEntityMeleeBarrage {
     public static final StandPose KICK_BARRAGE = new StandPose("kickBarrage");
 
-    private static final int SLOWDOWN = 2;
-    public static final float KICK_ANIM_LOOP_LEN = 4F * SLOWDOWN;
-    private static final double KICK_STANDOFF = 2.5D;
+    /** The legs move at their own pace, close to the 20 ticks per second of the clip. */
+    public static final float KICK_ANIM_LOOP_LEN = 4F;
+    /**
+     * The kicks land less often than the punches of a hand barrage: the animation cycles
+     * every 4 ticks, but a hit only goes through every other tick. The hits are then about
+     * three quarters of what a hand barrage does, while the leg keeps swinging quickly.
+     */
+    private static final int HIT_INTERVAL = 2;
+    /**
+     * The leg needs room, so the stand steps further away from the user than it does for the
+     * hand barrage, which keeps it almost right next to them.
+     */
+    private static final double KICK_STANDOFF_MIN = 2.0D;
+    private static final double KICK_STANDOFF = 2.8D;
 
     public OTWKickBarrage(Builder builder) {
         super(builder);
@@ -28,7 +39,7 @@ public class OTWKickBarrage extends StandEntityMeleeBarrage {
     @Override
     public void standTickPerform(World world, StandEntity standEntity, IStandPower userPower, StandEntityTask task) {
         int hitsThisTick = 0;
-        int hitsPerSecond = StandStatFormulas.getBarrageHitsPerSecond(standEntity.getAttackSpeed()) / SLOWDOWN;
+        int hitsPerSecond = StandStatFormulas.getBarrageHitsPerSecond(standEntity.getAttackSpeed()) / HIT_INTERVAL;
         int extraTickSwings = hitsPerSecond / 20;
         for (int i = 0; i < extraTickSwings; i++) {
             hitsThisTick++;
@@ -82,9 +93,12 @@ public class OTWKickBarrage extends StandEntityMeleeBarrage {
 
     @Override
     public StandRelativeOffset getOffsetFromUser(IStandPower standPower, StandEntity standEntity, StandEntityTask task) {
-        double offset = Math.min(KICK_STANDOFF, standEntity.getMaxEffectiveRange());
+        // A step further than the reach the stand can punch from, and the stand never ends up
+        // past the target, the offset helper clamps it to the distance to the target.
+        double minOffset = Math.min(KICK_STANDOFF_MIN, standEntity.getMaxEffectiveRange());
+        double maxOffset = Math.min(KICK_STANDOFF, standEntity.getMaxEffectiveRange() + 1.0D);
 
-        return front3dOffset(standPower, standEntity, task.getTarget(), offset, offset)
+        return front3dOffset(standPower, standEntity, task.getTarget(), minOffset, maxOffset)
                 .orElse(super.getOffsetFromUser(standPower, standEntity, task));
     }
 }
