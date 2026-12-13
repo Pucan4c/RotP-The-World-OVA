@@ -464,15 +464,6 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
     }
 
     @Override
-    public void afterInit() {
-        super.afterInit();
-        // The head has to be put back on the neck at the very end of every frame, after the
-        // game has turned it towards the player, so the model needs its own animator.
-        setAnimatorSupplier(() -> new OTWStandAnimator<OTWEntity>(this, initPoseReset(),
-                initBaseIdlePose(), initIdlePose2Loop(), initSummonPoses(), actionAnim));
-    }
-
-    @Override
     protected RotationAngle[][] initSummonPoseRotations() {
         return new RotationAngle[][] {
         new RotationAngle[] {
@@ -519,37 +510,36 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
     }
 
     /**
-     * The head of the OVA stand is a root part that sits next to the body, it is not a child
-     * of the torso. So it only looks attached while its own rotation and position match where
-     * the chest actually ends up - otherwise the seam at the neck opens up and the head floats
-     * near the shoulders.
+     * The head of the OVA stand is a part of the root, a sibling of the body with the same
+     * pivot, exactly like in the blockbench project. So nothing carries it along by itself: it
+     * stays where it is while the body turns, which is why it stood still through the somersault
+     * and floated above the neck in the barrage.
      *
-     * So the head is put on the point the chest actually ends up at, at the end of every frame,
-     * after the poses and after the game has turned it: the shoulders are where the upper part
-     * sits, carried down to the torso by the upper part turn and then around by the body turn.
-     * Only the position is set, the head keeps the turn the pose gives it.
+     * The poses keep giving the head only its own turn, the way the clip does, and the turn of
+     * the body is added here, on top of it. The position is left alone, the pivot of the head is
+     * the pivot of the body, so the head already sits on the neck of the chest.
+     *
+     * The angles are not added up as numbers, they are composed as turns, and the pose itself is
+     * what is changed, so applying this twice to the same pose does nothing twice.
      */
-    public void weldHeadToNeck() {
-        float[] bodyMatrix = rotationMatrix(body.xRot, body.yRot, body.zRot);
-        float[] upperMatrix = rotationMatrix(upperPart.xRot, upperPart.yRot, upperPart.zRot);
-        float[] shoulders = new float[] { 0.0F, UPPER_PART_Y, 0.0F };
-        float[] backDown = transform(upperMatrix, 0.0F, -UPPER_PART_Y, 0.0F);
-
-        float[] offset = transform(bodyMatrix,
-                shoulders[0] + backDown[0],
-                shoulders[1] + backDown[1],
-                shoulders[2] + backDown[2]);
-        head.x = offset[0];
-        head.y = offset[1];
-        head.z = offset[2];
+    static ModelPose<OTWEntity> withHeadCarriedByBody(OTWModel model, ModelPose<OTWEntity> pose) {
+        RotationAngle bodyAngle = pose.rotations.get(model.body);
+        RotationAngle headAngle = pose.rotations.get(model.head);
+        if (bodyAngle == null || headAngle == null) {
+            return pose;
+        }
+        float[] combined = multiply(rotationMatrix(bodyAngle.angleX, bodyAngle.angleY, bodyAngle.angleZ),
+                rotationMatrix(headAngle.angleX, headAngle.angleY, headAngle.angleZ));
+        return pose.putRotation(new RotationAngle(model.head,
+                (float) Math.atan2(combined[7], combined[8]),
+                (float) Math.atan2(-combined[6],
+                        Math.sqrt(combined[7] * combined[7] + combined[8] * combined[8])),
+                (float) Math.atan2(combined[3], combined[0])));
     }
 
-    /** Where the upper part hangs off the body, in model units. */
-    private static final float UPPER_PART_Y = 12.0F;
-
     /**
-     * The rotation a model part applies. The game turns around z first, then y, then x, so
-     * the matrix is Rz * Ry * Rx.
+     * The rotation a model part applies. The game turns around z first, then y, then x, so the
+     * matrix is Rz * Ry * Rx.
      */
     private static float[] rotationMatrix(float xRot, float yRot, float zRot) {
         float cx = MathHelper.cos(xRot), sx = MathHelper.sin(xRot);
@@ -562,31 +552,44 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
         };
     }
 
-    private static float[] transform(float[] matrix, float x, float y, float z) {
-        return new float[] {
-                matrix[0] * x + matrix[1] * y + matrix[2] * z,
-                matrix[3] * x + matrix[4] * y + matrix[5] * z,
-                matrix[6] * x + matrix[7] * y + matrix[8] * z
-        };
+    /** The product of two rotation matrices, both column major like {@link #rotationMatrix}. */
+    private static float[] multiply(float[] a, float[] b) {
+        float[] result = new float[9];
+        for (int row = 0; row < 3; row++) {
+            for (int column = 0; column < 3; column++) {
+                float sum = 0.0F;
+                for (int i = 0; i < 3; i++) {
+                    sum += a[row + i * 3] * b[i + column * 3];
+                }
+                result[row + column * 3] = sum;
+            }
+        }
+        return result;
     }
 
     /**
-     * Turns the head after the player, with an extra tilt, on top of the pose rotations. The
-     * head is a root part of the model, so the idle does the same through the game animator,
-     * but the poses that want a different tilt have to do it themselves.
+     * Turns the head after the player on top of the pose rotations, the same way the game does
+     * it for the idle. A pose that leaves the head out would keep whatever turn the previous
+     * frame had, so the poses that want the head on the player set it here.
      */
     private ModelPose<OTWEntity> withHeadFollowingCursor(ModelPose<OTWEntity> pose, float headXOffsetDeg) {
         pose.setAdditionalAnim((rotationAmount, entity, ticks, yRotOffsetRad, xRotRad) -> {
             if (rotationAmount <= 0.0F) {
                 return;
             }
-            float xRot = xRotRad + headXOffsetDeg * MathUtil.DEG_TO_RAD;
+            // The head hangs off the body, exactly like in the project, so the angle the clip
+            // asks for is the angle relative to the body: the turn of the body is added on top
+            // by the model itself.
             head.yRot = MathUtil.rotLerpRad(rotationAmount, head.yRot, yRotOffsetRad);
-            head.xRot = MathUtil.rotLerpRad(rotationAmount, head.xRot, xRot);
+            head.xRot = MathUtil.rotLerpRad(rotationAmount, head.xRot,
+                    xRotRad + headXOffsetDeg * MathUtil.DEG_TO_RAD);
         });
         return pose;
     }
 
+    /** Where the upper part hangs off the body, in model units. */
+    private static final float UPPER_PART_Y = 12.0F;
+    /** How far the stand drops while blocking, in model units. */
     private static final float BLOCK_DROP_ROOT_Y = 4.0F;
 
     @Override
@@ -700,7 +703,6 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
                 RotationAngle.fromDegrees(rightLowerLeg, 60.0F, 0.0F, 0.0F)
         });
         ModelPose<OTWEntity> timeStopPose115 = new ModelPose<>(new RotationAngle[] {
-                RotationAngle.fromDegrees(head, 20.0F, 0.0F, 0.0F),
                 RotationAngle.fromDegrees(body, -6.0F, 0.0F, 0.0F),
                 RotationAngle.fromDegrees(leftArm, -5.58254F, -57.62624F, -87.1739F),
                 RotationAngle.fromDegrees(rightArm, -24.18432F, 66.18072F, 92.96071F),
@@ -712,7 +714,6 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
                 RotationAngle.fromDegrees(rightLowerLeg, 58.125F, 0.0F, 0.0F)
         });
         ModelPose<OTWEntity> timeStopPose167 = new ModelPose<>(new RotationAngle[] {
-                RotationAngle.fromDegrees(head, 20.0F, 0.0F, 0.0F),
                 RotationAngle.fromDegrees(body, -7.40918F, 0.0F, 0.0F),
                 RotationAngle.fromDegrees(leftArm, 67.12067F, -66.93845F, -92.28613F),
                 RotationAngle.fromDegrees(rightArm, 2.73318F, 59.51486F, 29.73007F),
@@ -724,7 +725,6 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
                 RotationAngle.fromDegrees(rightLowerLeg, 49.34086F, 0.0F, 0.0F)
         });
         ModelPose<OTWEntity> timeStopPose198 = new ModelPose<>(new RotationAngle[] {
-                RotationAngle.fromDegrees(head, 20.0F, 0.0F, 0.0F),
                 RotationAngle.fromDegrees(body, -5.26366F, 0.0F, 0.0F),
                 RotationAngle.fromDegrees(leftArm, 21.71295F, -55.73771F, -80.49089F),
                 RotationAngle.fromDegrees(rightArm, 5.33513F, 55.88462F, 62.12354F),
@@ -736,7 +736,6 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
                 RotationAngle.fromDegrees(rightLowerLeg, 32.11911F, 0.0F, 0.0F)
         });
         ModelPose<OTWEntity> timeStopPose220 = new ModelPose<>(new RotationAngle[] {
-                RotationAngle.fromDegrees(head, 20.0F, 0.0F, 0.0F),
                 RotationAngle.fromDegrees(body, -10.34527F, 14.76689F, -2.66399F),
                 RotationAngle.fromDegrees(leftArm, 12.26163F, 9.8242F, -25.06122F),
                 RotationAngle.fromDegrees(rightArm, 3.06669F, -8.12721F, 29.62946F),
@@ -747,6 +746,10 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
                 RotationAngle.fromDegrees(rightLeg, 6.8105F, -11.29238F, 10.64142F),
                 RotationAngle.fromDegrees(rightLowerLeg, 20.0F, 0.0F, 0.0F)
         });
+        // From the moment the arms open up the clip turns the head to the player, with a small
+        // extra tilt on the first frame of it, and keeps it there to the very end. The last pose
+        // has no tilt of its own, which is what the clip does: holding the tilt of the pose
+        // before it is what made the head nod on the way into the idle.
         withHeadFollowingCursor(timeStopPose115, -15.0F);
         withHeadFollowingCursor(timeStopPose167, 0.0F);
         withHeadFollowingCursor(timeStopPose198, 0.0F);
@@ -766,7 +769,10 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
                 .addPose(StandEntityAction.Phase.RECOVERY, new ModelPoseTransition<>(timeStopPose220, idlePose))
                 .build(idlePose));
 
-        ModelPose<OTWEntity> flipCrouch = new ModelPose<>(new RotationAngle[] {
+        // The somersault turns the whole stand, so the head has to turn with the body here: the
+        // poses only describe the body, and the head is carried along by it.
+        ModelPose<OTWEntity> flipCrouch = withHeadCarriedByBody(this, new ModelPose<>(new RotationAngle[] {
+                RotationAngle.fromDegrees(head, 0.0F, 0.0F, 0.0F),
                 RotationAngle.fromDegrees(body, 30.0F, 0.0F, 0.0F),
                 RotationAngle.fromDegrees(upperPart, 15.0F, 0.0F, 0.0F),
                 RotationAngle.fromDegrees(leftArm, -50.0F, 0.0F, -25.0F),
@@ -777,8 +783,9 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
                 RotationAngle.fromDegrees(leftLowerLeg, 80.0F, 0.0F, 0.0F),
                 RotationAngle.fromDegrees(rightLeg, -55.0F, 0.0F, 0.0F),
                 RotationAngle.fromDegrees(rightLowerLeg, 85.0F, 0.0F, 0.0F)
-        });
-        ModelPose<OTWEntity> flipAirborne = new ModelPose<>(new RotationAngle[] {
+        }));
+        ModelPose<OTWEntity> flipAirborne = withHeadCarriedByBody(this, new ModelPose<>(new RotationAngle[] {
+                RotationAngle.fromDegrees(head, 0.0F, 0.0F, 0.0F),
                 RotationAngle.fromDegrees(body, 170.0F, 0.0F, 0.0F),
                 RotationAngle.fromDegrees(upperPart, 20.0F, 0.0F, 0.0F),
                 RotationAngle.fromDegrees(leftArm, -85.0F, 0.0F, -20.0F),
@@ -789,8 +796,9 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
                 RotationAngle.fromDegrees(leftLowerLeg, 100.0F, 0.0F, 0.0F),
                 RotationAngle.fromDegrees(rightLeg, -70.0F, 0.0F, 0.0F),
                 RotationAngle.fromDegrees(rightLowerLeg, 100.0F, 0.0F, 0.0F)
-        });
-        ModelPose<OTWEntity> flipWindUp = new ModelPose<>(new RotationAngle[] {
+        }));
+        ModelPose<OTWEntity> flipWindUp = withHeadCarriedByBody(this, new ModelPose<>(new RotationAngle[] {
+                RotationAngle.fromDegrees(head, 0.0F, 0.0F, 0.0F),
                 RotationAngle.fromDegrees(body, 330.0F, 0.0F, 0.0F),
                 RotationAngle.fromDegrees(upperPart, 10.0F, 0.0F, 0.0F),
                 RotationAngle.fromDegrees(leftArm, -30.0F, 0.0F, -35.0F),
@@ -801,8 +809,9 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
                 RotationAngle.fromDegrees(leftLowerLeg, 25.0F, 0.0F, 0.0F),
                 RotationAngle.fromDegrees(rightLeg, -50.0F, 0.0F, 0.0F),
                 RotationAngle.fromDegrees(rightLowerLeg, 35.0F, 0.0F, 0.0F)
-        });
-        ModelPose<OTWEntity> flipAxeKick = new ModelPose<>(new RotationAngle[] {
+        }));
+        ModelPose<OTWEntity> flipAxeKick = withHeadCarriedByBody(this, new ModelPose<>(new RotationAngle[] {
+                RotationAngle.fromDegrees(head, 0.0F, 0.0F, 0.0F),
                 RotationAngle.fromDegrees(body, 360.0F, 0.0F, 0.0F),
                 RotationAngle.fromDegrees(upperPart, 0.0F, 0.0F, 0.0F),
                 RotationAngle.fromDegrees(leftArm, -20.0F, 0.0F, -45.0F),
@@ -813,7 +822,7 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
                 RotationAngle.fromDegrees(leftLowerLeg, 30.0F, 0.0F, 0.0F),
                 RotationAngle.fromDegrees(rightLeg, -55.0F, 0.0F, 0.0F),
                 RotationAngle.fromDegrees(rightLowerLeg, 0.0F, 0.0F, 0.0F)
-        });
+        }));
         actionAnim.put(StandPose.HEAVY_ATTACK_FINISHER, new PosedActionAnimation.Builder<OTWEntity>()
                 .addPose(StandEntityAction.Phase.WINDUP, new ModelPoseTransitionMultiple.Builder<>(idlePose)
                         .addPose(0.25F, flipCrouch)

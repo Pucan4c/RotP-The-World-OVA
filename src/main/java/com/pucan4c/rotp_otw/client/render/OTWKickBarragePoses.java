@@ -7,23 +7,24 @@ import com.pucan4c.rotp_otw.entity.OTWEntity;
 import net.minecraft.client.renderer.model.ModelRenderer;
 
 /**
- * The kick barrage poses, taken from the clip animated in Blockbench.
+ * The poses of the kick barrage, taken from the clip animated in Blockbench.
  *
- * The clip is not a two sided loop: every hit folds the leg in first and then throws it out
- * either higher or lower than the last one, and the arms move differently depending on which
- * of the two it is. The frames are listed here in the order the clip plays them, so the leg
- * keeps alternating and the arms keep changing with it.
+ * The clip is not a two sided loop: the leg folds in, is thrown out high, folds in again and is
+ * thrown out low, and the arms are held differently for the high and the low hit. The frames
+ * are listed here in the order the clip plays them, so the leg keeps alternating and the arms
+ * keep changing with it.
  *
- * Values come from the clip like this: the file stores the whole stance mirrored against the
- * game model, so x and y are negated, and the clip also wraps the stance turn to -360
- * degrees, which is brought back into -180..180 so the pose does not spin.
+ * The clip is taken into the game model mirrored: x and y are negated, and the four hundred
+ * degrees of body turn the clip wraps around are brought back into -180..180 so the stance does
+ * not spin around an extra turn.
  */
 public class OTWKickBarragePoses {
-    /** Folded in, before the kick that goes out high. */
+
+    /** Folded in, the arms pulled back, right before the high kick. */
     private static final Object[] FOLD_HIGH = {
             "body", -43F, -51.71F, 36.2F,
-            "upperPart", 0F, 2.5F, 25F,
-            "head", -40.56F, -11.88F, 66.74F,
+            "upperPart", 0F, -2.5F, 25F,
+            "head", -25F, -12.5F, 50F,
             "leftArm", -51.63F, 29.18F, -19.87F,
             "leftForeArm", -77.5F, 2.49F, 0.22F,
             "rightArm", 47.5F, 0F, 12.5F,
@@ -37,8 +38,8 @@ public class OTWKickBarragePoses {
     /** The kick that goes out high, the leg almost straight. */
     private static final Object[] KICK_HIGH = {
             "body", -43F, -51.71F, 36.2F,
-            "upperPart", 0F, -2.5F, 25F,
-            "head", -40.56F, -11.88F, 66.74F,
+            "upperPart", 0F, 2.5F, 25F,
+            "head", -25F, -12.5F, 50F,
             "leftArm", -41.63F, 29.18F, -22.37F,
             "leftForeArm", -77.5F, 2.49F, 0.22F,
             "rightArm", 42.5F, 0F, 12.5F,
@@ -49,26 +50,26 @@ public class OTWKickBarragePoses {
             "rightLowerLeg", 22.5F, 0F, 0F,
     };
 
-    /** Folded in, before the kick that goes out low. The arms are pulled in a bit more. */
+    /** Folded in, the arms pulled in a little further, right before the low kick. */
     private static final Object[] FOLD_LOW = {
             "body", -43F, -51.71F, 36.2F,
-            "upperPart", 0F, 2.5F, 25F,
-            "head", -40.56F, -11.88F, 66.74F,
-            "leftArm", -39.13F, 29.18F, -22.37F,
+            "upperPart", 0F, -2.5F, 25F,
+            "head", -25F, -12.5F, 50F,
+            "leftArm", -44.13F, 31.68F, -22.37F,
             "leftForeArm", -82.5F, 2.49F, 0.22F,
-            "rightArm", 42.5F, 0F, 12.5F,
-            "rightForeArm", -60F, 0F, 0F,
-            "leftLeg", -44.45F, -14.49F, -15.54F,
-            "leftLowerLeg", 95F, 0F, 0F,
+            "rightArm", 47.5F, 0F, 12.5F,
+            "rightForeArm", -57.5F, 0F, 0F,
+            "leftLeg", -41.95F, -14.49F, -15.54F,
+            "leftLowerLeg", 92.5F, 0F, 0F,
             "rightLeg", -95F, 0F, 72.5F,
             "rightLowerLeg", 95F, 0F, 0F,
     };
 
-    /** The kick that goes out lower, the leg folded down at the knee. Same arms as the fold. */
+    /** The kick that goes out low, the leg folded down at the knee. */
     private static final Object[] KICK_LOW = {
             "body", -43F, -51.71F, 36.2F,
-            "upperPart", 0F, -2.5F, 25F,
-            "head", -40.56F, -11.88F, 66.74F,
+            "upperPart", 0F, 2.5F, 25F,
+            "head", -25F, -12.5F, 50F,
             "leftArm", -39.13F, 29.18F, -22.37F,
             "leftForeArm", -82.5F, 2.49F, 0.22F,
             "rightArm", 42.5F, 0F, 12.5F,
@@ -109,35 +110,40 @@ public class OTWKickBarragePoses {
             "rightLowerLeg", 45F, 0F, 0F,
     };
 
-    /** The last frame of the clip, which is the idle stance, so nothing snaps at the end. */
+    /** The last frame of the clip, close to the idle stance, so the way out is smooth. */
     private static final Object[] LANDING = {
-            "body", -8F, -5.79F, -1.3F,
+            "body", -8F, 5.79F, -1.3F,
             "upperPart", 0F, -7.5F, 0F,
             "head", -2.5F, -2.5F, 0F,
-            "leftArm", 12.26F, 9.82F, -25.06F,
-            "leftForeArm", -12.09F, 2.8F, 18.57F,
-            "rightArm", 3.07F, -8.13F, 29.63F,
-            "rightForeArm", -19.6F, -4.58F, -21.71F,
-            "leftLeg", 12.72F, -7.15F, -12.22F,
+            "leftArm", 12.2616F, 9.8242F, -25.0612F,
+            "leftForeArm", -12.0884F, 2.8002F, 18.5715F,
+            "rightArm", 3.0667F, -8.1272F, 29.6295F,
+            "rightForeArm", -19.6F, -4.5796F, -21.7089F,
+            "leftLeg", 12.7151F, -7.1546F, -12.2229F,
             "leftLowerLeg", 12.5F, 0F, 0F,
-            "rightLeg", 6.81F, -11.29F, 10.64F,
+            "rightLeg", 6.8105F, -11.2924F, 10.6414F,
             "rightLowerLeg", 20F, 0F, 0F,
     };
 
     /** The frames of the loop, in the order the clip plays them. */
     private static final Object[][] HITS = { FOLD_HIGH, KICK_HIGH, FOLD_LOW, KICK_LOW };
-    /** The frames that walk the stand back to the idle stance, in order. */
+    /** The frames that walk the stand back into the idle stance, in order. */
     private static final Object[][] CLOSING_POSES = { CLOSING, SETTLING, LANDING };
 
     private OTWKickBarragePoses() {}
 
-    /** How many frames the loop of the clip has: fold, kick, fold, kick. */
+    /** How many frames the loop of the clip has: fold, high kick, fold, low kick. */
     public static int hits() {
         return HITS.length;
     }
 
     public static ModelPose<OTWEntity> hit(OTWModel model, int frame) {
         return pose(model, HITS[Math.floorMod(frame, HITS.length)]);
+    }
+
+    /** Index of the frames the leg is thrown out on, which are the ones that land the hits. */
+    public static boolean isHitFrame(int frame) {
+        return Math.floorMod(frame, HITS.length) % 2 == 1;
     }
 
     public static int closingFrames() {
@@ -148,11 +154,6 @@ public class OTWKickBarragePoses {
         return pose(model, CLOSING_POSES[Math.min(frame, CLOSING_POSES.length - 1)]);
     }
 
-    /** Kept for the first frame, so the barrage starts where the clip starts. */
-    public static ModelPose<OTWEntity> kick(OTWModel model) {
-        return pose(model, FOLD_HIGH);
-    }
-
     private static ModelPose<OTWEntity> pose(OTWModel model, Object[] angles) {
         RotationAngle[] rotations = new RotationAngle[angles.length / 4];
         for (int i = 0; i < rotations.length; i++) {
@@ -160,6 +161,8 @@ public class OTWKickBarragePoses {
             rotations[i] = RotationAngle.fromDegrees(part,
                     (Float) angles[i * 4 + 1], (Float) angles[i * 4 + 2], (Float) angles[i * 4 + 3]);
         }
-        return new ModelPose<OTWEntity>(rotations);
+        // The stance of the clip turns the body hard, and the head is a part of the root in this
+        // model, so the turn of the body has to be added to the head here.
+        return model.withHeadCarriedByBody(new ModelPose<OTWEntity>(rotations));
     }
 }

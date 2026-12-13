@@ -4,7 +4,7 @@ import com.github.standobyte.jojo.action.stand.StandEntityAction;
 import com.github.standobyte.jojo.client.render.entity.pose.IModelPose;
 import com.github.standobyte.jojo.client.render.entity.pose.ModelPose;
 import com.github.standobyte.jojo.client.render.entity.pose.ModelPoseTransitionMultiple;
-import com.github.standobyte.jojo.client.render.entity.pose.anim.PosedActionAnimation;
+import com.github.standobyte.jojo.client.render.entity.pose.anim.IActionAnimation;
 import com.pucan4c.rotp_otw.entity.OTWEntity;
 
 import net.minecraft.util.HandSide;
@@ -17,51 +17,71 @@ import net.minecraft.util.HandSide;
  * The way out is the tail of the clip, which ends exactly on the idle stance, so nothing
  * jumps when the barrage stops.
  */
-public class KickBarrageAnimation extends PosedActionAnimation<OTWEntity> {
+public class KickBarrageAnimation implements IActionAnimation<OTWEntity> {
 
-    private KickBarrageAnimation(Builder<OTWEntity> builder) {
-        super(builder);
+    /** The loop of the clip. */
+    private final IModelPose<OTWEntity> loop;
+    /** The tail of the clip, walking the stand into the idle stance. */
+    private final IModelPose<OTWEntity> recovery;
+
+    private KickBarrageAnimation(IModelPose<OTWEntity> loop, IModelPose<OTWEntity> recovery) {
+        this.loop = loop;
+        this.recovery = recovery;
     }
 
-    /** The whole animation for the barrage: the loop, then the tail of the clip into the idle. */
     public static KickBarrageAnimation create(ModelPose<OTWEntity>[] frames,
             ModelPose<OTWEntity>[] closing, IModelPose<OTWEntity> idle) {
-        Builder<OTWEntity> builder = new Builder<>();
-        builder.addPose(StandEntityAction.Phase.PERFORM, new Loop(frames));
         ModelPoseTransitionMultiple.Builder<OTWEntity> tail =
                 new ModelPoseTransitionMultiple.Builder<>(closing[0]);
         for (int i = 1; i < closing.length; i++) {
             tail.addPose((float) i / (float) closing.length, closing[i]);
         }
-        builder.addPose(StandEntityAction.Phase.RECOVERY, tail.build(idle));
-        return new KickBarrageAnimation(builder);
+        return new KickBarrageAnimation(new Loop(frames), tail.build(idle));
     }
 
-    /** The pose of the frame the loop is on, without blending between frames. */
-    public static ModelPose<OTWEntity> frame(ModelPose<OTWEntity>[] frames, float loops) {
-        int index = (int) Math.floor(fract(loops) * frames.length);
+    @Override
+    public void animate(StandEntityAction.Phase phase, float phaseCompletion, OTWEntity entity, float ticks,
+            float yRotOffsetRad, float xRotRad, HandSide side) {
+        if (phase == null) {
+            return;
+        }
+        switch (phase) {
+        case PERFORM:
+            loop.poseModel(phaseCompletion, entity, ticks, yRotOffsetRad, xRotRad, HandSide.RIGHT);
+            break;
+        case RECOVERY:
+            recovery.poseModel(phaseCompletion, entity, ticks, yRotOffsetRad, xRotRad, HandSide.RIGHT);
+            break;
+        default:
+            // The action skips its wind up, but if it ever runs, waiting in the first frame of
+            // the clip is better than jumping.
+            loop.poseModel(0.0F, entity, ticks, yRotOffsetRad, xRotRad, HandSide.RIGHT);
+            break;
+        }
+    }
+
+    /** The pose of the frame the loop is on. */
+    static ModelPose<OTWEntity> frameAt(ModelPose<OTWEntity>[] frames, float loopProgress) {
+        int index = (int) Math.floor(loopProgress * frames.length);
         return frames[Math.floorMod(index, frames.length)];
     }
 
-    private static float fract(float value) {
-        return value - (float) Math.floor(value);
-    }
-
     /**
-     * The loop of the barrage. The stand animation calls it with the loop progress, and the
-     * frame is picked from that instead of blending two poses: the easing of a transition
-     * would smooth away the fold between the kicks.
+     * The loop of the barrage, played frame by frame. A transition between two poses would
+     * blend the frames, and its easing would smooth away the fold between the kicks.
      */
     private static class Loop implements IModelPose<OTWEntity> {
         private final ModelPose<OTWEntity>[] frames;
 
         Loop(ModelPose<OTWEntity>[] frames) {
+            this.frames = frames;
         }
 
         @Override
         public void poseModel(float loopProgress, OTWEntity entity, float ticks,
                 float yRotOffsetRad, float xRotRad, HandSide side) {
-            frame(frames, loopProgress).poseModel(1.0F, entity, ticks, yRotOffsetRad, xRotRad, HandSide.RIGHT);
+            frameAt(frames, Math.max(0.0F, Math.min(loopProgress, 0.9999F)))
+                    .poseModel(1.0F, entity, ticks, yRotOffsetRad, xRotRad, HandSide.RIGHT);
         }
     }
 }
