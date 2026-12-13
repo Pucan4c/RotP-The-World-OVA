@@ -784,7 +784,7 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
                 RotationAngle.fromDegrees(leftLowerLeg, 80.0F, 0.0F, 0.0F),
                 RotationAngle.fromDegrees(rightLeg, -55.0F, 0.0F, 0.0F),
                 RotationAngle.fromDegrees(rightLowerLeg, 85.0F, 0.0F, 0.0F)
-        }));
+        });
         ModelPose<OTWEntity> flipAirborne = new ModelPose<>(new RotationAngle[] {
                 RotationAngle.fromDegrees(head, 0.0F, 0.0F, 0.0F),
                 RotationAngle.fromDegrees(body, 170.0F, 0.0F, 0.0F),
@@ -797,7 +797,7 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
                 RotationAngle.fromDegrees(leftLowerLeg, 100.0F, 0.0F, 0.0F),
                 RotationAngle.fromDegrees(rightLeg, -70.0F, 0.0F, 0.0F),
                 RotationAngle.fromDegrees(rightLowerLeg, 100.0F, 0.0F, 0.0F)
-        }));
+        });
         ModelPose<OTWEntity> flipWindUp = new ModelPose<>(new RotationAngle[] {
                 RotationAngle.fromDegrees(head, 0.0F, 0.0F, 0.0F),
                 RotationAngle.fromDegrees(body, 330.0F, 0.0F, 0.0F),
@@ -810,7 +810,7 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
                 RotationAngle.fromDegrees(leftLowerLeg, 25.0F, 0.0F, 0.0F),
                 RotationAngle.fromDegrees(rightLeg, -50.0F, 0.0F, 0.0F),
                 RotationAngle.fromDegrees(rightLowerLeg, 35.0F, 0.0F, 0.0F)
-        }));
+        });
         ModelPose<OTWEntity> flipAxeKick = new ModelPose<>(new RotationAngle[] {
                 RotationAngle.fromDegrees(head, 0.0F, 0.0F, 0.0F),
                 RotationAngle.fromDegrees(body, 360.0F, 0.0F, 0.0F),
@@ -823,7 +823,7 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
                 RotationAngle.fromDegrees(leftLowerLeg, 30.0F, 0.0F, 0.0F),
                 RotationAngle.fromDegrees(rightLeg, -55.0F, 0.0F, 0.0F),
                 RotationAngle.fromDegrees(rightLowerLeg, 0.0F, 0.0F, 0.0F)
-        }));
+        });
         actionAnim.put(StandPose.HEAVY_ATTACK_FINISHER, new PosedActionAnimation.Builder<OTWEntity>()
                 .addPose(StandEntityAction.Phase.WINDUP, new ModelPoseTransitionMultiple.Builder<>(idlePose)
                         .addPose(0.25F, flipCrouch)
