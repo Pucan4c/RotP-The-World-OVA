@@ -914,7 +914,7 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
         case "leftLegXRot":  return leftLegXRot;
         case "rightLegXRot": return rightLegXRot;
         case "leftLowerLeg": return leftLowerLeg;
-        case "rightLowerLeg":return rightLowerLeg;
+        case "rightLowerLeg": return rightLowerLeg;
         default:             return null;
         }
     }

@@ -31,10 +31,10 @@ public class OTWKickBarragePoses {
     private static final Object[] CHAMBER = {
             "body", 0F, 0F, 0F,
             "upperPart", 0F, 0F, 0F,
-            "leftArm", -12.26163F, 9.8242F, -25.06122F,
-            "leftForeArm", 12.08836F, 2.80018F, 18.57154F,
-            "rightArm", -3.06669F, -8.12721F, 29.62946F,
-            "rightForeArm", 34.60001F, -4.57955F, -21.70887F,
+            "leftArm", 0F, 0F, -30F,
+            "leftForeArm", 0F, 0F, 15F,
+            "rightArm", 32.5F, 22.5F, -22.5F,
+            "rightForeArm", 0F, 0F, -45F,
             "leftLeg", 0F, 0F, 0F,
             "leftLowerLeg", -26.03F, 0F, 0F,
             "rightLeg", 10F, 0F, 20F,
@@ -44,10 +44,10 @@ public class OTWKickBarragePoses {
     private static final Object[] KICK = {
             "body", 43.00306F, 0F, 36.20399F,
             "upperPart", 0F, 2.5F, 25F,
-            "leftArm", -12.26163F, 9.8242F, -25.06122F,
-            "leftForeArm", 12.08836F, 2.80018F, 18.57154F,
-            "rightArm", -3.06669F, -8.12721F, 29.62946F,
-            "rightForeArm", 34.60001F, -4.57955F, -21.70887F,
+            "leftArm", 51.6292F, 34.1849F, -19.8669F,
+            "leftForeArm", 84.9953F, 2.4905F, 0.218F,
+            "rightArm", -37.5F, 0F, 0F,
+            "rightForeArm", 45F, 0F, 0F,
             "leftLeg", -15.55245F, -14.49162F, -30.54428F,
             "leftLowerLeg", -27.06F, 0F, 0F,
             "rightLeg", 30F, 0F, 80F,
@@ -55,16 +55,16 @@ public class OTWKickBarragePoses {
     };
 
     private static final Object[] RETRACT = {
-            "body", 43.00306F, 0F, 36.20399F,
+            "body", 43F, 0F, 36.2F,
             "upperPart", 0F, -2.5F, 25F,
-            "leftArm", -12.26163F, 9.8242F, -25.06122F,
-            "leftForeArm", 12.08836F, 2.80018F, 18.57154F,
-            "rightArm", -3.06669F, -8.12721F, 29.62946F,
-            "rightForeArm", 34.60001F, -4.57955F, -21.70887F,
+            "leftArm", 51.63F, 29.18F, -19.87F,
+            "leftForeArm", 77.5F, 2.49F, 0.22F,
+            "rightArm", -47.5F, 0F, 12.5F,
+            "rightForeArm", 57.5F, 0F, 0F,
             "leftLeg", 44.45F, -14.49F, -15.54F,
             "leftLowerLeg", -95F, 0F, 0F,
-            "rightLeg", 47.5F, 0F, 85F,
-            "rightLowerLeg", -22.5F, 0F, 0F,
+            "rightLeg", 95F, 0F, 72.5F,
+            "rightLowerLeg", -95F, 0F, 0F,
     };
 
     private OTWKickBarragePoses() {}
