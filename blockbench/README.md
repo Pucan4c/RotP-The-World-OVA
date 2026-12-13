@@ -9,8 +9,10 @@
 | `the_world_ova.png` | текстура стенда (128×128), та же, что в моде |
 | `otw.animation.json` | те же клипы в gecko-формате (`tools/make_animations_json.py`) |
 | `bones.json` | id костей (uuid) — по ним клипы привязаны к группам |
-| `the_world_for_bbmodel.animation.json` | все 13 клипов обычного The World, имена костей подогнаны под проект обычного TW |
-| `otw_twclips.animation.json` | те же 13 клипов под OVA + родной `finisherPunch` |
+| `reference_the_world_anims.bbmodel` | эталон из папки OVA pics: проект с уже импортированными клипами TW |
+| `the_world_ova_anims.bbmodel` | готовый проект: модель OVA + клипы TW + родные `finisherPunch`, `timeStop` |
+| `the_world_for_bbmodel.animation.json` | 12 клипов TW файлом, кости подогнаны под обычную модель |
+| `otw_twclips.animation.json` | те же клипы файлом для OVA-модели |
 
 ## Как открыть
 
@@ -30,20 +32,30 @@ Blockbench 4.x → **File → Open Model** → `the_world_ova.bbmodel`. Текс
 
 ## Анимации обычного The World
 
-`tools/make_tw_animation_json.py` собирает из оригинального `the_world.animation.json`
-два файла — оба с уже вычищенными служебными костями `*XRot` (у них нули, в Blockbench
-этих костей нет; в `barrage` руки через Molang повторяли наклон головы, в проекте эта
-связка свёрнута в ноль, в игре она вернулась бы к нулю к концу клипа):
+`tools/make_tw_clips.py` переносит клипы The World в проект так же, как это сделано в
+`reference_the_world_anims.bbmodel` (проект «the world gecko anims» из папки OVA pics):
+аниматоры привязаны к uuid групп, значения лежат в `data_points` строками, у части
+клипов есть `timeline`-скрипты, у головы — `query.head_x_rotation`/`y`.
 
-- `the_world_for_bbmodel.animation.json` — для проекта обычного TW. В нём руки и ноги
-  называются `leftArmBone`/`rightArmBone`/`leftLegBone`/`rightLegBone`, поэтому дорожки
-  переименованы; без этого импортированный клип двигал бы только корпус и предплечья.
-- `otw_twclips.animation.json` — для OVA. Кости уже совпадают (`leftArm`, `leftLeg`, …),
-  а имена клипов приведены к позам мода: `kick` → `kickBarrage` (в OVA поза называется
-  `kickBarrage`). Цифры в конце RotP склеивает сам: `attack1`/`attack2` → поза `attack`,
-  `summon1`/`summon2` → поза `summon`.
+Что скрипт делает по образцу эталона:
 
-Клипы `armsOnly_attack1/2` в OVA не сыграют: у мода нет режима «только руки» для этой позы.
+- кости сопоставляет с проектом: `leftArm` ↔ `leftArmBone` (в обычной модели конечности
+  называются так), поэтому один и тот же файл клипов годится для обеих моделей;
+- кости `*XRot` оставляет как есть — в игре через них поворачиваются конечности.
+  В эталоне они нулевые, кроме `barrage`, где руки повторяют наклон головы;
+- в OVA-проект добавляет недостающие группы `leftArmXRot`/`rightArmXRot`/
+  `leftLegXRot`/`rightLegXRot` (прослойка над конечностью, как кость в игре);
+- объявляет `query.head_x_rotation` и `query.head_y_rotation` как переменные проекта.
+
+Результат:
+
+- `the_world_ova_anims.bbmodel` — готовый проект: модель OVA, 71 куб, 14 клипов
+  (12 из обычного TW + `finisherPunch` и `timeStop`).
+- `the_world_for_bbmodel.animation.json` — те же 12 клипов файлом, для импорта;
+- `otw_twclips.animation.json` — то же для OVA-модели без групп `*XRot`.
+
+Сверка с эталоном: у всех 12 клипов набор анимируемых костей совпадает, значения
+ключей численно совпадают, инверсия осей не нужна (эталон хранит значения как в файле).
 
 ## Как это попадает в мод
 
