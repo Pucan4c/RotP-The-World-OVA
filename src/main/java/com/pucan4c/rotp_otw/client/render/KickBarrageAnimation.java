@@ -5,9 +5,11 @@ import com.github.standobyte.jojo.client.render.entity.pose.IModelPose;
 import com.github.standobyte.jojo.client.render.entity.pose.ModelPose;
 import com.github.standobyte.jojo.client.render.entity.pose.ModelPoseTransitionMultiple;
 import com.github.standobyte.jojo.client.render.entity.pose.anim.IActionAnimation;
+import com.pucan4c.rotp_otw.action.stand.OTWKickBarrage;
 import com.pucan4c.rotp_otw.entity.OTWEntity;
 
 import net.minecraft.util.HandSide;
+import net.minecraft.util.math.MathHelper;
 
 /**
  * Plays the frames of the kick barrage clip in the order the clip has them: fold, high kick,
@@ -20,11 +22,11 @@ import net.minecraft.util.HandSide;
 public class KickBarrageAnimation implements IActionAnimation<OTWEntity> {
 
     /** The loop of the clip. */
-    private final IModelPose<OTWEntity> loop;
+    private final Loop loop;
     /** The tail of the clip, walking the stand into the idle stance. */
     private final IModelPose<OTWEntity> recovery;
 
-    private KickBarrageAnimation(IModelPose<OTWEntity> loop, IModelPose<OTWEntity> recovery) {
+    private KickBarrageAnimation(Loop loop, IModelPose<OTWEntity> recovery) {
         this.loop = loop;
         this.recovery = recovery;
     }
@@ -47,7 +49,11 @@ public class KickBarrageAnimation implements IActionAnimation<OTWEntity> {
         }
         switch (phase) {
         case PERFORM:
-            loop.poseModel(phaseCompletion, entity, ticks, yRotOffsetRad, xRotRad, HandSide.RIGHT);
+            // The loop of the barrage runs on the ticks of the game, not on the completion of
+            // the whole attack: the attack lasts seconds and a single kick a few ticks, so the
+            // progress of the attack would barely move the leg at all.
+            loop.poseModel(MathHelper.frac(ticks / OTWKickBarrage.KICK_ANIM_LOOP_LEN),
+                    entity, ticks, yRotOffsetRad, xRotRad, HandSide.RIGHT);
             break;
         case RECOVERY:
             recovery.poseModel(phaseCompletion, entity, ticks, yRotOffsetRad, xRotRad, HandSide.RIGHT);
@@ -80,7 +86,7 @@ public class KickBarrageAnimation implements IActionAnimation<OTWEntity> {
         @Override
         public void poseModel(float loopProgress, OTWEntity entity, float ticks,
                 float yRotOffsetRad, float xRotRad, HandSide side) {
-            frameAt(frames, Math.max(0.0F, Math.min(loopProgress, 0.9999F)))
+            frameAt(frames, MathHelper.clamp(loopProgress, 0.0F, 0.9999F))
                     .poseModel(1.0F, entity, ticks, yRotOffsetRad, xRotRad, HandSide.RIGHT);
         }
 
