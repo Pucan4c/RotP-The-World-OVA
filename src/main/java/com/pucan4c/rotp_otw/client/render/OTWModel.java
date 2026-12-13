@@ -24,7 +24,6 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.vector.Vector3f;
 
 public class OTWModel extends HumanoidStandModel<OTWEntity> {
-    private KickBarrageAnimation kickBarrageAnim;
     private final ModelRenderer headpiece;
     private final ModelRenderer leftCable;
     private final ModelRenderer rightCable;
@@ -465,6 +464,15 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
     }
 
     @Override
+    public void afterInit() {
+        super.afterInit();
+        // The head has to be put back on the neck at the very end of every frame, after the
+        // game has turned it towards the player, so the model needs its own animator.
+        setAnimatorSupplier(() -> new OTWStandAnimator<OTWEntity>(this, initPoseReset(),
+                initBaseIdlePose(), initIdlePose2Loop(), initSummonPoses(), actionAnim));
+    }
+
+    @Override
     protected RotationAngle[][] initSummonPoseRotations() {
         return new RotationAngle[][] {
         new RotationAngle[] {
@@ -516,12 +524,12 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
      * the chest actually ends up - otherwise the seam at the neck opens up and the head floats
      * near the shoulders.
      *
-     * So the head is put on the point the chest actually ends up at, every frame: the shoulders
-     * are where the upper part sits, carried down to the torso by the upper part turn and then
-     * around by the body turn. The rotation of the head is left to the pose, so the head keeps
-     * the turn the clip gives it and does not float off the shoulders.
+     * So the head is put on the point the chest actually ends up at, at the end of every frame,
+     * after the poses and after the game has turned it: the shoulders are where the upper part
+     * sits, carried down to the torso by the upper part turn and then around by the body turn.
+     * Only the position is set, the head keeps the turn the pose gives it.
      */
-    private void weldHeadToChest() {
+    public void weldHeadToNeck() {
         float[] bodyMatrix = rotationMatrix(body.xRot, body.yRot, body.zRot);
         float[] upperMatrix = rotationMatrix(upperPart.xRot, upperPart.yRot, upperPart.zRot);
         float[] shoulders = new float[] { 0.0F, UPPER_PART_Y, 0.0F };
@@ -599,25 +607,11 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
         }
     }
 
-    /**
-     * The last thing that happens in a frame, after every pose of the transition has been
-     * applied. The head is a part of its own that the game would turn after the player, so
-     * putting it back on the chest here is what keeps it attached for every frame: in the
-     * barrage, in the flip, and on the way out of them.
-     */
-    public void poseStandPost(OTWEntity entity) {
-        if (entity != null && (entity.getStandPose() == OTWKickBarrage.KICK_BARRAGE
-                || entity.getStandPose() == StandPose.HEAVY_ATTACK_FINISHER)) {
-            weldHeadToChest();
-        }
-    }
-
     private static final float KICK_BARRAGE_LIFT = 3.0F;
 
     /**
-     * The clip holds the stand off the ground for the whole barrage, so the model does the
-     * same. +y points down in this model space, hence the lift goes negative. The stance turn
-     * of the clip is part of the poses themselves.
+     * The clip lifts the stand off the ground for the barrage. +y points down in this model
+     * space, hence the lift goes negative. The stance turn of the clip is part of the poses.
      */
     private void applyKickBarrageStance(OTWEntity entity) {
         if (root == null) {
@@ -937,23 +931,20 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
                         .build(idlePose))
                 .build(idlePose));
 
-        ModelPose<OTWEntity> kickKickPose = OTWKickBarragePoses.kick(this);
-        ModelPose<OTWEntity> kickRetractPose = OTWKickBarragePoses.retract(this);
-        this.kickBarrageAnim = new KickBarrageAnimation(this,
-                new ModelPoseTransition<>(kickKickPose, kickRetractPose)
-                        .setEasing(HumanoidStandModel::barrageHitEasing),
-                new ModelPoseTransition<>(kickRetractPose, idlePose));
-        actionAnim.put(OTWKickBarrage.KICK_BARRAGE, this.kickBarrageAnim);
-    }
-
-    @Override
-    public void addBarrageSwings(OTWEntity entity) {
-        super.addBarrageSwings(entity);
-        if (this.kickBarrageAnim != null
-                && entity.getStandPose() == OTWKickBarrage.KICK_BARRAGE
-                && entity.getCurrentTaskPhase().map(phase -> phase == StandEntityAction.Phase.PERFORM).orElse(false)) {
-            this.kickBarrageAnim.addSwings(entity, HandSide.RIGHT, this.ticks);
+        // The clip alternates between a high and a low kick with its own folded frames between
+        // them, so every frame of it becomes one pose here and the barrage walks through them
+        // in order. The end of the clip is the idle stance itself, which makes the way back
+        // into the idle continuous.
+        ModelPose<OTWEntity>[] kickFrames = new ModelPose[OTWKickBarragePoses.hits()];
+        for (int i = 0; i < kickFrames.length; i++) {
+            kickFrames[i] = OTWKickBarragePoses.hit(this, i);
         }
+        ModelPose<OTWEntity>[] closingFrames = new ModelPose[OTWKickBarragePoses.closingFrames()];
+        for (int i = 0; i < closingFrames.length; i++) {
+            closingFrames[i] = OTWKickBarragePoses.closing(this, i);
+        }
+        actionAnim.put(OTWKickBarrage.KICK_BARRAGE,
+                KickBarrageAnimation.create(kickFrames, closingFrames, idlePose));
     }
 
     /** Model part by the name the blockbench project uses, for the pose tables. */
