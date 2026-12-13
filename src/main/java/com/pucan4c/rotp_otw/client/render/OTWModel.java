@@ -469,7 +469,7 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
     protected RotationAngle[][] initSummonPoseRotations() {
         return new RotationAngle[][] {
         new RotationAngle[] {
-                    RotationAngle.fromDegrees(head,                10F,      0.0F,       0.0F),
+                    RotationAngle.fromDegrees(head,                17.5F,    0.0F,       0.0F),
                     RotationAngle.fromDegrees(body,              -7.5F,      0.0F,       0.0F),
                     RotationAngle.fromDegrees(upperPart,          0.0F,      0.0F,       0.0F),
                     RotationAngle.fromDegrees(leftArm,      -95.32024F, 60.25015F, -77.70242F),
@@ -495,7 +495,7 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
                     RotationAngle.fromDegrees(rightLowerLeg,     12.5F,       0.0F,      0.0F)
             },
             new RotationAngle[] {
-                    RotationAngle.fromDegrees(head,            -27.5F,       0.0F,       0.0F),
+                    RotationAngle.fromDegrees(head,        -22.1809F,      19.92066F,   1.81693F),
                     RotationAngle.fromDegrees(body,                5F,       -20F,       0.0F),
                     RotationAngle.fromDegrees(upperPart,         -10F,       0.0F,       0.0F),
                     RotationAngle.fromDegrees(heartLargeAbdomen, -20F,       0.0F,       0.0F),
@@ -512,53 +512,119 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
     }
 
     /**
-     * The rotation a model part applies. The game turns around z first, then y, then x, so the
-     * matrix is Rz * Ry * Rx.
-     */
-    private static float[] rotationMatrix(float xRot, float yRot, float zRot) {
-        float cx = MathHelper.cos(xRot), sx = MathHelper.sin(xRot);
-        float cy = MathHelper.cos(yRot), sy = MathHelper.sin(yRot);
-        float cz = MathHelper.cos(zRot), sz = MathHelper.sin(zRot);
-        return new float[] {
-                cy * cz, cz * sx * sy - cx * sz, cx * cz * sy + sx * sz,
-                cy * sz, cx * cz + sx * sy * sz, cx * sy * sz - cz * sx,
-                -sy,     cy * sx,                cx * cy
-        };
-    }
-
-    /** The product of two rotation matrices, both column major like {@link #rotationMatrix}. */
-    private static float[] multiply(float[] a, float[] b) {
-        float[] result = new float[9];
-        for (int row = 0; row < 3; row++) {
-            for (int column = 0; column < 3; column++) {
-                float sum = 0.0F;
-                for (int i = 0; i < 3; i++) {
-                    sum += a[row + i * 3] * b[i + column * 3];
-                }
-                result[row + column * 3] = sum;
-            }
-        }
-        return result;
-    }
-
-    /**
-     * Turns the head after the player on top of the pose rotations, the same way the game does
-     * it for the idle. A pose that leaves the head out would keep whatever turn the previous
-     * frame had, so the poses that want the head on the player set it here.
+     * Tells a pose to let the head follow the look of the player, with an extra tilt, instead
+     * of the turn the pose would give it. This is what the clip asks for from the frame the
+     * arms are thrown wide, and what the idle does anyway.
+     *
+     * The look of the player is measured from the ground and the head hangs off the chest, so
+     * it is brought onto the chest here; the turn of the chest is added back on top of it by
+     * {@link #hangHeadOnChest()}.
      */
     private ModelPose<OTWEntity> withHeadFollowingCursor(ModelPose<OTWEntity> pose, float headXOffsetDeg) {
         pose.setAdditionalAnim((rotationAmount, entity, ticks, yRotOffsetRad, xRotRad) -> {
             if (rotationAmount <= 0.0F) {
                 return;
             }
-            // The head hangs off the body, exactly like in the project, so the angle the clip
-            // asks for is the angle relative to the body: the turn of the body is added on top
-            // by the model itself.
-            head.yRot = MathUtil.rotLerpRad(rotationAmount, head.yRot, yRotOffsetRad);
-            head.xRot = MathUtil.rotLerpRad(rotationAmount, head.xRot,
-                    xRotRad + headXOffsetDeg * MathUtil.DEG_TO_RAD);
+            float[] onChest = ontoChest(
+                    new float[] { xRotRad + headXOffsetDeg * MathUtil.DEG_TO_RAD, yRotOffsetRad, 0.0F });
+            head.xRot = MathUtil.rotLerpRad(rotationAmount, head.xRot, onChest[0]);
+            head.yRot = MathUtil.rotLerpRad(rotationAmount, head.yRot, onChest[1]);
+            head.zRot = MathUtil.rotLerpRad(rotationAmount, head.zRot, onChest[2]);
         });
         return pose;
+    }
+
+    /**
+     * A rotation around the axis a part turns around: x to the side, y up, z forward. The
+     * game applies it as z first, then y, then x, which is exactly what this returns, so a
+     * turn of the body does not have to be taken apart into x, y and z again.
+     */
+    private static float[][] axisRotation(float angle, float x, float y, float z) {
+        float c = MathHelper.cos(angle);
+        float s = MathHelper.sin(angle);
+        float t = 1.0F - c;
+        return new float[][] {
+                { c + x * x * t, x * y * t - z * s, x * z * t + y * s },
+                { y * x * t + z * s, c + y * y * t, y * z * t - x * s },
+                { z * x * t - y * s, z * y * t + x * s, c + z * z * t }
+        };
+    }
+
+    private static float[][] multiplyBy(float[][] a, float[][] b) {
+        float[][] result = new float[3][3];
+        for (int row = 0; row < 3; row++) {
+            for (int column = 0; column < 3; column++) {
+                float sum = 0.0F;
+                for (int i = 0; i < 3; i++) {
+                    sum += a[row][i] * b[i][column];
+                }
+                result[row][column] = sum;
+            }
+        }
+        return result;
+    }
+
+    /** Turn, then lift. The order the game applies them in. */
+    private static float[] turnAndMove(float[][] turn, float x, float y, float z) {
+        return new float[] {
+                turn[0][0] * x + turn[0][1] * y + turn[0][2] * z,
+                turn[1][0] * x + turn[1][1] * y + turn[1][2] * z,
+                turn[2][0] * x + turn[2][1] * y + turn[2][2] * z
+        };
+    }
+
+    private static float[] applyTurn(float[][] turn, float[] point) {
+        return turnAndMove(turn, point[0], point[1], point[2]);
+    }
+
+    /**
+     * The turn everything that hangs off the chest takes, with the chest itself: the turn of
+     * the upper part, and then the turn of the body on top of it.
+     */
+    private float[][] chestTurn() {
+        float[][] turn = axisRotation(body.zRot, 0.0F, 0.0F, 1.0F);
+        turn = multiplyBy(axisRotation(body.yRot, 0.0F, 1.0F, 0.0F), turn);
+        turn = multiplyBy(axisRotation(body.xRot, 1.0F, 0.0F, 0.0F), turn);
+        return multiplyBy(turn, upperTurn());
+    }
+
+    /** The turn of the body on its own. */
+    private float[][] bodyTurn() {
+        float[][] turn = axisRotation(body.zRot, 0.0F, 0.0F, 1.0F);
+        turn = multiplyBy(axisRotation(body.yRot, 0.0F, 1.0F, 0.0F), turn);
+        return multiplyBy(axisRotation(body.xRot, 1.0F, 0.0F, 0.0F), turn);
+    }
+
+    /** The turn of the upper part on its own, without the turn of the body. */
+    private float[][] upperTurn() {
+        float[][] turn = axisRotation(upperPart.zRot, 0.0F, 0.0F, 1.0F);
+        turn = multiplyBy(axisRotation(upperPart.yRot, 0.0F, 1.0F, 0.0F), turn);
+        return multiplyBy(axisRotation(upperPart.xRot, 1.0F, 0.0F, 0.0F), turn);
+    }
+
+    /**
+     * The angles a pose can store for the head that, together with the turn of the chest,
+     * put the head where the given angles from the ground put it.
+     */
+    private float[] ontoChest(float[] fromGround) {
+        float[][] toGround = axisRotation(fromGround[2], 0.0F, 0.0F, 1.0F);
+        toGround = multiplyBy(axisRotation(fromGround[1], 0.0F, 1.0F, 0.0F), toGround);
+        toGround = multiplyBy(axisRotation(fromGround[0], 1.0F, 0.0F, 0.0F), toGround);
+        float[][] onChest = multiplyBy(transpose(chestTurn()), toGround);
+        return new float[] {
+                (float) Math.atan2(onChest[2][1], onChest[2][2]),
+                (float) Math.atan2(-onChest[2][0],
+                        Math.sqrt(onChest[0][0] * onChest[0][0] + onChest[1][0] * onChest[1][0])),
+                (float) Math.atan2(onChest[1][0], onChest[0][0])
+        };
+    }
+
+    private static float[][] transpose(float[][] m) {
+        return new float[][] {
+                { m[0][0], m[1][0], m[2][0] },
+                { m[0][1], m[1][1], m[2][1] },
+                { m[0][2], m[1][2], m[2][2] }
+        };
     }
 
     /** Where the upper part hangs off the body, in model units. */
@@ -586,31 +652,50 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
         // Everything above has posed the stand for this frame. The head is the last thing put
         // in place, because the turn of the body has to be on top of the turn the pose or the
         // game gave the head, and only then is the head where the neck is.
-        carryHeadWithBody();
+        hangHeadOnChest();
     }
 
     /**
-     * The head of the OVA stand is a part of the root, a sibling of the body with the same
-     * pivot, exactly like in the blockbench project. Nothing carries it along by itself, so it
-     * used to stay where it was while the body turned: the head stood still through the
-     * somersault and floated above the neck in the barrage.
+     * The head of the OVA stand is a part of the root and only a sibling of the body: the two
+     * are built around the same point, the neck, but nothing hangs the head under the chest.
+     * So a turn of the body leaves the head behind, and once the chest folds over - the flip
+     * of the finisher, the lean of the kick stance - the head is also left standing where the
+     * neck used to be. Those were the head that did not turn with the somersault and the head
+     * that floated above the neck in the barrage.
      *
-     * The turn of the body is put on top of whatever turn the head already has, as the turn of
-     * the body applied after it. That is what keeps the head on the shoulders through a flip
-     * and what keeps the sway of the chest readable in the barrage, while the head still keeps
-     * the turn the pose or the game gave it. The parts are cleared at the start of every frame
-     * by the game, so the turn is never applied twice.
+     * So the head is hung on the chest here, after everything else has posed the stand:
+     *
+     * - the turn of the chest is applied on top of the turn the head already has, as a turn
+     *   that comes after it, so the head keeps the turn the pose gave it and turns with the
+     *   body on top of that;
+     * - the head is put where the neck actually ends up, since it no longer stands on the
+     *   point the neck started from.
+     *
+     * The turn is carried as one axis and one angle instead of by reading the x, y and z of
+     * the body and adding them to the ones of the head: that only works while the body is
+     * upright, loses the turn at 90 degrees - which is where the flip goes - and cannot tell
+     * a full turn from no turn at all.
      */
-    private void carryHeadWithBody() {
-        float xRot = head.xRot;
-        float yRot = head.yRot;
-        float zRot = head.zRot;
-        float[] combined = multiply(rotationMatrix(body.xRot, body.yRot, body.zRot),
-                rotationMatrix(xRot, yRot, zRot));
-        head.xRot = (float) Math.atan2(combined[7], combined[8]);
-        head.yRot = (float) Math.atan2(-combined[6],
-                Math.sqrt(combined[7] * combined[7] + combined[8] * combined[8]));
-        head.zRot = (float) Math.atan2(combined[3], combined[0]);
+    private void hangHeadOnChest() {
+        float[][] chest = chestTurn();
+
+        // The neck is where the chest hangs off the body: (0, 12, 0) carried by the turn of
+        // the body, and then a torso length back down, carried by the turn of the chest.
+        float[] pivot = turnAndMove(bodyTurn(), 0.0F, UPPER_PART_Y, 0.0F);
+        float[] neck = applyTurn(chest, new float[] { 0.0F, -UPPER_PART_Y, 0.0F });
+        head.x = pivot[0] + neck[0];
+        head.y = pivot[1] + neck[1];
+        head.z = pivot[2] + neck[2];
+
+        // The rest of the turn of the chest, after the turn the head already has.
+        float[][] headTurn = axisRotation(head.zRot, 0.0F, 0.0F, 1.0F);
+        headTurn = multiplyBy(axisRotation(head.yRot, 0.0F, 1.0F, 0.0F), headTurn);
+        headTurn = multiplyBy(axisRotation(head.xRot, 1.0F, 0.0F, 0.0F), headTurn);
+        float[][] combined = multiplyBy(chest, headTurn);
+        head.xRot = (float) Math.atan2(combined[2][1], combined[2][2]);
+        head.yRot = (float) Math.atan2(-combined[2][0],
+                Math.sqrt(combined[0][0] * combined[0][0] + combined[1][0] * combined[1][0]));
+        head.zRot = (float) Math.atan2(combined[1][0], combined[0][0]);
     }
 
     private static final float KICK_BARRAGE_LIFT = 3.0F;
@@ -670,7 +755,7 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
                 RotationAngle.fromDegrees(rightLowerLeg, 47.5F, 0.0F, 0.0F)
         });
         ModelPose<OTWEntity> timeStopPose833 = new ModelPose<>(new RotationAngle[] {
-                RotationAngle.fromDegrees(head, 27.5F, 0.0F, 0.0F),
+                RotationAngle.fromDegrees(head, 12.5F, 0.0F, 0.0F),
                 RotationAngle.fromDegrees(body, 15.0F, 0.0F, 0.0F),
                 RotationAngle.fromDegrees(leftArm, -79.06668F, 61.06259F, -55.38694F),
                 RotationAngle.fromDegrees(rightArm, -37.41832F, -52.70226F, 10.24444F),
@@ -682,7 +767,7 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
                 RotationAngle.fromDegrees(rightLowerLeg, 92.5F, 0.0F, 0.0F)
         });
         ModelPose<OTWEntity> timeStopPose090 = new ModelPose<>(new RotationAngle[] {
-                RotationAngle.fromDegrees(head, 24.4991F, 0.0F, 0.0F),
+                RotationAngle.fromDegrees(head, 12.5F, 0.0F, 0.0F),
                 RotationAngle.fromDegrees(body, 11.9991F, 0.0F, 0.0F),
                 RotationAngle.fromDegrees(leftArm, -110.27016F, -4.52553F, -100.38094F),
                 RotationAngle.fromDegrees(rightArm, -110.3689F, 5.43728F, 100.28258F),
@@ -694,7 +779,7 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
                 RotationAngle.fromDegrees(rightLowerLeg, 79.4961F, 0.0F, 0.0F)
         });
         ModelPose<OTWEntity> timeStopPose100 = new ModelPose<>(new RotationAngle[] {
-                RotationAngle.fromDegrees(head, 20.0F, 0.0F, 0.0F),
+                RotationAngle.fromDegrees(head, 12.5F, 0.0F, 0.0F),
                 RotationAngle.fromDegrees(body, 7.5F, 0.0F, 0.0F),
                 RotationAngle.fromDegrees(leftArm, -68.39511F, -25.76581F, -95.09812F),
                 RotationAngle.fromDegrees(rightArm, -75.89507F, 29.73466F, 97.35383F),
@@ -750,9 +835,15 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
                 RotationAngle.fromDegrees(rightLowerLeg, 20.0F, 0.0F, 0.0F)
         });
         // From the moment the arms open up the clip turns the head to the player, with a small
-        // extra tilt on the first frame of it, and keeps it there to the very end. The last pose
-        // has no tilt of its own, which is what the clip does: holding the tilt of the pose
-        // before it is what made the head nod on the way into the idle.
+        // extra tilt on the first frame of it, and keeps it there to the very end. The tilt is
+        // taken back out on the next keyframe, as the clip does, so the head comes to rest on
+        // the look of the player instead of nodding along with the chest.
+
+        // The two poses of the windup that hold the head still, 27.5 and 20 degrees, are the
+        // angles the clip gives the head from the ground. They are written here as the angle
+        // from the chest, which is what the model applies, so the head holds that gaze while
+        // the chest is still coming up - before this the chest carried the head with it and
+        // the gaze wandered 27.5 -> 9.6 -> 20 degrees as the body moved.
         withHeadFollowingCursor(timeStopPose115, -15.0F);
         withHeadFollowingCursor(timeStopPose167, 0.0F);
         withHeadFollowingCursor(timeStopPose198, 0.0F);
@@ -773,7 +864,7 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
                 .build(idlePose));
 
         ModelPose<OTWEntity> flipCrouch = new ModelPose<>(new RotationAngle[] {
-                RotationAngle.fromDegrees(head, 0.0F, 0.0F, 0.0F),
+                RotationAngle.fromDegrees(head, -45.0F, 0.0F, 0.0F),
                 RotationAngle.fromDegrees(body, 30.0F, 0.0F, 0.0F),
                 RotationAngle.fromDegrees(upperPart, 15.0F, 0.0F, 0.0F),
                 RotationAngle.fromDegrees(leftArm, -50.0F, 0.0F, -25.0F),
@@ -786,7 +877,7 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
                 RotationAngle.fromDegrees(rightLowerLeg, 85.0F, 0.0F, 0.0F)
         });
         ModelPose<OTWEntity> flipAirborne = new ModelPose<>(new RotationAngle[] {
-                RotationAngle.fromDegrees(head, 0.0F, 0.0F, 0.0F),
+                RotationAngle.fromDegrees(head, 170.0F, 0.0F, 0.0F),
                 RotationAngle.fromDegrees(body, 170.0F, 0.0F, 0.0F),
                 RotationAngle.fromDegrees(upperPart, 20.0F, 0.0F, 0.0F),
                 RotationAngle.fromDegrees(leftArm, -85.0F, 0.0F, -20.0F),
@@ -799,7 +890,7 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
                 RotationAngle.fromDegrees(rightLowerLeg, 100.0F, 0.0F, 0.0F)
         });
         ModelPose<OTWEntity> flipWindUp = new ModelPose<>(new RotationAngle[] {
-                RotationAngle.fromDegrees(head, 0.0F, 0.0F, 0.0F),
+                RotationAngle.fromDegrees(head, 20.0F, 0.0F, 0.0F),
                 RotationAngle.fromDegrees(body, 330.0F, 0.0F, 0.0F),
                 RotationAngle.fromDegrees(upperPart, 10.0F, 0.0F, 0.0F),
                 RotationAngle.fromDegrees(leftArm, -30.0F, 0.0F, -35.0F),
@@ -847,7 +938,7 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
                 .build(idlePose));
 
         ModelPose<OTWEntity> timeBreakerWindup = new ModelPose<>(new RotationAngle[] {
-                RotationAngle.fromDegrees(head, 0.0F, 0.0F, 0.0F),
+                RotationAngle.fromDegrees(head, -49.87926F, -32.79775F, 32.73241F),
                 RotationAngle.fromDegrees(body, 40.0F, 45.0F, 0.0F),
                 RotationAngle.fromDegrees(upperPart, 0.0F, 0.0F, 0.0F),
                 RotationAngle.fromDegrees(leftArm, -25.0F, -35.0F, -65.0F),
@@ -860,7 +951,7 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
                 RotationAngle.fromDegrees(rightLowerLeg, 0.0F, 0.0F, 0.0F)
         });
         ModelPose<OTWEntity> timeBreakerWindupEnd = new ModelPose<>(new RotationAngle[] {
-                RotationAngle.fromDegrees(head, 0.0F, 22.5F, 0.0F),
+                RotationAngle.fromDegrees(head, -46.60518F, -27.79687F, 26.25382F),
                 RotationAngle.fromDegrees(body, 40.0F, 60.0F, 0.0F),
                 RotationAngle.fromDegrees(upperPart, 0.0F, 0.0F, 0.0F),
                 RotationAngle.fromDegrees(leftArm, -10.0F, -35.0F, -65.0F),
@@ -873,7 +964,7 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
                 RotationAngle.fromDegrees(rightLowerLeg, 0.0F, 0.0F, 0.0F)
         });
         ModelPose<OTWEntity> timeBreakerImpact = new ModelPose<>(new RotationAngle[] {
-                RotationAngle.fromDegrees(head, 0.0F, 0.0F, 0.0F),
+                RotationAngle.fromDegrees(head, -33.69007F, 25.65891F, -16.10211F),
                 RotationAngle.fromDegrees(body, 30.0F, -30.0F, 0.0F),
                 RotationAngle.fromDegrees(upperPart, 0.0F, 0.0F, 0.0F),
                 RotationAngle.fromDegrees(leftArm, 5.0F, -25.0F, -45.0F),
@@ -900,7 +991,7 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
         super.initActionPoses();
 
         ModelPose<OTWEntity> tsPunchPose1 = new ModelPose<>(new RotationAngle[] {
-                RotationAngle.fromDegrees(head, 0.0F, 0.0F, 0F),
+                RotationAngle.fromDegrees(head, -49.87926F, -32.79775F, 32.73241F),
                 RotationAngle.fromDegrees(body, 40F, 45F, 0F),
                 RotationAngle.fromDegrees(upperPart, 0F, 0F, 0F),
                 RotationAngle.fromDegrees(leftArm, -25F, -35F, -65F),
@@ -913,7 +1004,7 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
                 RotationAngle.fromDegrees(rightLowerLeg, 0F, 0F, 0F)
         });
         ModelPose<OTWEntity> tsPunchPose2 = new ModelPose<>(new RotationAngle[] {
-                RotationAngle.fromDegrees(head, 0.0F, 22.5F, 0.0F),
+                RotationAngle.fromDegrees(head, -46.60518F, -27.79687F, 26.25382F),
                 RotationAngle.fromDegrees(body, 40F, 60F, 0F),
                 RotationAngle.fromDegrees(leftArm, -10F, -35F, -65F),
                 RotationAngle.fromDegrees(leftForeArm, -40F, -5F, -17.5F),
@@ -922,7 +1013,7 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
                 RotationAngle.fromDegrees(rightLeg, 10F, 0F, 10F)
         });
         ModelPose<OTWEntity> tsPunchPose3 = new ModelPose<>(new RotationAngle[] {
-                RotationAngle.fromDegrees(head, 0.0F, 0.0F, 0F),
+                RotationAngle.fromDegrees(head, -33.69007F, 25.65891F, -16.10211F),
                 RotationAngle.fromDegrees(body, 30F, -30F, 0F),
                 RotationAngle.fromDegrees(leftArm, 5F, -25F, -45F),
                 RotationAngle.fromDegrees(leftForeArm, -60F, 20F, 30F),
@@ -986,6 +1077,7 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
     @Override
     protected ModelPose<OTWEntity> initIdlePose() {
         return new ModelPose<>(new RotationAngle[] {
+                RotationAngle.fromDegrees(head,                 10F,       -15F,         0F),
                 RotationAngle.fromDegrees(body,         -10.34527F, 14.76689F,  -2.66399F),
                 RotationAngle.fromDegrees(upperPart,            0F,        0F,         0F),
                 RotationAngle.fromDegrees(torso,                0F,        0F,         0F),
