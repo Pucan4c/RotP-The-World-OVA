@@ -17,6 +17,9 @@ import net.minecraft.world.World;
 public class OTWKickBarrage extends StandEntityMeleeBarrage {
     public static final StandPose KICK_BARRAGE = new StandPose("kickBarrage");
 
+    /** How long the turn before the first kick takes. */
+    public static final int SPIN_TICKS = 8;
+
     private static final int SLOWDOWN = 2;
     public static final float KICK_ANIM_LOOP_LEN = 4F * SLOWDOWN;
     private static final double KICK_STANDOFF = 2.5D;

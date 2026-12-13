@@ -3,6 +3,7 @@ package com.pucan4c.rotp_otw.client.render;
 import com.github.standobyte.jojo.action.stand.StandEntityAction;
 import com.github.standobyte.jojo.client.render.entity.model.stand.HumanoidStandModel;
 import com.github.standobyte.jojo.client.render.entity.model.stand.StandEntityModel;
+import com.github.standobyte.jojo.action.stand.StandEntityAction.Phase;
 import com.github.standobyte.jojo.client.render.entity.pose.IModelPose;
 import com.github.standobyte.jojo.client.render.entity.pose.anim.barrage.BarrageSwingsHolder;
 import com.github.standobyte.jojo.client.render.entity.pose.anim.barrage.StandTwoHandedBarrageAnimation;
@@ -13,9 +14,25 @@ import net.minecraft.client.renderer.model.ModelRenderer;
 import net.minecraft.util.HandSide;
 
 public class KickBarrageAnimation extends StandTwoHandedBarrageAnimation<OTWEntity> {
+    private IModelPose<OTWEntity> windupPose;
 
     public KickBarrageAnimation(StandEntityModel<OTWEntity> model, IModelPose<OTWEntity> loop, IModelPose<OTWEntity> recovery) {
         super(model, loop, recovery);
+    }
+
+    /** The pose played while the stand turns before the first kick. */
+    public void setWindupPose(IModelPose<OTWEntity> windupPose) {
+        this.windupPose = windupPose;
+    }
+
+    @Override
+    public void animate(Phase phase, float phaseCompletion, OTWEntity entity, float ticks,
+            float yRotOffsetRad, float xRotRad, HandSide side) {
+        if (phase == Phase.WINDUP && windupPose != null) {
+            windupPose.poseModel(phaseCompletion, entity, ticks, yRotOffsetRad, xRotRad, HandSide.RIGHT);
+            return;
+        }
+        super.animate(phase, phaseCompletion, entity, ticks, yRotOffsetRad, xRotRad, side);
     }
 
     @Override
