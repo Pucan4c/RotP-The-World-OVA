@@ -1,5 +1,6 @@
 package com.pucan4c.rotp_otw.entity;
 
+import com.pucan4c.rotp_otw.action.stand.OTWKickBarrage;
 import com.pucan4c.rotp_otw.init.InitSounds;
 import com.pucan4c.rotp_otw.init.InitStands;
 import com.github.standobyte.jojo.action.stand.StandEntityAction.Phase;
@@ -15,6 +16,7 @@ import com.github.standobyte.jojo.init.ModSounds;
 import com.github.standobyte.jojo.item.KnifeItem;
 import com.github.standobyte.jojo.power.impl.stand.IStandPower;
 
+import net.minecraft.entity.ai.attributes.Attributes;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.SoundCategory;
@@ -34,6 +36,7 @@ public class OTWEntity extends StandEntity {
     private StandRelativeOffset offsetDefault = StandRelativeOffset.withYOffset(0, 0.60, -1);
     private StandRelativeOffset offsetDefaultArmsOnly = StandRelativeOffset.withYOffset(0, 0, 0.15);
     private long timeStopAnimStart = -1;
+    private final KickBarrageClock kickBarrageClock = new KickBarrageClock();
 
     public StandRelativeOffset getDefaultOffsetFromUser() {
         return isArmsOnlyMode() ? offsetDefaultArmsOnly : offsetDefault;
@@ -46,10 +49,26 @@ public class OTWEntity extends StandEntity {
     @Override
     public void tick() {
         super.tick();
+        if (level.isClientSide()) {
+            boolean kicking = getStandPose() == OTWKickBarrage.KICK_BARRAGE
+                    && getCurrentTaskPhase().map(phase -> phase == Phase.PERFORM).orElse(false);
+            int currentHits = OTWKickBarrage.getKickHitsPerSecond(getAttackSpeed());
+            int fullHits = OTWKickBarrage.getKickHitsPerSecond(getAttributeValue(Attributes.ATTACK_SPEED));
+            kickBarrageClock.tick(kicking, currentHits, fullHits, OTWKickBarrage.KICK_ANIM_LOOP_LEN);
+        }
         if (level.isClientSide() && getStandPose() == TimeStop.ANIM
                 && (isChargingTimeStop(getUserPower()) || timeStopAnimElapsed(0F) >= TIME_STOP_TOTAL)) {
             onSetPoseAnimEnded();
         }
+    }
+
+    public boolean isKickBarrageMoving() {
+        return kickBarrageClock.isMoving();
+    }
+
+    /** One shared, interpolated phase for the kicking pose and its afterimages. */
+    public float getKickBarrageLoopPosition(float partialTick) {
+        return kickBarrageClock.position(partialTick);
     }
 
     @Override

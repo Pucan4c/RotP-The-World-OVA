@@ -3,13 +3,11 @@ package com.pucan4c.rotp_otw.client.render;
 import java.util.Random;
 
 import com.github.standobyte.jojo.client.render.entity.model.stand.HumanoidStandModel;
-import com.github.standobyte.jojo.util.general.MathUtil;
 import com.mojang.blaze3d.matrix.MatrixStack;
 import com.mojang.blaze3d.vertex.IVertexBuilder;
 import com.pucan4c.rotp_otw.entity.OTWEntity;
 
 import net.minecraft.client.renderer.model.ModelRenderer;
-import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.vector.Vector3d;
 
 /** Renders one sampled pose of the right leg without changing the real stand pose. */
@@ -54,18 +52,16 @@ final class KickLegAfterimage {
             }
         }
 
-        // The old leg barrage used ArmBarrageSwing's randomized offsets and z rotation.
-        // Seed each ghost per kick so it stays in place throughout this extension.
+        // Keep the copies clustered around the actual kick instead of throwing them forwards.
+        // Stable seeds avoid jitter while each kick is in progress.
         Random random = new Random(31L * entity.getId() + 131L * segment + 8191L * sampleIndex);
-        double maxOffset = Math.max(0.0D, 1.0D - entity.getPrecision() / 40.0D);
-        double up = (random.nextDouble() - 0.5D) * maxOffset;
-        double side = -random.nextDouble() * maxOffset / 2.0D;
-        double front = random.nextDouble() * 0.5D;
-        float turn = maxOffset == 0.0D ? 0.0F
-                : MathUtil.wrapRadians((float) (Math.PI / 2.0D - MathHelper.atan2(up, side)));
+        double up = (random.nextDouble() - 0.5D) * 0.07D;
+        double side = (random.nextDouble() - 0.5D) * 0.07D;
+        double front = (random.nextDouble() - 0.5D) * 0.06D;
+        float turn = (random.nextFloat() - 0.5F) * 0.30F;
         float segmentPosition = loopProgress * OTWKickBarragePoses.hits();
         float extension = segmentPosition - (float) Math.floor(segmentPosition);
-        Vector3d offset = new Vector3d(side, -up, front + extension * 0.5D).xRot(xRotRad);
+        Vector3d offset = new Vector3d(side, up, front).xRot(xRotRad);
 
         try {
             anim.poseLoopAt(loopProgress, entity, yRotOffsetRad, xRotRad);
@@ -79,7 +75,7 @@ final class KickLegAfterimage {
             try {
                 matrixStack.translate(offset.x, offset.y, -offset.z);
                 otwModel.renderToBuffer(matrixStack, buffer, packedLight, packedOverlay,
-                        red, green, blue, alpha * 0.75F);
+                        red, green, blue, alpha * 0.92F);
             }
             finally {
                 matrixStack.popPose();

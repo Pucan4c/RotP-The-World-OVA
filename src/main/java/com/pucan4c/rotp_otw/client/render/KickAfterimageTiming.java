@@ -2,8 +2,8 @@ package com.pucan4c.rotp_otw.client.render;
 
 /** Frame-rate-independent samples from the outgoing half of the kick loop. */
 final class KickAfterimageTiming {
-    static final int SAMPLE_COUNT = 3;
-    private static final float SAMPLE_SPACING = 0.12F;
+    static final int SAMPLE_COUNT = 6;
+    private static final float SAMPLE_SPACING = 0.06F;
 
     private KickAfterimageTiming() {}
 

@@ -6,7 +6,6 @@ import com.github.standobyte.jojo.client.render.entity.pose.ModelPose;
 import com.github.standobyte.jojo.client.render.entity.pose.ModelPoseTransition;
 import com.github.standobyte.jojo.client.render.entity.pose.ModelPoseTransitionMultiple;
 import com.github.standobyte.jojo.client.render.entity.pose.anim.IActionAnimation;
-import com.pucan4c.rotp_otw.action.stand.OTWKickBarrage;
 import com.pucan4c.rotp_otw.entity.OTWEntity;
 
 import net.minecraft.util.HandSide;
@@ -54,10 +53,11 @@ public class KickBarrageAnimation implements IActionAnimation<OTWEntity> {
         }
         switch (phase) {
         case PERFORM: {
-            // The loop of the barrage runs on the ticks of the game, not on the completion of
-            // the whole attack: the attack lasts seconds and a single kick a few ticks, so the
-            // progress of the attack would barely move the leg at all.
-            loop.poseModel(MathHelper.frac(ticks / OTWKickBarrage.KICK_ANIM_LOOP_LEN),
+            // The entity clock accumulates its effective hit rate without phase jumps when
+            // the user moves nearer or further away. The afterimage uses this same phase.
+            float loopPosition = entity == null ? 0.0F
+                    : entity.getKickBarrageLoopPosition(ticks - entity.tickCount);
+            loop.poseModel(MathHelper.frac(loopPosition),
                     entity, ticks, yRotOffsetRad, xRotRad, HandSide.RIGHT);
             break;
         }

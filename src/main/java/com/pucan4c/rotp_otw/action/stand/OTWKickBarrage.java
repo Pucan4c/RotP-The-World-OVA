@@ -39,10 +39,15 @@ public class OTWKickBarrage extends StandEntityMeleeBarrage {
         super(builder);
     }
 
+    /** Uses the same effective attack speed as the hand barrage, at the leg barrage's slower rate. */
+    public static int getKickHitsPerSecond(double attackSpeed) {
+        return Math.round(StandStatFormulas.getBarrageHitsPerSecond(attackSpeed) / HIT_RATE_DIVISOR);
+    }
+
     @Override
     public void standTickPerform(World world, StandEntity standEntity, IStandPower userPower, StandEntityTask task) {
         int hitsThisTick = 0;
-        int hitsPerSecond = Math.round(StandStatFormulas.getBarrageHitsPerSecond(standEntity.getAttackSpeed()) / HIT_RATE_DIVISOR);
+        int hitsPerSecond = getKickHitsPerSecond(standEntity.getAttackSpeed());
         int extraTickSwings = hitsPerSecond / 20;
         for (int i = 0; i < extraTickSwings; i++) {
             hitsThisTick++;

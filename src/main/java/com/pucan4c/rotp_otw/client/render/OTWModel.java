@@ -1021,13 +1021,13 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
             int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
         super.render(entity, matrixStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
         if (entity == null || isLayerModel || kickBarrageAnim == null || !root.visible || !body.visible
-                || entity.getStandPose() != OTWKickBarrage.KICK_BARRAGE
+                || !entity.isKickBarrageMoving() || entity.getStandPose() != OTWKickBarrage.KICK_BARRAGE
                 || !entity.getCurrentTaskPhase().map(phase -> phase == StandEntityAction.Phase.PERFORM).orElse(false)) {
             return;
         }
         // Sample poses behind the current leg only on the outgoing half of each kick.
         // This is frame-rate independent and cannot leave a ghost during the fold or recovery.
-        float loopPosition = ticks / OTWKickBarrage.KICK_ANIM_LOOP_LEN;
+        float loopPosition = entity.getKickBarrageLoopPosition(ticks - entity.tickCount);
         long segment = (long) Math.floor(loopPosition * OTWKickBarragePoses.hits());
         for (int i = 0; i < KickAfterimageTiming.SAMPLE_COUNT; i++) {
             float sample = KickAfterimageTiming.sample(loopPosition, OTWKickBarragePoses.hits(), i);
