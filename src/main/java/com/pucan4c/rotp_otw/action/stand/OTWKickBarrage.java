@@ -18,8 +18,8 @@ import net.minecraft.world.World;
 public class OTWKickBarrage extends StandEntityMeleeBarrage {
     public static final StandPose KICK_BARRAGE = new StandPose("kickBarrage");
 
-    /** Visual loop at close range; actual hit rate is calibrated separately. */
-    public static final float KICK_ANIM_LOOP_LEN = 4.4F;
+    /** Close-range visual loop; the rate of actual hits is calibrated separately. */
+    public static final float KICK_ANIM_LOOP_LEN = 4.9F;
     /**
      * The leg needs room, so the stand steps further away from the user than it does for the
      * hand barrage, which keeps it almost right next to them.

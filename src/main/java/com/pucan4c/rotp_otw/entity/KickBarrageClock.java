@@ -5,9 +5,8 @@ final class KickBarrageClock {
     private double previous;
     private double current;
 
-    // The legacy hand barrage loops every 4 ticks, including at maximum range.
-    // Preserve the 0.5.28 maximum-range speed; the near loop is faster.
-    private static final double FAR_LOOP_TICKS = 4.8D;
+    // A longer loop at range makes the visual barrage slower than it is close by.
+    private static final double FAR_LOOP_TICKS = 5.7D;
     private static final double MIN_RANGE_EFFICIENCY = 0.25D;
 
     void tick(boolean active, int nearHits, int fullHits, double rangeEfficiency, float baseLoopTicks) {

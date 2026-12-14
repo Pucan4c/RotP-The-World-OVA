@@ -5,17 +5,23 @@ import org.junit.Test;
 
 public class KickBarrageClockTest {
     @Test
-    public void nearIsFasterThanFarAndFarKeepsItsPreviousSpeed() {
+    public void animationSlowsWithDistanceWithoutJumping() {
         KickBarrageClock clock = new KickBarrageClock();
-        float nearLoop = 4.4F;
+        float nearLoop = 4.9F;
         clock.tick(true, 34, 34, 1.0, nearLoop);
-        assertEquals(0.0F, clock.position(0), 0.00001F);
-        assertEquals(1F / 4.4F, clock.position(1), 0.00001F);
+        float nearStep = clock.position(1);
+        assertEquals(1F / 4.9F, nearStep, 0.00001F);
+
+        clock.tick(true, 34, 34, 0.625, nearLoop);
+        assertEquals(nearStep, clock.position(0), 0.00001F);
+        float midStep = clock.position(1) - clock.position(0);
+        assertEquals(1F / 5.3F, midStep, 0.00001F);
+
         clock.tick(true, 34, 34, 0.25, nearLoop);
-        assertEquals(1F / 4.4F, clock.position(0), 0.00001F);
-        assertEquals(1F / 4.4F + 1F / 4.8F, clock.position(1), 0.00001F);
-        assertTrue(1F / 4.4F > 1F / 4.8F);
-        assertTrue(1F / 4.8F < 1F / 4F);
+        float farStep = clock.position(1) - clock.position(0);
+        assertEquals(1F / 5.7F, farStep, 0.00001F);
+        assertTrue(nearStep > midStep && midStep > farStep);
+        assertTrue(farStep < 1F / 4F);
         assertTrue(clock.isMoving());
     }
 

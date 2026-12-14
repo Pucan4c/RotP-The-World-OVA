@@ -27,7 +27,7 @@ public class KickAfterimageTimingTest {
 
     @Test
     public void swingsSpawnAtDifferentTimesAndAdvanceIndependently() {
-        assertEquals(8, KickAfterimageTiming.SAMPLE_COUNT);
+        assertEquals(6, KickAfterimageTiming.SAMPLE_COUNT);
         assertTrue(KickAfterimageTiming.sample(0.04F, FRAMES, 0) >= 0);
         assertEquals(-1.0F, KickAfterimageTiming.sample(0.04F, FRAMES, 2), 0.0F);
         float older = KickAfterimageTiming.sample(0.20F, FRAMES, 0);
@@ -38,14 +38,23 @@ public class KickAfterimageTimingTest {
     }
 
     @Test
-    public void nearRangeAddsTrailsWithoutRemovingTheFarRangeTrails() {
-        assertEquals(6, KickAfterimageTiming.sampleCount(0.25D));
-        assertEquals(7, KickAfterimageTiming.sampleCount(0.625D));
-        assertEquals(8, KickAfterimageTiming.sampleCount(1.0D));
-        assertEquals(6, KickAfterimageTiming.sampleCount(-1.0D));
-        assertEquals(8, KickAfterimageTiming.sampleCount(2.0D));
-        assertTrue(KickAfterimageTiming.sample(0.15F, FRAMES, 6) >= 0);
-        assertTrue(KickAfterimageTiming.sample(0.15F, FRAMES, 7) >= 0);
+    public void distanceReducesTrailsWhileKeepingBothSides() {
+        int near = 0, middle = 0, far = 0;
+        for (int i = 0; i < KickAfterimageTiming.SAMPLE_COUNT; i++) {
+            if (KickAfterimageTiming.enabledAtRange(i, 1.0D)) near++;
+            if (KickAfterimageTiming.enabledAtRange(i, 0.625D)) middle++;
+            if (KickAfterimageTiming.enabledAtRange(i, 0.25D)) {
+                far++;
+                assertTrue(KickAfterimageTiming.enabledAtRange(i, 0.625D));
+            }
+        }
+        assertEquals(6, near);
+        assertEquals(5, middle);
+        assertEquals(4, far);
+        assertTrue(KickAfterimageTiming.enabledAtRange(0, 0.25D));
+        assertTrue(KickAfterimageTiming.enabledAtRange(5, 0.25D));
+        assertFalse(KickAfterimageTiming.enabledAtRange(-1, 1.0D));
+        assertFalse(KickAfterimageTiming.enabledAtRange(6, 1.0D));
     }
 
     @Test
