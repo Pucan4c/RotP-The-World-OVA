@@ -143,7 +143,7 @@ public class OTWKickBarragePoses {
 
     /** Index of the frames the leg is thrown out on, which are the ones that land the hits. */
     public static boolean isHitFrame(int frame) {
-        return Math.floorMod(frame, HITS.length) % 2 == 1;
+        return KickAfterimageTiming.isHitFrame(frame, HITS.length);
     }
 
     public static int closingFrames() {

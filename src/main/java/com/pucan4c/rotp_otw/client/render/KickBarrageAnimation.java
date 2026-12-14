@@ -1,13 +1,11 @@
 package com.pucan4c.rotp_otw.client.render;
 
 import com.github.standobyte.jojo.action.stand.StandEntityAction;
-import com.github.standobyte.jojo.client.render.entity.model.stand.StandEntityModel;
 import com.github.standobyte.jojo.client.render.entity.pose.IModelPose;
 import com.github.standobyte.jojo.client.render.entity.pose.ModelPose;
 import com.github.standobyte.jojo.client.render.entity.pose.ModelPoseTransition;
 import com.github.standobyte.jojo.client.render.entity.pose.ModelPoseTransitionMultiple;
 import com.github.standobyte.jojo.client.render.entity.pose.anim.IActionAnimation;
-import com.github.standobyte.jojo.client.render.entity.pose.anim.barrage.BarrageSwingsHolder;
 import com.pucan4c.rotp_otw.action.stand.OTWKickBarrage;
 import com.pucan4c.rotp_otw.entity.OTWEntity;
 
@@ -27,18 +25,6 @@ import net.minecraft.util.math.MathHelper;
  */
 @SuppressWarnings("deprecation")
 public class KickBarrageAnimation implements IActionAnimation<OTWEntity> {
-
-    /**
-     * Where on a throw of the leg the afterimages are left, as a share of the time the throw
-     * takes. An afterimage shows the leg as it was at that point, so these are spread along the
-     * way the leg swings from the fold out to full extension.
-     */
-    private static final float[] AFTERIMAGE_MARKS = { 0.1F, 0.25F, 0.4F, 0.55F };
-    /**
-     * A single frame never leaves afterimages for more than this much of the loop (in
-     * segments), so a lag spike does not dump a pile of them at once.
-     */
-    private static final float MAX_SEGMENTS_PER_UPDATE = 1.0F;
 
     /** The loop of the clip. */
     private final Loop loop;
@@ -71,19 +57,16 @@ public class KickBarrageAnimation implements IActionAnimation<OTWEntity> {
             // The loop of the barrage runs on the ticks of the game, not on the completion of
             // the whole attack: the attack lasts seconds and a single kick a few ticks, so the
             // progress of the attack would barely move the leg at all.
-            float loopPos = ticks / OTWKickBarrage.KICK_ANIM_LOOP_LEN;
-            loop.poseModel(MathHelper.frac(loopPos), entity, ticks, yRotOffsetRad, xRotRad, HandSide.RIGHT);
-            leaveLegAfterimages(entity, loopPos);
+            loop.poseModel(MathHelper.frac(ticks / OTWKickBarrage.KICK_ANIM_LOOP_LEN),
+                    entity, ticks, yRotOffsetRad, xRotRad, HandSide.RIGHT);
             break;
         }
         case RECOVERY:
-            restartAfterimageClock(entity);
             recovery.poseModel(phaseCompletion, entity, ticks, yRotOffsetRad, xRotRad, HandSide.RIGHT);
             break;
         default:
             // The action skips its wind up, but if it ever runs, waiting in the first frame of
             // the clip is better than jumping.
-            restartAfterimageClock(entity);
             loop.poseModel(0.0F, entity, ticks, yRotOffsetRad, xRotRad, HandSide.RIGHT);
             break;
         }
@@ -97,58 +80,6 @@ public class KickBarrageAnimation implements IActionAnimation<OTWEntity> {
      */
     void poseLoopAt(float loopProgress, OTWEntity entity, float yRotOffsetRad, float xRotRad) {
         loop.poseModel(MathHelper.frac(loopProgress), entity, 0.0F, yRotOffsetRad, xRotRad, HandSide.RIGHT);
-    }
-
-    /**
-     * Leaves the afterimages the leg passed since the last frame. The loop is counted in
-     * segments (fold to kick, kick to fold, and so on), and only the segments the leg is
-     * thrown out on leave anything: when the leg folds back in there are no afterimages.
-     * What was left is measured in the time of the game, not in frames, so the number of
-     * afterimages does not depend on how fast the game renders.
-     */
-    private void leaveLegAfterimages(OTWEntity entity, float loopPos) {
-        BarrageSwingsHolder<OTWEntity, StandEntityModel<OTWEntity>> swings = swingsOf(entity);
-        if (swings == null) {
-            return;
-        }
-        int segments = loop.segments();
-        float segmentPos = loopPos * segments;
-        float last = swings.getLoopCount();
-        swings.setLoopCount(segmentPos);
-        if (last < 0.0F || segmentPos <= last || segmentPos - last > MAX_SEGMENTS_PER_UPDATE) {
-            // The first frame of a barrage, a frame seen twice, or a jump in time.
-            return;
-        }
-        float segmentTicks = OTWKickBarrage.KICK_ANIM_LOOP_LEN / segments;
-        int lastSegment = (int) Math.floor(segmentPos);
-        for (int segment = (int) Math.floor(last); segment <= lastSegment; segment++) {
-            if (!loop.isThrow(segment)) {
-                continue;
-            }
-            for (float mark : AFTERIMAGE_MARKS) {
-                float at = segment + mark;
-                if (at > last && at <= segmentPos) {
-                    // It lasts as long as the throw has left, so it is gone when the leg starts to fold.
-                    swings.addSwing(new KickLegAfterimage(this, at / segments, (1.0F - mark) * segmentTicks));
-                }
-            }
-        }
-    }
-
-    /** Forgets where the last frame was, so the next barrage starts counting afterimages from scratch. */
-    private static void restartAfterimageClock(OTWEntity entity) {
-        BarrageSwingsHolder<OTWEntity, StandEntityModel<OTWEntity>> swings = swingsOf(entity);
-        if (swings != null) {
-            swings.resetSwingTime();
-        }
-    }
-
-    @SuppressWarnings("unchecked")
-    private static BarrageSwingsHolder<OTWEntity, StandEntityModel<OTWEntity>> swingsOf(OTWEntity entity) {
-        if (entity == null || !entity.level.isClientSide()) {
-            return null;
-        }
-        return (BarrageSwingsHolder<OTWEntity, StandEntityModel<OTWEntity>>) entity.getBarrageSwingsHolder();
     }
 
     /**
@@ -176,20 +107,6 @@ public class KickBarrageAnimation implements IActionAnimation<OTWEntity> {
                             return t * t * (3.0F - 2.0F * t);
                         });
             }
-        }
-
-        /** How many segments (neighbouring frames of the clip) the loop is made of. */
-        int segments() {
-            return transitions.length;
-        }
-
-        /**
-         * Whether the leg is thrown out on this segment, as opposed to folding back in. A segment
-         * leads from one frame of the clip to the next, and the leg is thrown out when the frame
-         * it leads to is one of the kicks.
-         */
-        boolean isThrow(int segment) {
-            return OTWKickBarragePoses.isHitFrame(segment + 1);
         }
 
         @Override

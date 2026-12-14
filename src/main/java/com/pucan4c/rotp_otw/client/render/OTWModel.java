@@ -17,6 +17,9 @@ import com.github.standobyte.jojo.util.general.MathUtil;
 import com.github.standobyte.jojo.entity.stand.StandEntity;
 import com.github.standobyte.jojo.entity.stand.StandPose;
 
+import com.mojang.blaze3d.matrix.MatrixStack;
+import com.mojang.blaze3d.vertex.IVertexBuilder;
+
 import net.minecraft.client.renderer.model.ModelRenderer;
 import net.minecraft.util.Direction;
 import net.minecraft.util.HandSide;
@@ -24,6 +27,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.vector.Vector3f;
 
 public class OTWModel extends HumanoidStandModel<OTWEntity> {
+    private KickBarrageAnimation kickBarrageAnim;
     private final ModelRenderer headpiece;
     private final ModelRenderer leftCable;
     private final ModelRenderer rightCable;
@@ -1008,8 +1012,30 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
         for (int i = 0; i < closingFrames.length; i++) {
             closingFrames[i] = OTWKickBarragePoses.closing(this, i);
         }
-        actionAnim.put(OTWKickBarrage.KICK_BARRAGE,
-                KickBarrageAnimation.create(kickFrames, closingFrames, idlePose));
+        kickBarrageAnim = KickBarrageAnimation.create(kickFrames, closingFrames, idlePose);
+        actionAnim.put(OTWKickBarrage.KICK_BARRAGE, kickBarrageAnim);
+    }
+
+    @Override
+    public void render(OTWEntity entity, MatrixStack matrixStack, IVertexBuilder buffer,
+            int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
+        super.render(entity, matrixStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
+        if (entity == null || isLayerModel || kickBarrageAnim == null || !root.visible || !body.visible
+                || entity.getStandPose() != OTWKickBarrage.KICK_BARRAGE
+                || !entity.getCurrentTaskPhase().map(phase -> phase == StandEntityAction.Phase.PERFORM).orElse(false)) {
+            return;
+        }
+        // Sample poses behind the current leg only on the outgoing half of each kick.
+        // This is frame-rate independent and cannot leave a ghost during the fold or recovery.
+        float loopPosition = ticks / OTWKickBarrage.KICK_ANIM_LOOP_LEN;
+        for (int i = 0; i < KickAfterimageTiming.SAMPLE_COUNT; i++) {
+            float sample = KickAfterimageTiming.sample(loopPosition, OTWKickBarragePoses.hits(), i);
+            if (sample >= 0.0F) {
+                KickLegAfterimage.render(kickBarrageAnim, sample, entity, this, matrixStack, buffer,
+                        yRotRad, xRotRad, packedLight, packedOverlay, red, green, blue,
+                        alpha * (0.45F - i * 0.12F));
+            }
+        }
     }
 
     /** Model part by the name the blockbench project uses, for the pose tables. */
