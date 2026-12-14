@@ -85,14 +85,17 @@ public class InitStands {
                     .ignoresPerformerStun()
                     .shout(InitSounds.DIOVA_THE_WORLD)
                     .partsRequired(StandInstance.StandPart.MAIN_BODY)
-                    .voiceLineWithStandSummoned(InitSounds.DIOVA_TIME_STOP).timeStopSound(InitSounds.OTW_TIME_STOP)
-                    .addTimeResumeVoiceLine(InitSounds.DIOVA_TIME_RESUMES, true).addTimeResumeVoiceLine(InitSounds.DIOVA_TIMES_UP, false)
+                    .voiceLineWithStandSummoned(InitSounds.DIOVA_TIME_STOP)
+                    .timeStopSound(InitSounds.OTW_TIME_STOP)
+                    .addTimeResumeVoiceLine(InitSounds.DIOVA_TIME_RESUMES, true)
+                    .addTimeResumeVoiceLine(InitSounds.DIOVA_TIMES_UP, false)
                     .timeResumeSound(InitSounds.OTW_TIME_RESUME)
                     .shaderEffect(new ResourceLocation("jojo", "shaders/post/time_stop_tw.json"), true)
                     .shaderEffect(new ResourceLocation("jojo", "shaders/post/time_stop_tw_old.json"), false)));
 
     public static final RegistryObject<TimeResume> OTW_TIME_RESUME = ACTIONS.register("otw_time_resume",
             () -> new TimeResume(new StandAction.Builder().shiftVariationOf(OTW_TIME_STOP)));
+    
     public static final RegistryObject<TimeStopInstant> OTW_TIME_STOP_BLINK = ACTIONS.register("otw_ts_blink",
             () -> new TimeStopInstant(new StandAction.Builder()
                     .resolveLevelToUnlock(2).isTrained()
@@ -130,15 +133,12 @@ public class InitStands {
                             )
                     .rightClickHotbar(
                             OTW_BLOCK.get(),
-                            OTW_ZOOM.get(),
-                            OTW_TIME_STOP.get())
+                            OTW_TIME_STOP.get(),
+                            OTW_ZOOM.get())
                     .defaultStats(TimeStopperStandStats.class, new TimeStopperStandStats.Builder()
                             .tier(6)
                             .power(16, 20)
                             .speed(15, 20)
-                            // A bit wider than the base The World: the stand now has to step
-                            // back for the kick barrage, and anything past the effective range
-                            // both fades the stand out and weakens its hits.
                             .range(3, 10)
                             .durability(13, 20)
                             .precision(16, 20)
