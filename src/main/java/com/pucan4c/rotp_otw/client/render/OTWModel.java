@@ -1028,12 +1028,12 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
         // Sample poses behind the current leg only on the outgoing half of each kick.
         // This is frame-rate independent and cannot leave a ghost during the fold or recovery.
         float loopPosition = ticks / OTWKickBarrage.KICK_ANIM_LOOP_LEN;
+        long segment = (long) Math.floor(loopPosition * OTWKickBarragePoses.hits());
         for (int i = 0; i < KickAfterimageTiming.SAMPLE_COUNT; i++) {
             float sample = KickAfterimageTiming.sample(loopPosition, OTWKickBarragePoses.hits(), i);
             if (sample >= 0.0F) {
                 KickLegAfterimage.render(kickBarrageAnim, sample, entity, this, matrixStack, buffer,
-                        yRotRad, xRotRad, packedLight, packedOverlay, red, green, blue,
-                        alpha * (0.45F - i * 0.12F));
+                        segment, i, yRotRad, xRotRad, packedLight, packedOverlay, red, green, blue, alpha);
             }
         }
     }
@@ -1059,6 +1059,15 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
         case "rightLowerLeg": return rightLowerLeg;
         default:             return null;
         }
+    }
+
+    @Override
+    protected void initPoses() {
+        super.initPoses();
+        // Use the original lowered-arm poses, but interpolate between them rather than
+        // extrapolating outside their range (the base model's easing returns -1..0).
+        idleLoop = new ModelPoseTransition<OTWEntity>(idlePose, initIdlePose2Loop())
+                .setEasing(t -> IdleLoopTiming.blend(t));
     }
 
     @Override
