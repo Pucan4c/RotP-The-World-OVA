@@ -24,8 +24,6 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.vector.Vector3f;
 
 public class OTWModel extends HumanoidStandModel<OTWEntity> {
-    private KickBarrageAnimation kickBarrageAnim;
-
     private final ModelRenderer headpiece;
     private final ModelRenderer leftCable;
     private final ModelRenderer rightCable;
@@ -551,9 +549,10 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
             if (rotationAmount <= 0.0F) {
                 return;
             }
-            // The head hangs off the body, exactly like in the project, so the angle the clip
-            // asks for is the angle relative to the body: the turn of the body is added on top
-            // by the model itself.
+            // The head hangs off the root, exactly like in the project, so the angles here are
+            // root relative, the same space the game writes the idle head turn in. The model
+            // only seats the head pivot on the neck at the end of the frame; it does not add
+            // the body turn on top of these angles.
             head.yRot = MathUtil.rotLerpRad(rotationAmount, head.yRot, yRotOffsetRad);
             head.xRot = MathUtil.rotLerpRad(rotationAmount, head.xRot,
                     xRotRad + headXOffsetDeg * MathUtil.DEG_TO_RAD);
@@ -569,10 +568,18 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
     @Override
     public void setupAnim(OTWEntity entity, float walkAnimPos, float walkAnimSpeed, float ticks,
             float yRotationOffset, float xRotation) {
+        // The head sits on the root next to the body and is only moved onto the neck for the
+        // frames of the somersault, so it goes back on its pivot before the frame is posed.
+        head.x = 0.0F;
+        head.y = 0.0F;
+        head.z = 0.0F;
         super.setupAnim(entity, walkAnimPos, walkAnimSpeed, ticks, yRotationOffset, xRotation);
 
         if (entity != null && root != null && entity.getStandPose() == StandPose.HEAVY_ATTACK_FINISHER) {
             applyFinisherFlip();
+            // The somersault turns the whole chest, so the head is welded to it instead of
+            // only being carried by the body turn: through the flip it stays on the neck.
+            weldHeadToChest();
         }
 
         if (entity != null && entity.getStandPose() == StandPose.BLOCK && root != null) {
@@ -583,34 +590,83 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
             applyKickBarrageStance(entity);
         }
 
-        // Everything above has posed the stand for this frame. The head is the last thing put
-        // in place, because the turn of the body has to be on top of the turn the pose or the
-        // game gave the head, and only then is the head where the neck is.
-        carryHeadWithBody();
+        if (entity == null || entity.getStandPose() != StandPose.HEAVY_ATTACK_FINISHER) {
+            // Everywhere else the head keeps the turn the pose or the game gave it, exactly as
+            // the clip has it: in the project the head is a sibling of the body under the root,
+            // so its angles are already root relative. Only its pivot is seated on the neck
+            // point the chest actually ends up at, so the head stays attached while the chest
+            // turns. The somersault is the exception above, where the head pose is zero and the
+            // head has to turn with the whole model.
+            seatHeadOnNeck();
+        }
+    }
+
+    /** Turns a vector by a rotation matrix, both in the column major layout above. */
+    private static float[] transform(float[] matrix, float x, float y, float z) {
+        return new float[] {
+                matrix[0] * x + matrix[1] * y + matrix[2] * z,
+                matrix[3] * x + matrix[4] * y + matrix[5] * z,
+                matrix[6] * x + matrix[7] * y + matrix[8] * z
+        };
+    }
+
+    /** Puts a rotation matrix back into the z-then-y-then-x angles the model parts use. */
+    private static void setRotationFromMatrix(ModelRenderer part, float[] matrix) {
+        part.xRot = (float) Math.atan2(matrix[7], matrix[8]);
+        part.yRot = (float) Math.atan2(-matrix[6],
+                Math.sqrt(matrix[7] * matrix[7] + matrix[8] * matrix[8]));
+        part.zRot = (float) Math.atan2(matrix[3], matrix[0]);
     }
 
     /**
-     * The head of the OVA stand is a part of the root, a sibling of the body with the same
-     * pivot, exactly like in the blockbench project. Nothing carries it along by itself, so it
-     * used to stay where it was while the body turned: the head stood still through the
-     * somersault and floated above the neck in the barrage.
-     *
-     * The turn of the body is put on top of whatever turn the head already has, as the turn of
-     * the body applied after it. That is what keeps the head on the shoulders through a flip
-     * and what keeps the sway of the chest readable in the barrage, while the head still keeps
-     * the turn the pose or the game gave it. The parts are cleared at the start of every frame
-     * by the game, so the turn is never applied twice.
+     * Welds the head to the chest for the somersault of the finisher. The head is a sibling of
+     * the body, so it does not follow the upper part on its own: the chest turn around the
+     * hips is composed into the head turn, and the head is put on the point the neck actually
+     * ends up at. That is what makes the head turn together with the whole model through the
+     * flip instead of staying upright.
      */
-    private void carryHeadWithBody() {
-        float xRot = head.xRot;
-        float yRot = head.yRot;
-        float zRot = head.zRot;
-        float[] combined = multiply(rotationMatrix(body.xRot, body.yRot, body.zRot),
-                rotationMatrix(xRot, yRot, zRot));
-        head.xRot = (float) Math.atan2(combined[7], combined[8]);
-        head.yRot = (float) Math.atan2(-combined[6],
-                Math.sqrt(combined[7] * combined[7] + combined[8] * combined[8]));
-        head.zRot = (float) Math.atan2(combined[3], combined[0]);
+    private void weldHeadToChest() {
+        float[] bodyMatrix = rotationMatrix(body.xRot, body.yRot, body.zRot);
+        float[] upperMatrix = rotationMatrix(upperPart.xRot, upperPart.yRot, upperPart.zRot);
+        float[] headMatrix = multiply(bodyMatrix,
+                multiply(upperMatrix, rotationMatrix(head.xRot, head.yRot, head.zRot)));
+        setRotationFromMatrix(head, headMatrix);
+
+        float[] neck = neckPoint(bodyMatrix, upperMatrix);
+        head.x = neck[0];
+        head.y = neck[1];
+        head.z = neck[2];
+    }
+
+    /**
+     * Where the top of the torso ends up this frame, in root space. The upper part hangs 12
+     * units below the body pivot and the torso hangs back up the same 12 from there, so the
+     * neck is the body turn of (the upper pivot offset plus the upper turn of the torso
+     * offset). With both turns at zero this is the head pivot itself, (0, 0, 0).
+     */
+    private float[] neckPoint(float[] bodyMatrix, float[] upperMatrix) {
+        float[] neckOffset = transform(upperMatrix, 0.0F, -UPPER_PART_Y, 0.0F);
+        neckOffset[1] += UPPER_PART_Y;
+        return transform(bodyMatrix, neckOffset[0], neckOffset[1], neckOffset[2]);
+    }
+
+    /**
+     * Seats the head pivot on the neck point without touching the head turn.
+     *
+     * The head of the OVA stand is a sibling of the body under the root, exactly like in the
+     * blockbench project, so the turn a pose or the game gives the head is already root
+     * relative: the clip keyframes the head rotation as it reads on screen. Putting the body
+     * turn on top of it (the old carry) rotated the head twice, which is what made it look
+     * like jelly and tear away from the shoulders whenever the chest turned. The head only
+     * needs translating: when the upper part turns, the top of the torso moves off the body
+     * pivot, and the head pivot has to move with it or the head floats beside the neck.
+     */
+    private void seatHeadOnNeck() {
+        float[] neck = neckPoint(rotationMatrix(body.xRot, body.yRot, body.zRot),
+                rotationMatrix(upperPart.xRot, upperPart.yRot, upperPart.zRot));
+        head.x = neck[0];
+        head.y = neck[1];
+        head.z = neck[2];
     }
 
     private static final float KICK_BARRAGE_LIFT = 3.0F;
@@ -941,23 +997,19 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
                         .build(idlePose))
                 .build(idlePose));
 
-        ModelPose<OTWEntity> kickKickPose = OTWKickBarragePoses.kick(this);
-        ModelPose<OTWEntity> kickRetractPose = OTWKickBarragePoses.retract(this);
-        this.kickBarrageAnim = new KickBarrageAnimation(this,
-                new ModelPoseTransition<>(kickKickPose, kickRetractPose)
-                        .setEasing(HumanoidStandModel::barrageHitEasing),
-                new ModelPoseTransition<>(kickRetractPose, idlePose));
-        actionAnim.put(OTWKickBarrage.KICK_BARRAGE, this.kickBarrageAnim);
-    }
-
-    @Override
-    public void addBarrageSwings(OTWEntity entity) {
-        super.addBarrageSwings(entity);
-        if (this.kickBarrageAnim != null
-                && entity.getStandPose() == OTWKickBarrage.KICK_BARRAGE
-                && entity.getCurrentTaskPhase().map(phase -> phase == StandEntityAction.Phase.PERFORM).orElse(false)) {
-            this.kickBarrageAnim.addSwings(entity, HandSide.RIGHT, this.ticks);
+        // The clip alternates between a high and a low kick with its own folded frames between
+        // them, so every frame of it becomes one pose and the barrage walks through them in
+        // order. The tail of the clip walks the stand back into the idle stance.
+        ModelPose<OTWEntity>[] kickFrames = new ModelPose[OTWKickBarragePoses.hits()];
+        for (int i = 0; i < kickFrames.length; i++) {
+            kickFrames[i] = OTWKickBarragePoses.hit(this, i);
         }
+        ModelPose<OTWEntity>[] closingFrames = new ModelPose[OTWKickBarragePoses.closingFrames()];
+        for (int i = 0; i < closingFrames.length; i++) {
+            closingFrames[i] = OTWKickBarragePoses.closing(this, i);
+        }
+        actionAnim.put(OTWKickBarrage.KICK_BARRAGE,
+                KickBarrageAnimation.create(kickFrames, closingFrames, idlePose));
     }
 
     /** Model part by the name the blockbench project uses, for the pose tables. */

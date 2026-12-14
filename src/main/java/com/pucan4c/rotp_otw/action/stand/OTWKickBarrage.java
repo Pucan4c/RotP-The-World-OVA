@@ -17,14 +17,17 @@ import net.minecraft.world.World;
 public class OTWKickBarrage extends StandEntityMeleeBarrage {
     public static final StandPose KICK_BARRAGE = new StandPose("kickBarrage");
 
-    /** The legs move at their own pace, close to the 20 ticks per second of the clip. */
-    public static final float KICK_ANIM_LOOP_LEN = 4F;
     /**
-     * The kicks land less often than the punches of a hand barrage: the animation cycles
-     * every 4 ticks, but a hit only goes through every other tick. The hits are then about
-     * three quarters of what a hand barrage does, while the leg keeps swinging quickly.
+     * How many ticks one loop of the clip takes: a high kick and a low kick, each with its fold.
+     * The clip was authored for 4; 5 plays it a fifth slower.
      */
-    private static final int HIT_INTERVAL = 2;
+    public static final float KICK_ANIM_LOOP_LEN = 5F;
+    /**
+     * The kicks land less often than the punches of a hand barrage: only one hit in this many
+     * of what a hand barrage would land goes through. It used to be 2, now the kicks hit about
+     * a fifth less often than before, and the leg swings a fifth slower to match.
+     */
+    private static final float HIT_RATE_DIVISOR = 2.5F;
     /**
      * The leg needs room, so the stand steps further away from the user than it does for the
      * hand barrage, which keeps it almost right next to them.
@@ -39,7 +42,7 @@ public class OTWKickBarrage extends StandEntityMeleeBarrage {
     @Override
     public void standTickPerform(World world, StandEntity standEntity, IStandPower userPower, StandEntityTask task) {
         int hitsThisTick = 0;
-        int hitsPerSecond = StandStatFormulas.getBarrageHitsPerSecond(standEntity.getAttackSpeed()) / HIT_INTERVAL;
+        int hitsPerSecond = Math.round(StandStatFormulas.getBarrageHitsPerSecond(standEntity.getAttackSpeed()) / HIT_RATE_DIVISOR);
         int extraTickSwings = hitsPerSecond / 20;
         for (int i = 0; i < extraTickSwings; i++) {
             hitsThisTick++;
