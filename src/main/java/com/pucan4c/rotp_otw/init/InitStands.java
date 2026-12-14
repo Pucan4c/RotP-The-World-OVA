@@ -81,8 +81,10 @@ public class InitStands {
                     .ignoresPerformerStun()
                     .shout(InitSounds.RANDOM_TIME_STOP_VOICE)
                     .partsRequired(StandInstance.StandPart.MAIN_BODY)
-                    .voiceLineWithStandSummoned(InitSounds.RANDOM_TIME_STOP_VOICE).timeStopSound(InitSounds.OTW_TIME_STOP)
-                    .addTimeResumeVoiceLine(InitSounds.RANDOM_RESUME_VOICE, true).addTimeResumeVoiceLine(InitSounds.DIOVA_TIMES_UP, false)
+                    .voiceLineWithStandSummoned(InitSounds.RANDOM_TIME_STOP_VOICE)
+                    .timeStopSound(InitSounds.OTW_TIME_STOP)
+                    .addTimeResumeVoiceLine(InitSounds.RANDOM_RESUME_VOICE, true)
+                    .addTimeResumeVoiceLine(InitSounds.DIOVA_TIMES_UP, false)
                     .timeResumeSound(InitSounds.OTW_TIME_RESUME)
                     .shaderEffect(new ResourceLocation("jojo", "shaders/post/time_stop_tw.json"), true)
                     .shaderEffect(new ResourceLocation("jojo", "shaders/post/time_stop_tw_old.json"), false)));
@@ -126,8 +128,8 @@ public class InitStands {
                             )
                     .rightClickHotbar(
                             OTW_BLOCK.get(),
-                            OTW_ZOOM.get(),
-                            OTW_TIME_STOP.get())
+                            OTW_TIME_STOP.get(),
+                            OTW_ZOOM.get())
                     .defaultStats(TimeStopperStandStats.class, new TimeStopperStandStats.Builder()
                             .tier(6)
                             .power(16, 20)
