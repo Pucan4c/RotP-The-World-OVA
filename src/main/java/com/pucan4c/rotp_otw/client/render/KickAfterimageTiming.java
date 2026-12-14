@@ -26,7 +26,7 @@ final class KickAfterimageTiming {
     }
 
     /** Returns a position in the loop, or -1 when this sample must not be drawn. */
-    static float sample(float loopPosition, int frames, int sampleIndex) {
+    static float sample(float loopPosition, int frames, int sampleIndex, int entityId, long absoluteSegment) {
         if (frames <= 0 || sampleIndex < 0 || sampleIndex >= SAMPLE_COUNT || !Float.isFinite(loopPosition)) {
             return -1.0F;
         }
@@ -36,12 +36,15 @@ final class KickAfterimageTiming {
         if (!isHitFrame(segment + 1, frames)) {
             return -1.0F;
         }
-        float age = position - segment - FIRST_SPAWN - SPAWN_SPACING * sampleIndex;
+        // As with hand swings, every trail has its own slightly randomized start and speed.
+        java.util.Random random = KickAfterimageOffsets.random(entityId, absoluteSegment, sampleIndex, 0x51ED270BL);
+        float start = FIRST_SPAWN + SPAWN_SPACING * (sampleIndex + (random.nextFloat() - 0.5F) * 0.4F);
+        float age = position - segment - start;
         if (age < 0.0F) {
             return -1.0F;
         }
         // Each trail plays its own outward swing, as hand barrage afterimages do.
-        float swing = Math.min(age * (1.1F + 0.15F * (sampleIndex % 3)), 0.999F);
+        float swing = Math.min(age * (1.1F + 0.30F * random.nextFloat()), 0.999F);
         return (segment + swing) / frames;
     }
 }

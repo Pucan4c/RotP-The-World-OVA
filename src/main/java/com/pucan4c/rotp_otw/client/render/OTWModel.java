@@ -1034,7 +1034,7 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
             if (!KickAfterimageTiming.enabledAtRange(i, rangeEfficiency, segment)) {
                 continue;
             }
-            float sample = KickAfterimageTiming.sample(loopPosition, OTWKickBarragePoses.hits(), i);
+            float sample = KickAfterimageTiming.sample(loopPosition, OTWKickBarragePoses.hits(), i, entity.getId(), segment);
             if (sample >= 0.0F) {
                 KickLegAfterimage.render(kickBarrageAnim, sample, entity, this, matrixStack, buffer,
                         segment, i, yRotRad, xRotRad, packedLight, packedOverlay, red, green, blue, alpha);

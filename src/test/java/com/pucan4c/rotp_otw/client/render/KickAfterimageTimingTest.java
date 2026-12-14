@@ -13,7 +13,7 @@ public class KickAfterimageTimingTest {
             float scaled = (position - (float) Math.floor(position)) * FRAMES;
             int segment = (int) scaled;
             for (int i = 0; i < KickAfterimageTiming.SAMPLE_COUNT; i++) {
-                float swing = KickAfterimageTiming.sample(position, FRAMES, i);
+                float swing = KickAfterimageTiming.sample(position, FRAMES, i, 7, (long) Math.floor(position * FRAMES));
                 if (segment % 2 == 1) {
                     assertEquals(-1.0F, swing, 0.0F);
                 }
@@ -28,13 +28,17 @@ public class KickAfterimageTimingTest {
     @Test
     public void swingsSpawnAtDifferentTimesAndAdvanceIndependently() {
         assertEquals(6, KickAfterimageTiming.SAMPLE_COUNT);
-        assertTrue(KickAfterimageTiming.sample(0.04F, FRAMES, 0) >= 0);
-        assertEquals(-1.0F, KickAfterimageTiming.sample(0.04F, FRAMES, 2), 0.0F);
-        float older = KickAfterimageTiming.sample(0.20F, FRAMES, 0);
-        float newer = KickAfterimageTiming.sample(0.20F, FRAMES, 5);
+        assertTrue(KickAfterimageTiming.sample(0.04F, FRAMES, 0, 7, 0) >= 0);
+        assertEquals(-1.0F, KickAfterimageTiming.sample(0.04F, FRAMES, 2, 7, 0), 0.0F);
+        assertEquals(KickAfterimageTiming.sample(0.20F, FRAMES, 0, 7, 0),
+                KickAfterimageTiming.sample(0.20F, FRAMES, 0, 7, 0), 0.0F);
+        assertNotEquals(KickAfterimageTiming.sample(0.20F, FRAMES, 0, 7, 0),
+                KickAfterimageTiming.sample(0.20F, FRAMES, 0, 7, 2), 0.000001F);
+        float older = KickAfterimageTiming.sample(0.20F, FRAMES, 0, 7, 0);
+        float newer = KickAfterimageTiming.sample(0.20F, FRAMES, 5, 7, 0);
         assertTrue(older > newer && newer >= 0.0F);
-        assertEquals(-1.0F, KickAfterimageTiming.sample(0.25F, FRAMES, 0), 0.0F);
-        assertTrue(KickAfterimageTiming.sample(0.625F, FRAMES, 2) >= 0.0F);
+        assertEquals(-1.0F, KickAfterimageTiming.sample(0.25F, FRAMES, 0, 7, 1), 0.0F);
+        assertTrue(KickAfterimageTiming.sample(0.625F, FRAMES, 2, 7, 2) >= 0.0F);
     }
 
     @Test
@@ -60,9 +64,9 @@ public class KickAfterimageTimingTest {
 
     @Test
     public void rejectsInvalidInputs() {
-        assertEquals(-1.0F, KickAfterimageTiming.sample(Float.NaN, FRAMES, 0), 0.0F);
-        assertEquals(-1.0F, KickAfterimageTiming.sample(0.1F, 0, 0), 0.0F);
-        assertEquals(-1.0F, KickAfterimageTiming.sample(0.1F, FRAMES, -1), 0.0F);
-        assertEquals(-1.0F, KickAfterimageTiming.sample(0.1F, FRAMES, KickAfterimageTiming.SAMPLE_COUNT), 0.0F);
+        assertEquals(-1.0F, KickAfterimageTiming.sample(Float.NaN, FRAMES, 0, 7, 0), 0.0F);
+        assertEquals(-1.0F, KickAfterimageTiming.sample(0.1F, 0, 0, 7, 0), 0.0F);
+        assertEquals(-1.0F, KickAfterimageTiming.sample(0.1F, FRAMES, -1, 7, 0), 0.0F);
+        assertEquals(-1.0F, KickAfterimageTiming.sample(0.1F, FRAMES, KickAfterimageTiming.SAMPLE_COUNT, 7, 0), 0.0F);
     }
 }

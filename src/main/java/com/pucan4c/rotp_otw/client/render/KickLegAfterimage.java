@@ -1,6 +1,6 @@
 package com.pucan4c.rotp_otw.client.render;
 
-import com.github.standobyte.jojo.client.render.entity.model.stand.HumanoidStandModel;
+import com.github.standobyte.jojo.init.ModEntityAttributes;
 import com.mojang.blaze3d.matrix.MatrixStack;
 import com.mojang.blaze3d.vertex.IVertexBuilder;
 import com.pucan4c.rotp_otw.entity.OTWEntity;
@@ -53,18 +53,23 @@ final class KickLegAfterimage {
         // Like the hand barrage, every swing has its own stable random origin and rotation.
         // Spread positions sideways and vertically, but limit forward displacement so the
         // ghosts do not fly away from the actual leg's reach.
-        double[] spread = KickAfterimageOffsets.create(entity.getId(), segment, sampleIndex, entity.getPrecision());
+        // Use precision without its distance penalty: range changes the number of swings,
+        // not the visual style of each swing.
+        double precision = entity.getAttributeValue(ModEntityAttributes.STAND_PRECISION.get())
+                * entity.getStaminaCondition();
+        double[] spread = KickAfterimageOffsets.create(entity.getId(), segment, sampleIndex, precision);
         double side = spread[0];
         double up = spread[1];
         double front = spread[2];
         float turn = (float) spread[3];
         float segmentPosition = loopProgress * OTWKickBarragePoses.hits();
         float extension = segmentPosition - (float) Math.floor(segmentPosition);
-        Vector3d offset = new Vector3d(side, up, front).xRot(xRotRad);
+        float swingEnvelope = 1.0F - Math.abs(1.0F - 2.0F * extension);
+        Vector3d offset = new Vector3d(side, up, KickAfterimageOffsets.forward(front, extension)).xRot(xRotRad);
 
         try {
             anim.poseLoopAt(loopProgress, entity, yRotOffsetRad, xRotRad);
-            rightLeg.zRot += HumanoidStandModel.barrageHitEasing(extension * 0.5F) * turn;
+            rightLeg.zRot += swingEnvelope * turn;
             for (ModelRenderer part : hidden) {
                 if (part != null) {
                     part.visible = false;
@@ -74,7 +79,7 @@ final class KickLegAfterimage {
             try {
                 matrixStack.translate(offset.x, offset.y, -offset.z);
                 otwModel.renderToBuffer(matrixStack, buffer, packedLight, packedOverlay,
-                        red, green, blue, alpha * 0.92F);
+                        red, green, blue, alpha * 0.75F);
             }
             finally {
                 matrixStack.popPose();
