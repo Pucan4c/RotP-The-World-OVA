@@ -12,17 +12,17 @@ final class KickAfterimageTiming {
         return Math.floorMod(frame, frames) % 2 == 1;
     }
 
-    /** Select fewer of the original six trails at range, retaining both sides of the spread. */
-    static boolean enabledAtRange(int sampleIndex, double rangeEfficiency) {
+    /** At maximum range only one original trail remains; rotate it between kicks. */
+    static boolean enabledAtRange(int sampleIndex, double rangeEfficiency, long segment) {
         if (sampleIndex < 0 || sampleIndex >= SAMPLE_COUNT) {
             return false;
         }
         double near = Math.max(0.0D, Math.min(1.0D, (rangeEfficiency - 0.25D) / 0.75D));
-        int count = 4 + (int) Math.round(near * 2.0D);
-        // Indices 0, 1, 4 and 5 remain at any range; fill the middle in as range decreases.
-        return sampleIndex != 2 && sampleIndex != 3
-                || sampleIndex == 2 && count >= 5
-                || sampleIndex == 3 && count >= 6;
+        int count = 1 + (int) Math.round(near * (SAMPLE_COUNT - 1));
+        // Outgoing segments are every other segment of the loop.
+        int rotation = (int) Math.floorMod(Math.floorDiv(segment, 2L), (long) SAMPLE_COUNT);
+        int rank = Math.floorMod(sampleIndex - rotation, SAMPLE_COUNT);
+        return rank < count;
     }
 
     /** Returns a position in the loop, or -1 when this sample must not be drawn. */

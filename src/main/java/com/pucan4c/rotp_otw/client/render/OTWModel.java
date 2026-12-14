@@ -1031,7 +1031,7 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
         long segment = (long) Math.floor(loopPosition * OTWKickBarragePoses.hits());
         double rangeEfficiency = entity.getRangeEfficiency();
         for (int i = 0; i < KickAfterimageTiming.SAMPLE_COUNT; i++) {
-            if (!KickAfterimageTiming.enabledAtRange(i, rangeEfficiency)) {
+            if (!KickAfterimageTiming.enabledAtRange(i, rangeEfficiency, segment)) {
                 continue;
             }
             float sample = KickAfterimageTiming.sample(loopPosition, OTWKickBarragePoses.hits(), i);

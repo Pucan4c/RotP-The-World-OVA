@@ -5,17 +5,24 @@ import org.junit.Test;
 
 public class KickBarrageRatesTest {
     @Test
-    public void nearIsSlightlySlowerAndFarDoesNotBecomeNearlyStationary() {
-        // At default speed, 0.5.25 used 40 hits/s near and 4 hits/s at maximum range.
-        assertEquals(34, KickBarrageRates.kickHitsPerSecond(100, 100));
-        assertEquals(19, KickBarrageRates.kickHitsPerSecond(10, 100));
-        assertEquals(27, KickBarrageRates.kickHitsPerSecond(80, 100));
+    public void keepsNearRateAndFarIsSlightlyBelowHandBarrage() {
+        assertEquals(34, KickBarrageRates.kickHitsPerSecond(100, 100, 1.0D));
+        assertEquals(9, KickBarrageRates.kickHitsPerSecond(10, 100, 0.25D));
+        assertEquals(14, KickBarrageRates.kickHitsPerSecond(15, 140, 0.25D));
+        assertEquals(0, KickBarrageRates.kickHitsPerSecond(1, 100, 0.25D));
+        assertEquals(0, KickBarrageRates.kickHitsPerSecond(0, 100, 0.25D));
     }
 
     @Test
-    public void referenceSpeedStillAccountsForExhaustionAndZero() {
-        assertEquals(0, KickBarrageRates.kickHitsPerSecond(0, 0));
-        assertTrue(KickBarrageRates.kickHitsPerSecond(0, 50)
-                < KickBarrageRates.kickHitsPerSecond(0, 100));
+    public void hitRateFallsWithRangeAndRespondsToStamina() {
+        int near = KickBarrageRates.kickHitsPerSecond(100, 100, 1.0D);
+        int middle = KickBarrageRates.kickHitsPerSecond(40, 100, 0.625D);
+        int far = KickBarrageRates.kickHitsPerSecond(10, 100, 0.25D);
+        assertTrue(near > middle && middle > far);
+        assertTrue(KickBarrageRates.kickHitsPerSecond(4, 50, 0.25D) < far);
+        assertEquals(0, KickBarrageRates.kickHitsPerSecond(0, 0, 1.0D));
+        for (int hand = 1; hand <= 200; hand++) {
+            assertTrue(KickBarrageRates.kickHitsPerSecond(hand, 300, 0.25D) < hand);
+        }
     }
 }

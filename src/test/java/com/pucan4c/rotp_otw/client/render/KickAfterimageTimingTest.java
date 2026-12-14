@@ -38,23 +38,24 @@ public class KickAfterimageTimingTest {
     }
 
     @Test
-    public void distanceReducesTrailsWhileKeepingBothSides() {
+    public void rangeReducesTrailsToOneAndRotatesItsOrigin() {
         int near = 0, middle = 0, far = 0;
         for (int i = 0; i < KickAfterimageTiming.SAMPLE_COUNT; i++) {
-            if (KickAfterimageTiming.enabledAtRange(i, 1.0D)) near++;
-            if (KickAfterimageTiming.enabledAtRange(i, 0.625D)) middle++;
-            if (KickAfterimageTiming.enabledAtRange(i, 0.25D)) {
+            if (KickAfterimageTiming.enabledAtRange(i, 1.0D, 0)) near++;
+            if (KickAfterimageTiming.enabledAtRange(i, 0.625D, 0)) middle++;
+            if (KickAfterimageTiming.enabledAtRange(i, 0.25D, 0)) {
                 far++;
-                assertTrue(KickAfterimageTiming.enabledAtRange(i, 0.625D));
+                assertTrue(KickAfterimageTiming.enabledAtRange(i, 0.625D, 0));
             }
         }
         assertEquals(6, near);
-        assertEquals(5, middle);
-        assertEquals(4, far);
-        assertTrue(KickAfterimageTiming.enabledAtRange(0, 0.25D));
-        assertTrue(KickAfterimageTiming.enabledAtRange(5, 0.25D));
-        assertFalse(KickAfterimageTiming.enabledAtRange(-1, 1.0D));
-        assertFalse(KickAfterimageTiming.enabledAtRange(6, 1.0D));
+        assertEquals(4, middle);
+        assertEquals(1, far);
+        assertTrue(KickAfterimageTiming.enabledAtRange(0, 0.25D, 0));
+        assertFalse(KickAfterimageTiming.enabledAtRange(0, 0.25D, 2));
+        assertTrue(KickAfterimageTiming.enabledAtRange(1, 0.25D, 2));
+        assertFalse(KickAfterimageTiming.enabledAtRange(-1, 1.0D, 0));
+        assertFalse(KickAfterimageTiming.enabledAtRange(6, 1.0D, 0));
     }
 
     @Test

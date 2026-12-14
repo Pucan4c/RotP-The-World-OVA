@@ -34,19 +34,20 @@ public class OTWKickBarrage extends StandEntityMeleeBarrage {
     /** Hit rate at the current distance; stamina still affects the reference speed. */
     public static int getKickHitsPerSecond(StandEntity stand) {
         int effectiveHandHits = StandStatFormulas.getBarrageHitsPerSecond(stand.getAttackSpeed());
-        return KickBarrageRates.kickHitsPerSecond(effectiveHandHits, getNoRangeHandHits(stand));
+        return KickBarrageRates.kickHitsPerSecond(effectiveHandHits, getNoRangeHandHits(stand),
+                stand.getRangeEfficiency());
     }
 
     /** No-range rate at the stand's current stamina, for the visual animation clock. */
     public static int getNearKickHitsPerSecond(StandEntity stand) {
         int hits = getNoRangeHandHits(stand);
-        return KickBarrageRates.kickHitsPerSecond(hits, hits);
+        return KickBarrageRates.kickHitsPerSecond(hits, hits, 1.0D);
     }
 
     /** Full-stamina, no-range reference for keeping the visual speed in step with hits. */
     public static int getFullKickHitsPerSecond(StandEntity stand) {
         int handHits = StandStatFormulas.getBarrageHitsPerSecond(stand.getAttributeValue(Attributes.ATTACK_SPEED));
-        return KickBarrageRates.kickHitsPerSecond(handHits, handHits);
+        return KickBarrageRates.kickHitsPerSecond(handHits, handHits, 1.0D);
     }
 
     private static int getNoRangeHandHits(StandEntity stand) {
