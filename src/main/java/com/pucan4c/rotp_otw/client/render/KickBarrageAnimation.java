@@ -6,7 +6,6 @@ import com.github.standobyte.jojo.client.render.entity.pose.ModelPose;
 import com.github.standobyte.jojo.client.render.entity.pose.ModelPoseTransition;
 import com.github.standobyte.jojo.client.render.entity.pose.ModelPoseTransitionMultiple;
 import com.github.standobyte.jojo.client.render.entity.pose.anim.IActionAnimation;
-import com.pucan4c.rotp_otw.action.stand.OTWKickBarrage;
 import com.pucan4c.rotp_otw.entity.OTWEntity;
 
 import net.minecraft.util.HandSide;
@@ -19,12 +18,14 @@ import net.minecraft.util.math.MathHelper;
  *
  * The way out is the tail of the clip, which ends exactly on the idle stance, so nothing
  * jumps when the barrage stops.
+ *
+ * While the leg is being thrown out it leaves afterimages behind it, like the fists of the hand
+ * barrage do (see {@link KickLegAfterimage}). None are left while the leg folds back in.
  */
+@SuppressWarnings("deprecation")
 public class KickBarrageAnimation implements IActionAnimation<OTWEntity> {
 
-    /** The loop of the clip. */
     private final Loop loop;
-    /** The tail of the clip, walking the stand into the idle stance. */
     private final IModelPose<OTWEntity> recovery;
 
     private KickBarrageAnimation(Loop loop, IModelPose<OTWEntity> recovery) {
@@ -49,35 +50,26 @@ public class KickBarrageAnimation implements IActionAnimation<OTWEntity> {
             return;
         }
         switch (phase) {
-        case PERFORM:
-            // The loop of the barrage runs on the ticks of the game, not on the completion of
-            // the whole attack: the attack lasts seconds and a single kick a few ticks, so the
-            // progress of the attack would barely move the leg at all.
-            loop.poseModel(MathHelper.frac(ticks / OTWKickBarrage.KICK_ANIM_LOOP_LEN),
+        case PERFORM: {
+            float loopPosition = entity == null ? 0.0F
+                    : entity.getKickBarrageLoopPosition(ticks - entity.tickCount);
+            loop.poseModel(MathHelper.frac(loopPosition),
                     entity, ticks, yRotOffsetRad, xRotRad, HandSide.RIGHT);
             break;
+        }
         case RECOVERY:
             recovery.poseModel(phaseCompletion, entity, ticks, yRotOffsetRad, xRotRad, HandSide.RIGHT);
             break;
         default:
-            // The action skips its wind up, but if it ever runs, waiting in the first frame of
-            // the clip is better than jumping.
             loop.poseModel(0.0F, entity, ticks, yRotOffsetRad, xRotRad, HandSide.RIGHT);
             break;
         }
     }
 
-    /**
-     * The loop of the barrage. The clip frames are poses the leg passes through, not stills to
-     * hold: playing one frame per tick and jumping to the next made the animation step frame
-     * by frame and snap. So each pair of neighbouring frames (the last one wraps back to the
-     * first) is a transition, and the loop blends through it for the whole segment.
-     *
-     * The blend is eased with a smoothstep, which is slow at both ends of a segment: the leg
-     * gathers for an instant in the fold, swings fast through the middle where the kick lands,
-     * and settles for an instant at full extension before it folds again. The fold between
-     * kicks survives, it just stops being a jump cut.
-     */
+    void poseLoopAt(float loopProgress, OTWEntity entity, float yRotOffsetRad, float xRotRad) {
+        loop.poseModel(MathHelper.frac(loopProgress), entity, 0.0F, yRotOffsetRad, xRotRad, HandSide.RIGHT);
+    }
+
     private static class Loop implements IModelPose<OTWEntity> {
         private final ModelPoseTransition<OTWEntity>[] transitions;
 
@@ -106,8 +98,6 @@ public class KickBarrageAnimation implements IActionAnimation<OTWEntity> {
 
         @Override
         public IModelPose<OTWEntity> setEasing(java.util.function.UnaryOperator<Float> function) {
-            // The segments carry their own easing; blending the whole loop would not line up
-            // with the frames the hits land on.
             return this;
         }
     }

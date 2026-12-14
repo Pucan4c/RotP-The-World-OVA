@@ -13,7 +13,7 @@ import net.minecraft.util.math.vector.Vector3d;
 
 public class OTWFlipSmash extends OTWSmash {
 
-    private static final float FLIP_WINDUP_MULTIPLIER = 1.1F;
+    private static final float FLIP_WINDUP_MULTIPLIER = 1.4F;
     private static final float FLIP_RECOVERY_MULTIPLIER = 0.5F;
     private static final double SLAM_SPEED = 0.7D;
 

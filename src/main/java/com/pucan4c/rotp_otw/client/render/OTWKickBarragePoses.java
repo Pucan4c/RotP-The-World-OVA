@@ -6,21 +6,8 @@ import com.pucan4c.rotp_otw.entity.OTWEntity;
 
 import net.minecraft.client.renderer.model.ModelRenderer;
 
-/**
- * The poses of the kick barrage, taken from the clip animated in Blockbench.
- *
- * The clip is not a two sided loop: the leg folds in, is thrown out high, folds in again and is
- * thrown out low, and the arms are held differently for the high and the low hit. The frames
- * are listed here in the order the clip plays them, so the leg keeps alternating and the arms
- * keep changing with it.
- *
- * The clip is taken into the game model mirrored: x and y are negated, and the four hundred
- * degrees of body turn the clip wraps around are brought back into -180..180 so the stance does
- * not spin around an extra turn.
- */
 public class OTWKickBarragePoses {
 
-    /** Folded in, the arms pulled back, right before the high kick. */
     private static final Object[] FOLD_HIGH = {
             "body", -43F, -51.71F, 36.2F,
             "upperPart", 0F, -2.5F, 25F,
@@ -35,7 +22,6 @@ public class OTWKickBarragePoses {
             "rightLowerLeg", 95F, 0F, 0F,
     };
 
-    /** The kick that goes out high, the leg almost straight. */
     private static final Object[] KICK_HIGH = {
             "body", -43F, -51.71F, 36.2F,
             "upperPart", 0F, 2.5F, 25F,
@@ -50,7 +36,6 @@ public class OTWKickBarragePoses {
             "rightLowerLeg", 22.5F, 0F, 0F,
     };
 
-    /** Folded in, the arms pulled in a little further, right before the low kick. */
     private static final Object[] FOLD_LOW = {
             "body", -43F, -51.71F, 36.2F,
             "upperPart", 0F, -2.5F, 25F,
@@ -65,7 +50,6 @@ public class OTWKickBarragePoses {
             "rightLowerLeg", 95F, 0F, 0F,
     };
 
-    /** The kick that goes out low, the leg folded down at the knee. */
     private static final Object[] KICK_LOW = {
             "body", -43F, -51.71F, 36.2F,
             "upperPart", 0F, 2.5F, 25F,
@@ -80,7 +64,6 @@ public class OTWKickBarragePoses {
             "rightLowerLeg", 22.5F, 0F, 0F,
     };
 
-    /** The clip turning back towards the idle stance, the last kick still on the leg. */
     private static final Object[] CLOSING = {
             "body", -31.33F, -32.54F, 23.7F,
             "upperPart", 0F, -0.83F, 16.67F,
@@ -95,7 +78,6 @@ public class OTWKickBarragePoses {
             "rightLowerLeg", 70F, 0F, 0F,
     };
 
-    /** Almost down, the arms already opening. */
     private static final Object[] SETTLING = {
             "body", -19.67F, -13.38F, 11.2F,
             "upperPart", 0F, -4.17F, 8.34F,
@@ -110,7 +92,6 @@ public class OTWKickBarragePoses {
             "rightLowerLeg", 45F, 0F, 0F,
     };
 
-    /** The last frame of the clip, close to the idle stance, so the way out is smooth. */
     private static final Object[] LANDING = {
             "body", -8F, 5.79F, -1.3F,
             "upperPart", 0F, -7.5F, 0F,
@@ -125,14 +106,11 @@ public class OTWKickBarragePoses {
             "rightLowerLeg", 20F, 0F, 0F,
     };
 
-    /** The frames of the loop, in the order the clip plays them. */
     private static final Object[][] HITS = { FOLD_HIGH, KICK_HIGH, FOLD_LOW, KICK_LOW };
-    /** The frames that walk the stand back into the idle stance, in order. */
     private static final Object[][] CLOSING_POSES = { CLOSING, SETTLING, LANDING };
 
     private OTWKickBarragePoses() {}
 
-    /** How many frames the loop of the clip has: fold, high kick, fold, low kick. */
     public static int hits() {
         return HITS.length;
     }
@@ -141,9 +119,8 @@ public class OTWKickBarragePoses {
         return pose(model, HITS[Math.floorMod(frame, HITS.length)]);
     }
 
-    /** Index of the frames the leg is thrown out on, which are the ones that land the hits. */
     public static boolean isHitFrame(int frame) {
-        return Math.floorMod(frame, HITS.length) % 2 == 1;
+        return KickAfterimageTiming.isHitFrame(frame, HITS.length);
     }
 
     public static int closingFrames() {
@@ -161,9 +138,6 @@ public class OTWKickBarragePoses {
             rotations[i] = RotationAngle.fromDegrees(part,
                     (Float) angles[i * 4 + 1], (Float) angles[i * 4 + 2], (Float) angles[i * 4 + 3]);
         }
-        // The clip's head angles are root relative, like the head group in the project, so
-        // they are used as they are. The model only seats the head pivot on the neck point
-        // at the end of every frame (OTWModel.seatHeadOnNeck); it does not add the body turn.
         return new ModelPose<OTWEntity>(rotations);
     }
 }

@@ -2,8 +2,10 @@ package com.pucan4c.rotp_otw.init;
 
 import com.pucan4c.rotp_otw.RotpOTWA;
 
+import java.util.Arrays;
+import java.util.List;
+import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.Supplier;
-import com.github.standobyte.jojo.util.mc.MultiSoundEvent;
 import com.github.standobyte.jojo.util.mc.OstSoundList;
 
 import net.minecraft.util.ResourceLocation;
@@ -28,6 +30,9 @@ public class InitSounds {
     public static final RegistryObject<SoundEvent> DIOVA_THE_WORLD = SOUNDS.register("diova_the_world",
             () -> new SoundEvent(new ResourceLocation(RotpOTWA.MOD_ID, "diova_the_world"))
     );
+    public static final RegistryObject<SoundEvent> DIOVA_THE_WORLD_2 = SOUNDS.register("diova_the_world_2",
+            () -> new SoundEvent(new ResourceLocation(RotpOTWA.MOD_ID, "diova_the_world_2"))
+    );
     public static final RegistryObject<SoundEvent> DIOVA_DIE = SOUNDS.register("diova_die",
             () -> new SoundEvent(new ResourceLocation(RotpOTWA.MOD_ID, "diova_die"))
     );
@@ -35,11 +40,28 @@ public class InitSounds {
             () -> new SoundEvent(new ResourceLocation(RotpOTWA.MOD_ID, "diova_die_2"))
     );
     public static final RegistryObject<SoundEvent> DIOVA_TIME_STOP = SOUNDS.register("diova_time_stop",
-            () -> new MultiSoundEvent(new ResourceLocation(RotpOTWA.MOD_ID, "diova_time_stop"), new ResourceLocation(RotpOTWA.MOD_ID, "diova_time_stop_2"), new ResourceLocation(RotpOTWA.MOD_ID, "diova_time_stop_3"), new ResourceLocation(RotpOTWA.MOD_ID, "diova_toki_yo_tomare"), new ResourceLocation(RotpOTWA.MOD_ID, "diova_tomare_toki_yo"))
+            () -> new SoundEvent(new ResourceLocation(RotpOTWA.MOD_ID, "diova_time_stop"))
+    );
+    public static final RegistryObject<SoundEvent> DIOVA_TIME_STOP_2 = SOUNDS.register("diova_time_stop_2",
+            () -> new SoundEvent(new ResourceLocation(RotpOTWA.MOD_ID, "diova_time_stop_2"))
+    );
+    public static final RegistryObject<SoundEvent> DIOVA_TIME_STOP_3 = SOUNDS.register("diova_time_stop_3",
+            () -> new SoundEvent(new ResourceLocation(RotpOTWA.MOD_ID, "diova_time_stop_3"))
+    );
+    public static final RegistryObject<SoundEvent> DIOVA_TOKI_YO_TOMARE = SOUNDS.register("diova_toki_yo_tomare",
+            () -> new SoundEvent(new ResourceLocation(RotpOTWA.MOD_ID, "diova_toki_yo_tomare"))
+    );
+    public static final RegistryObject<SoundEvent> DIOVA_TOMARE_TOKI_YO = SOUNDS.register("diova_tomare_toki_yo",
+            () -> new SoundEvent(new ResourceLocation(RotpOTWA.MOD_ID, "diova_tomare_toki_yo"))
     );
     public static final RegistryObject<SoundEvent> DIOVA_TIME_RESUMES = SOUNDS.register("diova_time_resumes",
-            () -> new MultiSoundEvent(new ResourceLocation(RotpOTWA.MOD_ID, "diova_time_resumes"),
-                  new ResourceLocation(RotpOTWA.MOD_ID, "diova_time_resumes_2"), new ResourceLocation(RotpOTWA.MOD_ID, "diova_time_resumes_3"))
+            () -> new SoundEvent(new ResourceLocation(RotpOTWA.MOD_ID, "diova_time_resumes"))
+    );
+    public static final RegistryObject<SoundEvent> DIOVA_TIME_RESUMES_2 = SOUNDS.register("diova_time_resumes_2",
+            () -> new SoundEvent(new ResourceLocation(RotpOTWA.MOD_ID, "diova_time_resumes_2"))
+    );
+    public static final RegistryObject<SoundEvent> DIOVA_TIME_RESUMES_3 = SOUNDS.register("diova_time_resumes_3",
+            () -> new SoundEvent(new ResourceLocation(RotpOTWA.MOD_ID, "diova_time_resumes_3"))
     );
     public static final RegistryObject<SoundEvent> DIOVA_TIMES_UP = SOUNDS.register("diova_times_up",
             () -> new SoundEvent(new ResourceLocation(RotpOTWA.MOD_ID, "diova_times_up"))
@@ -98,6 +120,19 @@ public class InitSounds {
     public static final RegistryObject<SoundEvent> FUEL_TRUCK_LAND = SOUNDS.register("fuel_truck_land",
             () -> new SoundEvent(new ResourceLocation(RotpOTWA.MOD_ID, "fuel_truck_land"))
     );
+    private static final List<Supplier<SoundEvent>> TIME_STOP_VOICES = Arrays.asList(
+            DIOVA_THE_WORLD, DIOVA_THE_WORLD_2, DIOVA_TIME_STOP, DIOVA_TIME_STOP_2,
+            DIOVA_TIME_STOP_3, DIOVA_TOKI_YO_TOMARE, DIOVA_TOMARE_TOKI_YO);
+    private static final List<Supplier<SoundEvent>> RESUME_VOICES = Arrays.asList(
+            DIOVA_TIME_RESUMES, DIOVA_TIME_RESUMES_2, DIOVA_TIME_RESUMES_3);
+
+    public static final Supplier<SoundEvent> RANDOM_TIME_STOP_VOICE = () -> choose(TIME_STOP_VOICES);
+    public static final Supplier<SoundEvent> RANDOM_RESUME_VOICE = () -> choose(RESUME_VOICES);
+
+    private static SoundEvent choose(List<Supplier<SoundEvent>> choices) {
+        return choices.get(ThreadLocalRandom.current().nextInt(choices.size())).get();
+    }
+
     public static final OstSoundList OTW_OST = new OstSoundList(
             new ResourceLocation(RotpOTWA.MOD_ID, "otw_ost"), SOUNDS);
 }

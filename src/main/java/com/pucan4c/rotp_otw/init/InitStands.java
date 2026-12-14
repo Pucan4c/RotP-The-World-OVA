@@ -31,7 +31,7 @@ public class InitStands {
     @SuppressWarnings("unchecked")
     public static final DeferredRegister<StandType<?>> STANDS = DeferredRegister.create(
             (Class<StandType<?>>) ((Class<?>) StandType.class), RotpOTWA.MOD_ID);
-    
+
  // ======================================== The World Ova ========================================
     public static final RegistryObject<StandEntityHeavyAttack> OTW_ULTRA_PUNCH = ACTIONS.register("otw_ultra_punch",
          () -> new OTWUltraPunch(new StandEntityHeavyAttack.Builder().holdToFire(16, false).staminaCost(350)
@@ -49,16 +49,12 @@ public class InitStands {
     public static final RegistryObject<StandEntityAction> OTW_BARRAGE = ACTIONS.register("otw_barrage",
             () -> new StandEntityMeleeBarrage(new StandEntityMeleeBarrage.Builder()
                     .barrageHitSound(InitSounds.OTW_BARRAGE_HIT)
-                    .standSound(InitSounds.OTW_BARRAGE)
-                    .shout(() -> new com.github.standobyte.jojo.util.mc.MultiSoundEvent(
-                            new ResourceLocation(RotpOTWA.MOD_ID, "diova_barrage"),
-                            new ResourceLocation(RotpOTWA.MOD_ID, "diova_die_2")))));
+                    .standSound(InitSounds.OTW_BARRAGE)));
 
     public static final RegistryObject<StandEntityAction> OTW_KICK_BARRAGE = ACTIONS.register("otw_kick_barrage",
             () -> new OTWKickBarrage(new StandEntityMeleeBarrage.Builder()
                     .standPose(OTWKickBarrage.KICK_BARRAGE)
                     .barrageHitSound(InitSounds.OTW_BARRAGE_HIT)
-                    .standSound(InitSounds.OTW_BARRAGE)
                     .partsRequired(StandInstance.StandPart.LEGS)));
 
     public static final RegistryObject<StandEntityHeavyAttack> OTW_SMASH = ACTIONS.register("otw_smash",
@@ -83,11 +79,11 @@ public class InitStands {
             () -> new TheWorldTimeStop(new TimeStop.Builder().holdToFire(32, false).staminaCost(225).staminaCostTick(7.5F).heldWalkSpeed(0)
                     .resolveLevelToUnlock(3).isTrained()
                     .ignoresPerformerStun()
-                    .shout(InitSounds.DIOVA_THE_WORLD)
+                    .shout(InitSounds.RANDOM_TIME_STOP_VOICE)
                     .partsRequired(StandInstance.StandPart.MAIN_BODY)
-                    .voiceLineWithStandSummoned(InitSounds.DIOVA_TIME_STOP)
+                    .voiceLineWithStandSummoned(InitSounds.RANDOM_TIME_STOP_VOICE)
                     .timeStopSound(InitSounds.OTW_TIME_STOP)
-                    .addTimeResumeVoiceLine(InitSounds.DIOVA_TIME_RESUMES, true)
+                    .addTimeResumeVoiceLine(InitSounds.RANDOM_RESUME_VOICE, true)
                     .addTimeResumeVoiceLine(InitSounds.DIOVA_TIMES_UP, false)
                     .timeResumeSound(InitSounds.OTW_TIME_RESUME)
                     .shaderEffect(new ResourceLocation("jojo", "shaders/post/time_stop_tw.json"), true)
@@ -95,7 +91,6 @@ public class InitStands {
 
     public static final RegistryObject<TimeResume> OTW_TIME_RESUME = ACTIONS.register("otw_time_resume",
             () -> new TimeResume(new StandAction.Builder().shiftVariationOf(OTW_TIME_STOP)));
-    
     public static final RegistryObject<TimeStopInstant> OTW_TIME_STOP_BLINK = ACTIONS.register("otw_ts_blink",
             () -> new TimeStopInstant(new StandAction.Builder()
                     .resolveLevelToUnlock(2).isTrained()
@@ -110,7 +105,7 @@ public class InitStands {
                     .resolveLevelToUnlock(3).standUserWalkSpeed(0.8F)
                     .standPose(TheWorldTSHeavyAttack.TS_PUNCH_POSE).standWindupDuration(5).cooldown(40)
                     .partsRequired(StandInstance.StandPart.MAIN_BODY, StandInstance.StandPart.ARMS),
-                    OTW_TIME_STOP_BLINK));
+                    OTW_TIME_STOP));
 
     public static final RegistryObject<OTWZoom> OTW_ZOOM = ACTIONS.register("otw_zoom",
             () -> new OTWZoom(new StandEntityAction.Builder()
@@ -143,6 +138,7 @@ public class InitStands {
                             .durability(13, 20)
                             .precision(16, 20)
                             .build("The World (Ova)"))
+                    .addSummonShout(InitSounds.DIOVA_APPEAR)
                     .addOst(InitSounds.OTW_OST)
                     .build(),
                     InitEntities.ENTITIES,

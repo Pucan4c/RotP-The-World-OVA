@@ -1,14 +1,8 @@
 #!/usr/bin/env python3
-"""Builds blockbench/the_world_ova.animation.json - a starter animation file for the OVA
-stand, in the exact gecko format RotP reads (assets/<any>/animations/<model_id>.animation.json).
 
-RotP picks the file up by the model name, so the file is called "otw.animation.json" in
-the mod and the animations inside it are named after the StandPose ids:
-idle, block, barrage, kick, heavyPunch, finisherPunch, timeStop, timeBreaker, summon..."""
 import json
 from pathlib import Path
 
-# The idle clip of the base mod's The World, copied keyframe for keyframe.
 IDLE = {
     "loop": True,
     "animation_length": 8,
@@ -65,18 +59,14 @@ IDLE = {
     },
 }
 
-# A keyframe helper: vector per bone, one frame.
 def pose(**bones):
     return {bone: {"rotation": {"vector": v}} for bone, v in bones.items()}
 
-# Starter clips: the poses that already exist in the addon, as editable keyframes.
 FINISHER = {
     "loop": "hold_on_last_frame",
     "animation_length": 1.5,
     "timeline": {"0.0": "phase = WINDUP;", "1.05": "phase = PERFORM;", "1.2": "phase = RECOVERY;"},
     "bones": {
-        # The head is carried around with the body through the flip (the OVA head is a root
-        # bone of its own, the addon pins it to the neck while the finisher plays).
         "head": {"rotation": {"0.0": {"vector": ["query.head_x_rotation", "query.head_y_rotation", 0]},
                               "0.3": {"vector": [30, 0, 0]},
                               "0.75": {"vector": [190, 0, 0]},
@@ -105,8 +95,6 @@ FINISHER = {
                                       "0.9": {"vector": [25, 0, 0]},
                                       "1.05": {"vector": [30, 0, 0]},
                                       "1.5": {"vector": [7.5, 0, 0]}}},
-        # The kicking leg: tucked in through the flip, then snapped out straight so the heel
-        # comes down on the target from above.
         "rightLeg": {"rotation": {"0.0": {"vector": [6.8105, -11.29238, 10.64142]},
                                   "0.3": {"vector": [-55, 0, 0]},
                                   "0.75": {"vector": [-70, 0, 0]},
@@ -202,7 +190,6 @@ TIME_BREAKER = {
     },
 }
 
-# The kick barrage: body static, only the right leg kicks (left leg planted).
 BARRAGE = {
     "loop": "hold_on_last_frame",
     "animation_length": 0.4,
@@ -220,7 +207,6 @@ BARRAGE = {
     },
 }
 
-# The block: unchanged base mod pose, kept here so it can be tweaked in Blockbench.
 BLOCK = {
     "loop": "hold_on_last_frame",
     "bones": {
@@ -239,7 +225,6 @@ BLOCK = {
     },
 }
 
-# The time stop of the base mod, full clip, unchanged speed (1.0 s cast + 1.2 s settle).
 TIME_STOP = {
     "loop": "hold_on_last_frame",
     "animation_length": 2.2,

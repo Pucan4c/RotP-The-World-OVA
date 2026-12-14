@@ -1,9 +1,5 @@
 #!/usr/bin/env python3
-"""Builds blockbench/the_world_ova.bbmodel from OTWModel.java.
 
-Groups = ModelRenderer bones, elements = addBox / MeshModelBox geometry in absolute
-coordinates, the Minecraft model space is converted to the Blockbench one.
-"""
 import base64
 import json
 import math
@@ -20,7 +16,6 @@ ANIMATIONS = sys.argv[4] if len(sys.argv) > 4 else str(ROOT / 'blockbench/otw.an
 PNG = ROOT / 'src/main/resources/assets/rotp_otw/textures/entity/stand/the_world_ova.png'
 
 java = SRC.read_text().replace('\t', '    ')
-# feet of a living entity sit at y = 24 in the model space
 GROUND = 24.0
 
 
@@ -46,7 +41,6 @@ BOX_RE = re.compile(
 VERTEX_RE = re.compile(r'\.withVertex\(([^)]*)\)')
 ADDCUBE_RE = re.compile(r'^\s{8}\.buildCube\(\)\.addCube\((\w+)\);$')
 
-# ------------------------------------------------------------------ 1. bones
 parts = {}
 order = []
 current = None
@@ -70,7 +64,6 @@ for raw in java.splitlines():
     if m and m.group(1) in parts:
         parts[m.group(1)]['children'].append(m.group(2))
 
-# ------------------------------------------------------------------ 2. boxes
 for raw in java.splitlines():
     m = BOX_RE.match(raw)
     if not m:
@@ -85,7 +78,6 @@ for raw in java.splitlines():
         'inflate': fnum(m.group(10)), 'mirror': m.group(11) == 'true',
     })
 
-# ------------------------------------------------------------------ 3. meshes
 lines = java.splitlines()
 i = 0
 while i < len(lines):
@@ -107,7 +99,6 @@ while i < len(lines):
             i = j
     i += 1
 
-# ------------------------------------------------------------------ 4. world positions
 children_of = {n: [] for n in parts}
 for name, part in parts.items():
     for child in part['children']:
@@ -132,7 +123,6 @@ for name in roots:
 
 
 def to_bb(point):
-    """Model space (y down, feet at 24) -> Blockbench (y up, feet at 0)."""
     return [-point[0], GROUND - point[1], point[2]]
 
 
@@ -140,7 +130,6 @@ def pivot_bb(name):
     return to_bb(abs_pivot[name])
 
 
-# ------------------------------------------------------------------ 5. texture size
 tex_w, tex_h = 128, 128
 m = re.search(r'texWidth = (\d+);', java)
 if m:
@@ -149,13 +138,11 @@ m = re.search(r'texHeight = (\d+);', java)
 if m:
     tex_h = int(m.group(1))
 
-# ------------------------------------------------------------------ 6. elements
 elements = []
 owner = {}
 
 
 def box_faces(size, uv_offset, mirror):
-    """The Minecraft box UV layout in whole pixels, stretched onto each face."""
     dx, dy, dz = size
     u, v = uv_offset
     ix, iy, iz = math.ceil(dx - 1e-4), math.ceil(dy - 1e-4), math.ceil(dz - 1e-4)
@@ -192,8 +179,6 @@ for name in order:
     part = parts[name]
     pivot = abs_pivot[name]
     for box in part['boxes']:
-        # The box itself keeps the size written in the code, the inflate is a separate
-        # field: Blockbench grows the cube on screen exactly like the game does.
         size = box['size']
         lo = to_bb([pivot[0] + box['x'], pivot[1] + box['y'], pivot[2] + box['z']])
         hi = to_bb([pivot[0] + box['x'] + size[0],
@@ -213,8 +198,6 @@ for name in order:
             'color': 0,
             'origin': [0, 0, 0],
             'faces': box_faces(size, box['uv'], box['mirror']),
-            # Blockbench rebuilds the box UV from this pair, without it the whole skin
-            # would be squeezed into a single pixel and the model shows untextured
             'uv_offset': rnd(list(box['uv'])),
             'type': 'cube',
             'uuid': uid(),
@@ -232,7 +215,6 @@ for name in order:
         keys = {}
 
         def vertex_key(point):
-            # kept as written in the code, relative to the bone pivot
             key = tuple(round(c, 4) for c in point)
             if key not in keys:
                 label = 'v%03d' % len(keys)
@@ -267,7 +249,6 @@ for name in order:
         owner[element['uuid']] = name
         elements.append(element)
 
-# ------------------------------------------------------------------ 7. outliner
 UUID_BY_NAME = {name: uid() for name in parts}
 
 
@@ -309,9 +290,7 @@ root = {
     'children': [group_node(name) for name in roots],
 }
 
-# ------------------------------------------------------------------ 8. animations
 def convert_animation(source):
-    """Gecko style clips -> Blockbench keyframes, the bone name is resolved to its uuid."""
     animations = []
     for clip_name, clip in source.get('animations', {}).items():
         animators = {}
@@ -367,7 +346,6 @@ animations = []
 if ANIMATIONS and Path(ANIMATIONS).exists():
     animations = convert_animation(json.loads(Path(ANIMATIONS).read_text()))
 
-# ------------------------------------------------------------------ 9. project
 texture_source = ''
 if PNG.exists():
     texture_source = 'data:image/png;base64,' + base64.b64encode(PNG.read_bytes()).decode('ascii')
@@ -420,7 +398,6 @@ OUT.parent.mkdir(parents=True, exist_ok=True)
 OUT.write_text(json.dumps(model, indent=2))
 
 
-# bone ids for the animation clips
 bones = {name: UUID_BY_NAME[name] for name in parts}
 (OUT.parent / 'bones.json').write_text(json.dumps(bones, indent=2, sort_keys=True))
 

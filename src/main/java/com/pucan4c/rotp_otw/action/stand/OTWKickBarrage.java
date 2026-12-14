@@ -12,23 +12,13 @@ import com.github.standobyte.jojo.power.impl.stand.IStandPower;
 import com.github.standobyte.jojo.util.mc.damage.StandEntityDamageSource;
 
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.ai.attributes.Attributes;
 import net.minecraft.world.World;
 
 public class OTWKickBarrage extends StandEntityMeleeBarrage {
     public static final StandPose KICK_BARRAGE = new StandPose("kickBarrage");
 
-    /** The legs move at their own pace, close to the 20 ticks per second of the clip. */
-    public static final float KICK_ANIM_LOOP_LEN = 4F;
-    /**
-     * The kicks land less often than the punches of a hand barrage: the animation cycles
-     * every 4 ticks, but a hit only goes through every other tick. The hits are then about
-     * three quarters of what a hand barrage does, while the leg keeps swinging quickly.
-     */
-    private static final int HIT_INTERVAL = 2;
-    /**
-     * The leg needs room, so the stand steps further away from the user than it does for the
-     * hand barrage, which keeps it almost right next to them.
-     */
+    public static final float KICK_ANIM_LOOP_LEN = 4.9F;
     private static final double KICK_STANDOFF_MIN = 2.0D;
     private static final double KICK_STANDOFF = 2.8D;
 
@@ -36,10 +26,38 @@ public class OTWKickBarrage extends StandEntityMeleeBarrage {
         super(builder);
     }
 
+    public static double getKickHitsPerSecond(StandEntity stand) {
+        double nearSpeed = stand.getAttributeValue(Attributes.ATTACK_SPEED) * stand.getStaminaCondition();
+        int nearHandHits = StandStatFormulas.getBarrageHitsPerSecond(nearSpeed);
+        int farHandHits = StandStatFormulas.getBarrageHitsPerSecond(nearSpeed * 0.25D);
+        return KickBarrageRates.kickHitsPerSecond(farHandHits, nearHandHits, stand.getRangeEfficiency());
+    }
+
+    public static int getNearKickHitsPerSecond(StandEntity stand) {
+        int hits = getNoRangeHandHits(stand);
+        return (int) KickBarrageRates.kickHitsPerSecond(hits, hits, 1.0D);
+    }
+
+    public static int getFullKickHitsPerSecond(StandEntity stand) {
+        int handHits = StandStatFormulas.getBarrageHitsPerSecond(stand.getAttributeValue(Attributes.ATTACK_SPEED));
+        return (int) KickBarrageRates.kickHitsPerSecond(handHits, handHits, 1.0D);
+    }
+
+    private static int getNoRangeHandHits(StandEntity stand) {
+        double speed = stand.getAttributeValue(Attributes.ATTACK_SPEED) * stand.getStaminaCondition();
+        return StandStatFormulas.getBarrageHitsPerSecond(speed);
+    }
+
     @Override
     public void standTickPerform(World world, StandEntity standEntity, IStandPower userPower, StandEntityTask task) {
         int hitsThisTick = 0;
-        int hitsPerSecond = StandStatFormulas.getBarrageHitsPerSecond(standEntity.getAttackSpeed()) / HIT_INTERVAL;
+        double rate = getKickHitsPerSecond(standEntity);
+        int hitsPerSecond = (int) rate;
+        double fractionalChance = KickBarrageRates.fractionalHitProbability(rate);
+        if (!world.isClientSide() && fractionalChance > 0.0D
+                && standEntity.getRandom().nextDouble() < fractionalChance) {
+            hitsThisTick++;
+        }
         int extraTickSwings = hitsPerSecond / 20;
         for (int i = 0; i < extraTickSwings; i++) {
             hitsThisTick++;
@@ -93,8 +111,6 @@ public class OTWKickBarrage extends StandEntityMeleeBarrage {
 
     @Override
     public StandRelativeOffset getOffsetFromUser(IStandPower standPower, StandEntity standEntity, StandEntityTask task) {
-        // A step further than the reach the stand can punch from, and the stand never ends up
-        // past the target, the offset helper clamps it to the distance to the target.
         double minOffset = Math.min(KICK_STANDOFF_MIN, standEntity.getMaxEffectiveRange());
         double maxOffset = Math.min(KICK_STANDOFF, standEntity.getMaxEffectiveRange() + 1.0D);
 

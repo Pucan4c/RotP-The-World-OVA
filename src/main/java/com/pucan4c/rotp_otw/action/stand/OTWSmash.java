@@ -18,9 +18,7 @@ public class OTWSmash extends StandEntityHeavyAttack {
     public OTWSmash(Builder builder) {super(builder);
     }
 
-    /** Half the side of the pit, so a radius of 1 digs a 3x3 square. */
     private static final int CRATER_RADIUS = 1;
-    /** How many blocks of ground the pit digs out. */
     private static final int CRATER_DEPTH = 1;
 
     @Override
@@ -36,7 +34,6 @@ public class OTWSmash extends StandEntityHeavyAttack {
 
     private void crushGround(StandEntity stand, Entity target) {
         BlockPos feet = target.blockPosition();
-        // The feet position is the air block the target stands in, the ground starts one below.
         for (int dy = 0; dy >= -CRATER_DEPTH; dy--) {
             for (int dx = -CRATER_RADIUS; dx <= CRATER_RADIUS; dx++) {
                 for (int dz = -CRATER_RADIUS; dz <= CRATER_RADIUS; dz++) {

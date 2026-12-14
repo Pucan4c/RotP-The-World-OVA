@@ -13,6 +13,7 @@ import net.minecraft.util.SoundEvent;
 
 public class OTWUltraPunch extends StandEntityHeavyAttack {
     public static final StandPose ULTRA_PUNCH = new StandPose("ultra_punch");
+    private static final float KNOCKBACK_MULTIPLIER = 1.3F;
 
     public OTWUltraPunch(Builder builder) {
         super(builder);
@@ -27,7 +28,7 @@ public class OTWUltraPunch extends StandEntityHeavyAttack {
     public StandEntityPunch punchEntity(StandEntity stand, Entity target, StandEntityDamageSource dmgSource) {
         return super.punchEntity(stand, target, dmgSource)
                 .armorPiercing((float) stand.getAttackDamage() * 0.01F)
-                .addKnockback(14F)
+                .multiplyAddKnockback(KNOCKBACK_MULTIPLIER)
                 .knockbackXRot(-2)
                 .disableBlocking((float) stand.getProximityRatio(target) - 0.25F)
                 .impactSound(InitSounds.OTW_ULTRA_PUNCH);
