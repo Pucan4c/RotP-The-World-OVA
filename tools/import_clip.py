@@ -1,12 +1,6 @@
 #!/usr/bin/env python3
-"""Moves a clip from a saved Blockbench project into the OVA project.
 
-The source project is the one animated by hand over the regular The World model; the
-target is the OVA project of this mod. Only the bones both models share are carried
-over, and the animators are re-bound to the target group uuids.
 
-Usage: import_clip.py <saved project.bbmodel> <target.bbmodel> <clip name> [--replace]
-"""
 import json
 import sys
 import uuid
@@ -19,7 +13,6 @@ REPLACE = '--replace' in sys.argv
 
 
 def matrix_ids(data):
-    """Newer projects list groups separately and use uuids only; older ones nest names."""
     groups = {g['uuid']: g.get('name') for g in data.get('groups', [])}
     if groups:
         return groups
@@ -38,7 +31,6 @@ def matrix_ids(data):
 
 
 def animators_of(animation):
-    """Handles both layouts: a dict of animators or a list of the same objects."""
     entries = animation.get('animators', {})
     if isinstance(entries, dict):
         for key, animator in entries.items():

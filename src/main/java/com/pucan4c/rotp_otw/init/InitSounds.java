@@ -120,7 +120,6 @@ public class InitSounds {
     public static final RegistryObject<SoundEvent> FUEL_TRUCK_LAND = SOUNDS.register("fuel_truck_land",
             () -> new SoundEvent(new ResourceLocation(RotpOTWA.MOD_ID, "fuel_truck_land"))
     );
-    // Choose a registered event on the server, so the same variant is sent to all clients.
     private static final List<Supplier<SoundEvent>> TIME_STOP_VOICES = Arrays.asList(
             DIOVA_THE_WORLD, DIOVA_THE_WORLD_2, DIOVA_TIME_STOP, DIOVA_TIME_STOP_2,
             DIOVA_TIME_STOP_3, DIOVA_TOKI_YO_TOMARE, DIOVA_TOMARE_TOKI_YO);

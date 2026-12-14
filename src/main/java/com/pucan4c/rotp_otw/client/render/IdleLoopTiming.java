@@ -1,6 +1,5 @@
 package com.pucan4c.rotp_otw.client.render;
 
-/** Blends the two lowered-arm idle poses, returning to the first pose every 80 ticks. */
 final class IdleLoopTiming {
     private IdleLoopTiming() {}
 

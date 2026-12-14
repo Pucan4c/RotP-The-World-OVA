@@ -18,12 +18,7 @@ import net.minecraft.world.World;
 public class OTWKickBarrage extends StandEntityMeleeBarrage {
     public static final StandPose KICK_BARRAGE = new StandPose("kickBarrage");
 
-    /** Close-range visual loop; the rate of actual hits is calibrated separately. */
     public static final float KICK_ANIM_LOOP_LEN = 4.9F;
-    /**
-     * The leg needs room, so the stand steps further away from the user than it does for the
-     * hand barrage, which keeps it almost right next to them.
-     */
     private static final double KICK_STANDOFF_MIN = 2.0D;
     private static final double KICK_STANDOFF = 2.8D;
 
@@ -31,22 +26,18 @@ public class OTWKickBarrage extends StandEntityMeleeBarrage {
         super(builder);
     }
 
-    /** Hit rate at the current distance; stamina still affects the reference speed. */
     public static double getKickHitsPerSecond(StandEntity stand) {
         double nearSpeed = stand.getAttributeValue(Attributes.ATTACK_SPEED) * stand.getStaminaCondition();
         int nearHandHits = StandStatFormulas.getBarrageHitsPerSecond(nearSpeed);
-        // RotP clamps range efficiency to 0.25 at maximum distance.
         int farHandHits = StandStatFormulas.getBarrageHitsPerSecond(nearSpeed * 0.25D);
         return KickBarrageRates.kickHitsPerSecond(farHandHits, nearHandHits, stand.getRangeEfficiency());
     }
 
-    /** No-range rate at the stand's current stamina, for the visual animation clock. */
     public static int getNearKickHitsPerSecond(StandEntity stand) {
         int hits = getNoRangeHandHits(stand);
         return (int) KickBarrageRates.kickHitsPerSecond(hits, hits, 1.0D);
     }
 
-    /** Full-stamina, no-range reference for keeping the visual speed in step with hits. */
     public static int getFullKickHitsPerSecond(StandEntity stand) {
         int handHits = StandStatFormulas.getBarrageHitsPerSecond(stand.getAttributeValue(Attributes.ATTACK_SPEED));
         return (int) KickBarrageRates.kickHitsPerSecond(handHits, handHits, 1.0D);
@@ -62,8 +53,6 @@ public class OTWKickBarrage extends StandEntityMeleeBarrage {
         int hitsThisTick = 0;
         double rate = getKickHitsPerSecond(standEntity);
         int hitsPerSecond = (int) rate;
-        // The base barrage scheduler uses whole hits per second. Add the fractional
-        // remainder probabilistically on the server, so small adjustments are not rounded away.
         double fractionalChance = KickBarrageRates.fractionalHitProbability(rate);
         if (!world.isClientSide() && fractionalChance > 0.0D
                 && standEntity.getRandom().nextDouble() < fractionalChance) {
@@ -122,8 +111,6 @@ public class OTWKickBarrage extends StandEntityMeleeBarrage {
 
     @Override
     public StandRelativeOffset getOffsetFromUser(IStandPower standPower, StandEntity standEntity, StandEntityTask task) {
-        // A step further than the reach the stand can punch from, and the stand never ends up
-        // past the target, the offset helper clamps it to the distance to the target.
         double minOffset = Math.min(KICK_STANDOFF_MIN, standEntity.getMaxEffectiveRange());
         double maxOffset = Math.min(KICK_STANDOFF, standEntity.getMaxEffectiveRange() + 1.0D);
 

@@ -13,8 +13,6 @@ import net.minecraft.util.SoundEvent;
 
 public class OTWUltraPunch extends StandEntityHeavyAttack {
     public static final StandPose ULTRA_PUNCH = new StandPose("ultra_punch");
-    // Scale the normal heavy attack's extra knockback instead of replacing it
-    // with a fixed, excessively large value.
     private static final float KNOCKBACK_MULTIPLIER = 1.3F;
 
     public OTWUltraPunch(Builder builder) {

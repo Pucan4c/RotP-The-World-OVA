@@ -1,11 +1,9 @@
 package com.pucan4c.rotp_otw.entity;
 
-/** Per-stand visual clock, integrated so a change in speed does not jump between poses. */
 final class KickBarrageClock {
     private double previous;
     private double current;
 
-    // A longer loop at range makes the visual barrage slower than it is close by.
     private static final double FAR_LOOP_TICKS = 8.0D;
     private static final double MIN_RANGE_EFFICIENCY = 0.25D;
 

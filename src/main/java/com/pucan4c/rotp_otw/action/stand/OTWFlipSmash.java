@@ -13,11 +13,6 @@ import net.minecraft.util.math.vector.Vector3d;
 
 public class OTWFlipSmash extends OTWSmash {
 
-    /**
-     * The somersault is played through the wind up of the attack, so this is what sets how fast
-     * the flip is. It was 1.1; 1.4 makes the flip a bit slower (around a fifth), the hit still
-     * lands at the end of the flip.
-     */
     private static final float FLIP_WINDUP_MULTIPLIER = 1.4F;
     private static final float FLIP_RECOVERY_MULTIPLIER = 0.5F;
     private static final double SLAM_SPEED = 0.7D;

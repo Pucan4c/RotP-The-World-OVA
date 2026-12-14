@@ -66,7 +66,6 @@ public class OTWEntity extends StandEntity {
         return kickBarrageClock.isMoving();
     }
 
-    /** One shared, interpolated phase for the kicking pose and its afterimages. */
     public float getKickBarrageLoopPosition(float partialTick) {
         return kickBarrageClock.position(partialTick);
     }

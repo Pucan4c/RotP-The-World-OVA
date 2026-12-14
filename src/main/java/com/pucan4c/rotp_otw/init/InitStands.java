@@ -31,7 +31,7 @@ public class InitStands {
     @SuppressWarnings("unchecked")
     public static final DeferredRegister<StandType<?>> STANDS = DeferredRegister.create(
             (Class<StandType<?>>) ((Class<?>) StandType.class), RotpOTWA.MOD_ID);
-    
+
  // ======================================== The World Ova ========================================
     public static final RegistryObject<StandEntityHeavyAttack> OTW_ULTRA_PUNCH = ACTIONS.register("otw_ultra_punch",
          () -> new OTWUltraPunch(new StandEntityHeavyAttack.Builder().holdToFire(16, false).staminaCost(350)
@@ -132,9 +132,6 @@ public class InitStands {
                             .tier(6)
                             .power(16, 20)
                             .speed(15, 20)
-                            // A bit wider than the base The World: the stand now has to step
-                            // back for the kick barrage, and anything past the effective range
-                            // both fades the stand out and weakens its hits.
                             .range(3, 10)
                             .durability(13, 20)
                             .precision(16, 20)

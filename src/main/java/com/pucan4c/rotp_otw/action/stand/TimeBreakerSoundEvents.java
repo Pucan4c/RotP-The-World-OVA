@@ -8,7 +8,6 @@ import net.minecraftforge.event.entity.PlaySoundAtEntityEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
-/** Suppresses only the fallback sound emitted synchronously by Time Breaker. */
 @Mod.EventBusSubscriber(modid = RotpOTWA.MOD_ID)
 public final class TimeBreakerSoundEvents {
     private TimeBreakerSoundEvents() {}

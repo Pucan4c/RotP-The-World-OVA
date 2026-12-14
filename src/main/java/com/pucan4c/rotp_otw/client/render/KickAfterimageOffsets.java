@@ -2,7 +2,6 @@ package com.pucan4c.rotp_otw.client.render;
 
 import java.util.Random;
 
-/** Stable per-swing random offsets, adapted from RotP's hand barrage. */
 final class KickAfterimageOffsets {
     private KickAfterimageOffsets() {}
 
@@ -15,15 +14,12 @@ final class KickAfterimageOffsets {
 
     static double[] create(int entityId, long segment, int sampleIndex, double precision) {
         Random random = random(entityId, segment, sampleIndex, 0L);
-        // The hand barrage chooses independent vertical and lateral offsets per swing.
         double maxOffset = Math.max(0.0D, Math.min(1.0D, 1.0D - precision / 40.0D));
         double up = (random.nextDouble() - 0.5D) * maxOffset;
         double side = (random.nextDouble() - 0.5D) * maxOffset;
-        // The hand effect travels forward too; keep the leg's reach much shorter.
         double front = random.nextDouble() * 0.05D;
         double angle = Math.PI / 2.0D - Math.atan2(up, side);
         angle = Math.atan2(Math.sin(angle), Math.cos(angle));
-        // A full arm rotation would fan the single kicking leg too far out.
         double turn = maxOffset == 0.0D ? 0.0D : angle * 0.20D;
         return new double[] { side, up, front, turn };
     }

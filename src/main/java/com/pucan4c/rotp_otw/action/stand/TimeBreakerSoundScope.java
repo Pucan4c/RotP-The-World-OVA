@@ -1,6 +1,5 @@
 package com.pucan4c.rotp_otw.action.stand;
 
-/** Limits sound suppression to the current Time Breaker initialization on this thread. */
 final class TimeBreakerSoundScope {
     private static final ThreadLocal<Boolean> ACTIVE = new ThreadLocal<>();
 

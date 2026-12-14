@@ -23,11 +23,6 @@ public class OTWTSHeavyAttack extends TheWorldTSHeavyAttack {
         super(builder, silentBlink(timeStop));
     }
 
-    /**
-     * The base Time Breaker borrows the blink action's sound when repositioning the stand.
-     * Use a separate soundless blink configuration with the same base time stop and cost;
-     * the registered blink action keeps its own sound and behavior.
-     */
     private static Supplier<TimeStopInstant> silentBlink(Supplier<TimeStop> timeStop) {
         TimeStopInstant silent = new TimeStopInstant(new StandAction.Builder(), timeStop, () -> null, true);
         return () -> silent;
@@ -35,8 +30,6 @@ public class OTWTSHeavyAttack extends TheWorldTSHeavyAttack {
 
     @Override
     protected void preTaskInit(World world, IStandPower power, StandEntity stand, ActionTarget target) {
-        // The parent also emits a fallback sound for players without time-stop vision.
-        // Suppress that one sound only while the parent initializes this ability.
         TimeBreakerSoundScope.run(() -> super.preTaskInit(world, power, stand, target));
     }
 

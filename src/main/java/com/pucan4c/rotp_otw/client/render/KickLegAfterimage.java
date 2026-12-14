@@ -8,18 +8,15 @@ import com.pucan4c.rotp_otw.entity.OTWEntity;
 import net.minecraft.client.renderer.model.ModelRenderer;
 import net.minecraft.util.math.vector.Vector3d;
 
-/** Renders one sampled pose of the right leg without changing the real stand pose. */
 final class KickLegAfterimage {
     private KickLegAfterimage() {}
 
-    /** Every part the clip poses. The pose of all of them is put back after the afterimage is drawn. */
     private static final String[] POSED_PARTS = {
             "body", "upperPart", "head",
             "leftArm", "leftForeArm", "rightArm", "rightForeArm",
             "leftLeg", "leftLowerLeg", "rightLeg", "rightLowerLeg"
     };
 
-    /** Parts that are left out of the afterimage: only the right leg is drawn. */
     private static final String[] HIDDEN_PARTS = { "head", "torso", "leftArm", "rightArm", "leftLeg" };
 
     static void render(KickBarrageAnimation anim, float loopProgress, OTWEntity entity,
@@ -50,11 +47,6 @@ final class KickLegAfterimage {
             }
         }
 
-        // Like the hand barrage, every swing has its own stable random origin and rotation.
-        // Spread positions sideways and vertically, but limit forward displacement so the
-        // ghosts do not fly away from the actual leg's reach.
-        // Use precision without its distance penalty: range changes the number of swings,
-        // not the visual style of each swing.
         double precision = entity.getAttributeValue(ModEntityAttributes.STAND_PRECISION.get())
                 * entity.getStaminaCondition();
         double[] spread = KickAfterimageOffsets.create(entity.getId(), segment, sampleIndex, precision);

@@ -1,19 +1,7 @@
 #!/usr/bin/env python3
-"""Builds the regular The World clips in the same shape the OVA pics project uses.
 
-Two outputs are made from one game clip file:
-  * an animation file, which Blockbench takes in through Import Animation;
-  * a whole project with the clips already inside, the way
-    "the world gecko anims.bbmodel" has them.
 
-Bone names are matched against the project they are meant for, so the clips work both
-for the model whose limbs are called leftArm/leftLeg and for the one that uses
-leftArmBone/leftLegBone. Bones the clip file has and the model has too are kept as they
-are, including the service *XRot ones.
 
-Usage:
-  make_tw_clips.py <the_world.animation.json> <model.bbmodel> <out.animation.json> [out.bbmodel]
-"""
 import json
 import sys
 import uuid
@@ -28,7 +16,6 @@ TEMPLATE = ROOT / 'blockbench/the_world_ova.bbmodel'
 REFERENCE = ROOT / 'blockbench/reference_the_world_anims.bbmodel'
 OVA_ONLY = ('finisherPunch', 'timeStop')
 
-# the game asks for these names when the limb bones are spelled the other way round
 BONE_ALIASES = {'leftArm': 'leftArmBone', 'rightArm': 'rightArmBone',
                 'leftLeg': 'leftLegBone', 'rightLeg': 'rightLegBone'}
 BONE_ALIASES.update({v: k for k, v in list(BONE_ALIASES.items())})
@@ -63,7 +50,6 @@ def model_groups(data):
 
 
 def resolve(bone, groups):
-    """Bone name as the clip file writes it -> bone name as the project has it."""
     if bone in groups:
         return bone
     alias = BONE_ALIASES.get(bone)
@@ -84,7 +70,6 @@ def number(value):
 
 
 def mirrored(vec, channel):
-    """Blockbench flips these axes when it reads an animation file."""
     out = list(vec)
     for axis in MIRROR.get(channel, ()):
         if isinstance(out[axis], (int, float)):
@@ -121,12 +106,7 @@ def build_json(src, groups):
 
 
 def add_service_groups(project, groups):
-    """Wraps each limb the way the game does: limbXRot -> limb.
 
-    The game poses limbs through a service bone, and the clips drive it, so the project
-    needs the same bone for the poses to land. In the game it sits above the limb and
-    inherits its rotation, which is a parent group here.
-    """
     limbs = {'leftArm': ('leftArmXRot', 'upperPart'), 'rightArm': ('rightArmXRot', 'upperPart'),
              'leftLeg': ('leftLegXRot', 'body'), 'rightLeg': ('rightLegXRot', 'body')}
 
@@ -142,7 +122,6 @@ def add_service_groups(project, groups):
         return None
 
     def rebuild(node):
-        """Puts the service group between a limb and its parent."""
         if isinstance(node, str):
             return node
         children = node.get('children', [])
@@ -217,12 +196,10 @@ def build_project(src, project, groups):
             }
         animations.append(anim)
     project['animations'] = animations
-    # the head tracks are driven by these two, the reference project declares them too
     placeholders = 'query.head_x_rotation=0\nquery.head_y_rotation=0'
     project['variable_placeholders'] = placeholders
     project['animation_variable_placeholders'] = placeholders
 
-    # root is the pivot the clips turn; the template may not have it yet
     if root is None:
         pivot_uuid = new_uuid()
         project['elements'].append({
@@ -264,7 +241,6 @@ def main():
               f'{len(project["elements"])} elements, kept {kept}; '
               f'bones the model does not have: {sorted(unplaced) or "none"}')
 
-    # what the project the clips are modelled on does, for a like for like check
     if REFERENCE.exists():
         ref = json.loads(REFERENCE.read_text())
         ref_types = {v['type'] for a in ref['animations'] for v in a['animators'].values()}

@@ -14,7 +14,6 @@ import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
-/** OVA equivalent of The World's reaction when movement ends in stopped time. */
 @Mod.EventBusSubscriber(modid = RotpOTWA.MOD_ID)
 public final class OTWTimeStopVoiceEvents {
     private OTWTimeStopVoiceEvents() {}
