@@ -16,7 +16,7 @@ public class KickBarrageRatesTest {
     @Test
     public void hitRateFallsWithRangeAndRespondsToStamina() {
         int near = KickBarrageRates.kickHitsPerSecond(100, 100, 1.0D);
-        int middle = KickBarrageRates.kickHitsPerSecond(40, 100, 0.625D);
+        int middle = KickBarrageRates.kickHitsPerSecond(10, 100, 0.625D);
         int far = KickBarrageRates.kickHitsPerSecond(10, 100, 0.25D);
         assertTrue(near > middle && middle > far);
         assertTrue(KickBarrageRates.kickHitsPerSecond(4, 50, 0.25D) < far);

@@ -9,8 +9,8 @@ final class KickBarrageRates {
 
     private KickBarrageRates() {}
 
-    static int kickHitsPerSecond(int effectiveHandHits, int nearHandHits, double rangeEfficiency) {
-        int hand = Math.max(0, effectiveHandHits);
+    static int kickHitsPerSecond(int farHandHits, int nearHandHits, double rangeEfficiency) {
+        int hand = Math.max(0, farHandHits);
         int near = Math.max(0, nearHandHits);
         int nearKick = Math.round(near / HAND_TO_LEG_DIVISOR * NEAR_SPEED);
         // At maximum range keep it just below the hand barrage, including small integer rates.
