@@ -6,7 +6,7 @@ final class KickBarrageClock {
     private double current;
 
     // The legacy hand barrage loops every 4 ticks, including at maximum range.
-    // This leg loop remains 20% slower at full stamina and maximum range.
+    // Preserve the 0.5.28 maximum-range speed; the near loop is faster.
     private static final double FAR_LOOP_TICKS = 4.8D;
     private static final double MIN_RANGE_EFFICIENCY = 0.25D;
 

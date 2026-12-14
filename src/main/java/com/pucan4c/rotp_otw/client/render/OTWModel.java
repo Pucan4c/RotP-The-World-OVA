@@ -1029,7 +1029,7 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
         // This is frame-rate independent and cannot leave a ghost during the fold or recovery.
         float loopPosition = entity.getKickBarrageLoopPosition(ticks - entity.tickCount);
         long segment = (long) Math.floor(loopPosition * OTWKickBarragePoses.hits());
-        for (int i = 0; i < KickAfterimageTiming.SAMPLE_COUNT; i++) {
+        for (int i = 0; i < KickAfterimageTiming.sampleCount(entity.getRangeEfficiency()); i++) {
             float sample = KickAfterimageTiming.sample(loopPosition, OTWKickBarragePoses.hits(), i);
             if (sample >= 0.0F) {
                 KickLegAfterimage.render(kickBarrageAnim, sample, entity, this, matrixStack, buffer,
