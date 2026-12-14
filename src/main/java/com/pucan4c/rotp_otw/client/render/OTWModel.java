@@ -581,9 +581,15 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
 
         if (entity != null && root != null && entity.getStandPose() == StandPose.HEAVY_ATTACK_FINISHER) {
             applyFinisherFlip();
-            // The somersault turns the whole chest, so the head is welded to it instead of
-            // only being carried by the body turn: through the flip it stays on the neck.
-            weldHeadToChest();
+            if (entity.getCurrentTaskPhase().orElse(null) == StandEntityAction.Phase.RECOVERY) {
+                // The flip has finished. The recovery pose already brings the head back to the
+                // normal look direction; adding the idle chest's yaw again made it turn sideways.
+                seatHeadOnNeck();
+            }
+            else {
+                // During the somersault the head must still rotate with the chest.
+                weldHeadToChest();
+            }
         }
 
         if (entity != null && entity.getStandPose() == StandPose.BLOCK && root != null) {
