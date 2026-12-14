@@ -89,7 +89,11 @@
   },
   "diova_the_world": {
     "sounds": [
-      "rotp_otw:stand_user/diova_the_world",
+      "rotp_otw:stand_user/diova_the_world"
+    ]
+  },
+  "diova_the_world_2": {
+    "sounds": [
       "rotp_otw:stand_user/diova_the_world_2"
     ]
   },

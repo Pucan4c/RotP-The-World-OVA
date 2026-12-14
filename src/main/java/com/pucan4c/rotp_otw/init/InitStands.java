@@ -50,9 +50,7 @@ public class InitStands {
             () -> new StandEntityMeleeBarrage(new StandEntityMeleeBarrage.Builder()
                     .barrageHitSound(InitSounds.OTW_BARRAGE_HIT)
                     .standSound(InitSounds.OTW_BARRAGE)
-                    .shout(() -> new com.github.standobyte.jojo.util.mc.MultiSoundEvent(
-                            new ResourceLocation(RotpOTWA.MOD_ID, "diova_barrage"),
-                            new ResourceLocation(RotpOTWA.MOD_ID, "diova_die_2")))));
+                    .shout(InitSounds.RANDOM_BARRAGE_VOICE)));
 
     public static final RegistryObject<StandEntityAction> OTW_KICK_BARRAGE = ACTIONS.register("otw_kick_barrage",
             () -> new OTWKickBarrage(new StandEntityMeleeBarrage.Builder()
@@ -82,10 +80,10 @@ public class InitStands {
             () -> new TheWorldTimeStop(new TimeStop.Builder().holdToFire(32, false).staminaCost(225).staminaCostTick(7.5F).heldWalkSpeed(0)
                     .resolveLevelToUnlock(3).isTrained()
                     .ignoresPerformerStun()
-                    .shout(InitSounds.DIOVA_THE_WORLD)
+                    .shout(InitSounds.RANDOM_TIME_STOP_VOICE)
                     .partsRequired(StandInstance.StandPart.MAIN_BODY)
-                    .voiceLineWithStandSummoned(InitSounds.DIOVA_TIME_STOP).timeStopSound(InitSounds.OTW_TIME_STOP)
-                    .addTimeResumeVoiceLine(InitSounds.DIOVA_TIME_RESUMES, true).addTimeResumeVoiceLine(InitSounds.DIOVA_TIMES_UP, false)
+                    .voiceLineWithStandSummoned(InitSounds.RANDOM_TIME_STOP_VOICE).timeStopSound(InitSounds.OTW_TIME_STOP)
+                    .addTimeResumeVoiceLine(InitSounds.RANDOM_RESUME_VOICE, true).addTimeResumeVoiceLine(InitSounds.DIOVA_TIMES_UP, false)
                     .timeResumeSound(InitSounds.OTW_TIME_RESUME)
                     .shaderEffect(new ResourceLocation("jojo", "shaders/post/time_stop_tw.json"), true)
                     .shaderEffect(new ResourceLocation("jojo", "shaders/post/time_stop_tw_old.json"), false)));
@@ -142,6 +140,7 @@ public class InitStands {
                             .durability(13, 20)
                             .precision(16, 20)
                             .build("The World (Ova)"))
+                    .addSummonShout(InitSounds.DIOVA_APPEAR)
                     .addOst(InitSounds.OTW_OST)
                     .build(),
                     InitEntities.ENTITIES,
