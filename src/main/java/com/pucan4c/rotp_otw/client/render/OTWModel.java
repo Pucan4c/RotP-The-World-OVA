@@ -718,7 +718,9 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
     protected void initActionPoses() {
 
         ModelPose<OTWEntity> timeStopPose025 = new ModelPose<>(new RotationAngle[] {
-                RotationAngle.fromDegrees(head, 27.5F, 0.0F, 0.0F),
+                // Reach the original 27.5-degree tilt gradually in the next pose instead of
+                // completing the entire head drop in this first, short transition.
+                RotationAngle.fromDegrees(head, 22.0F, 0.0F, 0.0F),
                 RotationAngle.fromDegrees(body, 0.0F, 0.0F, 0.0F),
                 RotationAngle.fromDegrees(leftArm, -22.86391F, -8.09319F, -35.00787F),
                 RotationAngle.fromDegrees(rightArm, -14.65807F, 8.17874F, 48.15518F),
