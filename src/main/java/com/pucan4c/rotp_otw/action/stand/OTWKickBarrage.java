@@ -12,22 +12,14 @@ import com.github.standobyte.jojo.power.impl.stand.IStandPower;
 import com.github.standobyte.jojo.util.mc.damage.StandEntityDamageSource;
 
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.ai.attributes.Attributes;
 import net.minecraft.world.World;
 
 public class OTWKickBarrage extends StandEntityMeleeBarrage {
     public static final StandPose KICK_BARRAGE = new StandPose("kickBarrage");
 
-    /**
-     * How many ticks one loop of the clip takes: a high kick and a low kick, each with its fold.
-     * The clip was authored for 4; 5 plays it a fifth slower.
-     */
-    public static final float KICK_ANIM_LOOP_LEN = 5F;
-    /**
-     * The kicks land less often than the punches of a hand barrage: only one hit in this many
-     * of what a hand barrage would land goes through. It used to be 2, now the kicks hit about
-     * a fifth less often than before, and the leg swings a fifth slower to match.
-     */
-    private static final float HIT_RATE_DIVISOR = 2.5F;
+    /** The near-range animation is a little slower than in 0.5.25. */
+    public static final float KICK_ANIM_LOOP_LEN = 5F / KickBarrageRates.NEAR_SPEED;
     /**
      * The leg needs room, so the stand steps further away from the user than it does for the
      * hand barrage, which keeps it almost right next to them.
@@ -39,15 +31,27 @@ public class OTWKickBarrage extends StandEntityMeleeBarrage {
         super(builder);
     }
 
-    /** Uses the same effective attack speed as the hand barrage, at the leg barrage's slower rate. */
-    public static int getKickHitsPerSecond(double attackSpeed) {
-        return Math.round(StandStatFormulas.getBarrageHitsPerSecond(attackSpeed) / HIT_RATE_DIVISOR);
+    /** Hit rate at the current distance; stamina still affects the reference speed. */
+    public static int getKickHitsPerSecond(StandEntity stand) {
+        int effectiveHandHits = StandStatFormulas.getBarrageHitsPerSecond(stand.getAttackSpeed());
+        return KickBarrageRates.kickHitsPerSecond(effectiveHandHits, getNoRangeHandHits(stand));
+    }
+
+    /** Full-stamina, no-range reference for keeping the visual speed in step with hits. */
+    public static int getFullKickHitsPerSecond(StandEntity stand) {
+        int handHits = StandStatFormulas.getBarrageHitsPerSecond(stand.getAttributeValue(Attributes.ATTACK_SPEED));
+        return KickBarrageRates.kickHitsPerSecond(handHits, handHits);
+    }
+
+    private static int getNoRangeHandHits(StandEntity stand) {
+        double speed = stand.getAttributeValue(Attributes.ATTACK_SPEED) * stand.getStaminaCondition();
+        return StandStatFormulas.getBarrageHitsPerSecond(speed);
     }
 
     @Override
     public void standTickPerform(World world, StandEntity standEntity, IStandPower userPower, StandEntityTask task) {
         int hitsThisTick = 0;
-        int hitsPerSecond = getKickHitsPerSecond(standEntity.getAttackSpeed());
+        int hitsPerSecond = getKickHitsPerSecond(standEntity);
         int extraTickSwings = hitsPerSecond / 20;
         for (int i = 0; i < extraTickSwings; i++) {
             hitsThisTick++;

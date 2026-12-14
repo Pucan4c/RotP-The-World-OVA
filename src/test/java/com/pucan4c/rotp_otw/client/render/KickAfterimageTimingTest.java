@@ -36,6 +36,18 @@ public class KickAfterimageTimingTest {
     }
 
     @Test
+    public void sixSamplesAreDistinctAndRemainInsideTheOutgoingKick() {
+        assertEquals(6, KickAfterimageTiming.SAMPLE_COUNT);
+        float prior = Float.POSITIVE_INFINITY;
+        for (int i = 0; i < KickAfterimageTiming.SAMPLE_COUNT; i++) {
+            float sample = KickAfterimageTiming.sample(0.20F, FRAMES, i);
+            assertTrue(sample >= 0.0F);
+            assertTrue(sample < prior);
+            prior = sample;
+        }
+    }
+
+    @Test
     public void rejectsInvalidInputs() {
         assertEquals(-1.0F, KickAfterimageTiming.sample(Float.NaN, FRAMES, 0), 0.0F);
         assertEquals(-1.0F, KickAfterimageTiming.sample(0.1F, 0, 0), 0.0F);

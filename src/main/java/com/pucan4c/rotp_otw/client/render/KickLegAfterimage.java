@@ -52,13 +52,14 @@ final class KickLegAfterimage {
             }
         }
 
-        // Keep the copies clustered around the actual kick instead of throwing them forwards.
+        // Spread copies across the leg's path, without moving them forward to another distance.
         // Stable seeds avoid jitter while each kick is in progress.
         Random random = new Random(31L * entity.getId() + 131L * segment + 8191L * sampleIndex);
-        double up = (random.nextDouble() - 0.5D) * 0.07D;
-        double side = (random.nextDouble() - 0.5D) * 0.07D;
-        double front = (random.nextDouble() - 0.5D) * 0.06D;
-        float turn = (random.nextFloat() - 0.5F) * 0.30F;
+        double up = ((sampleIndex % 2 == 0) ? 0.025D : -0.025D)
+                + (random.nextDouble() - 0.5D) * 0.025D;
+        double side = (sampleIndex - (KickAfterimageTiming.SAMPLE_COUNT - 1) * 0.5D) * 0.055D;
+        double front = (random.nextDouble() - 0.5D) * 0.04D;
+        float turn = (sampleIndex - (KickAfterimageTiming.SAMPLE_COUNT - 1) * 0.5F) * 0.08F;
         float segmentPosition = loopProgress * OTWKickBarragePoses.hits();
         float extension = segmentPosition - (float) Math.floor(segmentPosition);
         Vector3d offset = new Vector3d(side, up, front).xRot(xRotRad);

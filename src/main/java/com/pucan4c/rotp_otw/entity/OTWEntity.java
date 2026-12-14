@@ -16,7 +16,6 @@ import com.github.standobyte.jojo.init.ModSounds;
 import com.github.standobyte.jojo.item.KnifeItem;
 import com.github.standobyte.jojo.power.impl.stand.IStandPower;
 
-import net.minecraft.entity.ai.attributes.Attributes;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.SoundCategory;
@@ -52,8 +51,8 @@ public class OTWEntity extends StandEntity {
         if (level.isClientSide()) {
             boolean kicking = getStandPose() == OTWKickBarrage.KICK_BARRAGE
                     && getCurrentTaskPhase().map(phase -> phase == Phase.PERFORM).orElse(false);
-            int currentHits = OTWKickBarrage.getKickHitsPerSecond(getAttackSpeed());
-            int fullHits = OTWKickBarrage.getKickHitsPerSecond(getAttributeValue(Attributes.ATTACK_SPEED));
+            int currentHits = OTWKickBarrage.getKickHitsPerSecond(this);
+            int fullHits = OTWKickBarrage.getFullKickHitsPerSecond(this);
             kickBarrageClock.tick(kicking, currentHits, fullHits, OTWKickBarrage.KICK_ANIM_LOOP_LEN);
         }
         if (level.isClientSide() && getStandPose() == TimeStop.ANIM
