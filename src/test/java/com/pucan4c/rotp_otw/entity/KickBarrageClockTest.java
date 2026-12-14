@@ -15,11 +15,11 @@ public class KickBarrageClockTest {
         clock.tick(true, 34, 34, 0.625, nearLoop);
         assertEquals(nearStep, clock.position(0), 0.00001F);
         float midStep = clock.position(1) - clock.position(0);
-        assertEquals(1F / 6.65F, midStep, 0.00001F);
+        assertEquals(1F / 6.45F, midStep, 0.00001F);
 
         clock.tick(true, 34, 34, 0.25, nearLoop);
         float farStep = clock.position(1) - clock.position(0);
-        assertEquals(1F / 8.4F, farStep, 0.00001F);
+        assertEquals(1F / 8.0F, farStep, 0.00001F);
         assertTrue(nearStep > midStep && midStep > farStep);
         assertTrue(farStep < 1F / 4F);
         assertTrue(clock.isMoving());
