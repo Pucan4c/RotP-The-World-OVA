@@ -32,7 +32,7 @@ public class OTWKickBarrage extends StandEntityMeleeBarrage {
     }
 
     /** Hit rate at the current distance; stamina still affects the reference speed. */
-    public static int getKickHitsPerSecond(StandEntity stand) {
+    public static double getKickHitsPerSecond(StandEntity stand) {
         double nearSpeed = stand.getAttributeValue(Attributes.ATTACK_SPEED) * stand.getStaminaCondition();
         int nearHandHits = StandStatFormulas.getBarrageHitsPerSecond(nearSpeed);
         // RotP clamps range efficiency to 0.25 at maximum distance.
@@ -43,13 +43,13 @@ public class OTWKickBarrage extends StandEntityMeleeBarrage {
     /** No-range rate at the stand's current stamina, for the visual animation clock. */
     public static int getNearKickHitsPerSecond(StandEntity stand) {
         int hits = getNoRangeHandHits(stand);
-        return KickBarrageRates.kickHitsPerSecond(hits, hits, 1.0D);
+        return (int) KickBarrageRates.kickHitsPerSecond(hits, hits, 1.0D);
     }
 
     /** Full-stamina, no-range reference for keeping the visual speed in step with hits. */
     public static int getFullKickHitsPerSecond(StandEntity stand) {
         int handHits = StandStatFormulas.getBarrageHitsPerSecond(stand.getAttributeValue(Attributes.ATTACK_SPEED));
-        return KickBarrageRates.kickHitsPerSecond(handHits, handHits, 1.0D);
+        return (int) KickBarrageRates.kickHitsPerSecond(handHits, handHits, 1.0D);
     }
 
     private static int getNoRangeHandHits(StandEntity stand) {
@@ -60,7 +60,15 @@ public class OTWKickBarrage extends StandEntityMeleeBarrage {
     @Override
     public void standTickPerform(World world, StandEntity standEntity, IStandPower userPower, StandEntityTask task) {
         int hitsThisTick = 0;
-        int hitsPerSecond = getKickHitsPerSecond(standEntity);
+        double rate = getKickHitsPerSecond(standEntity);
+        int hitsPerSecond = (int) rate;
+        // The base barrage scheduler uses whole hits per second. Add the fractional
+        // remainder probabilistically on the server, so small adjustments are not rounded away.
+        double fractionalChance = KickBarrageRates.fractionalHitProbability(rate);
+        if (!world.isClientSide() && fractionalChance > 0.0D
+                && standEntity.getRandom().nextDouble() < fractionalChance) {
+            hitsThisTick++;
+        }
         int extraTickSwings = hitsPerSecond / 20;
         for (int i = 0; i < extraTickSwings; i++) {
             hitsThisTick++;

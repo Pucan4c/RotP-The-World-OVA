@@ -6,7 +6,7 @@ final class KickBarrageClock {
     private double current;
 
     // A longer loop at range makes the visual barrage slower than it is close by.
-    private static final double FAR_LOOP_TICKS = 9.0D;
+    private static final double FAR_LOOP_TICKS = 8.8D;
     private static final double MIN_RANGE_EFFICIENCY = 0.25D;
 
     void tick(boolean active, int nearHits, int fullHits, double rangeEfficiency, float baseLoopTicks) {
