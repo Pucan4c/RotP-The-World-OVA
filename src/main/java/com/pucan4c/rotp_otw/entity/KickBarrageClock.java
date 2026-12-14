@@ -1,13 +1,13 @@
 package com.pucan4c.rotp_otw.entity;
 
-/** Per-stand visual clock, integrated so speed changes do not jump between poses. */
+/** Per-stand visual clock, integrated so a change in speed does not jump between poses. */
 final class KickBarrageClock {
     private double previous;
     private double current;
 
-    // The base two-handed barrage's animation loop is 4 ticks. At the edge of range,
-    // the kick loop takes 4.5 ticks at full stamina, just a little slower than the hands.
-    private static final double FAR_LOOP_TICKS = 4.5D;
+    // The legacy hand barrage loops every 4 ticks, including at maximum range.
+    // This leg loop remains 20% slower at full stamina and maximum range.
+    private static final double FAR_LOOP_TICKS = 4.8D;
     private static final double MIN_RANGE_EFFICIENCY = 0.25D;
 
     void tick(boolean active, int nearHits, int fullHits, double rangeEfficiency, float baseLoopTicks) {
@@ -19,9 +19,9 @@ final class KickBarrageClock {
         previous = current;
         if (fullHits > 0 && baseLoopTicks > 0) {
             double staminaRate = Math.max(0.0D, Math.min(1.0D, (double) nearHits / fullHits));
-            double distanceFactor = Math.max(0.0D, Math.min(1.0D,
+            double distance = Math.max(0.0D, Math.min(1.0D,
                     (1.0D - rangeEfficiency) / (1.0D - MIN_RANGE_EFFICIENCY)));
-            double loopTicks = baseLoopTicks + (FAR_LOOP_TICKS - baseLoopTicks) * distanceFactor;
+            double loopTicks = baseLoopTicks + (FAR_LOOP_TICKS - baseLoopTicks) * distance;
             current += staminaRate / loopTicks;
         }
     }

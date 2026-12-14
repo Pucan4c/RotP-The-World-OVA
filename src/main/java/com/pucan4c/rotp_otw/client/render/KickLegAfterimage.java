@@ -23,7 +23,7 @@ final class KickLegAfterimage {
     private static final String[] HIDDEN_PARTS = { "head", "torso", "leftArm", "rightArm", "leftLeg" };
 
     static void render(KickBarrageAnimation anim, float loopProgress, OTWEntity entity,
-            OTWModel otwModel, MatrixStack matrixStack, IVertexBuilder buffer, int sampleIndex,
+            OTWModel otwModel, MatrixStack matrixStack, IVertexBuilder buffer, long segment, int sampleIndex,
             float yRotOffsetRad, float xRotRad, int packedLight, int packedOverlay,
             float red, float green, float blue, float alpha) {
         ModelRenderer rightLeg = otwModel.part("rightLeg");
@@ -50,14 +50,16 @@ final class KickLegAfterimage {
             }
         }
 
-        // A six-direction fan starts with separated origins and widens along the kick.
-        // Its forward displacement stays small so the trails remain at the stand's reach.
+        // Like the hand barrage, every swing has its own stable random origin and rotation.
+        // Spread positions sideways and vertically, but limit forward displacement so the
+        // ghosts do not fly away from the actual leg's reach.
+        double[] spread = KickAfterimageOffsets.create(entity.getId(), segment, sampleIndex, entity.getPrecision());
+        double side = spread[0];
+        double up = spread[1];
+        double front = spread[2];
+        float turn = (float) spread[3];
         float segmentPosition = loopProgress * OTWKickBarragePoses.hits();
         float extension = segmentPosition - (float) Math.floor(segmentPosition);
-        double side = KickAfterimageCone.side(sampleIndex, extension);
-        double up = KickAfterimageCone.up(sampleIndex, extension);
-        double front = 0.02D + extension * 0.06D;
-        float turn = KickAfterimageCone.turn(sampleIndex);
         Vector3d offset = new Vector3d(side, up, front).xRot(xRotRad);
 
         try {
