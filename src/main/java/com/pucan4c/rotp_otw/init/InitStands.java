@@ -106,7 +106,7 @@ public class InitStands {
                     .resolveLevelToUnlock(3).standUserWalkSpeed(0.8F)
                     .standPose(TheWorldTSHeavyAttack.TS_PUNCH_POSE).standWindupDuration(5).cooldown(40)
                     .partsRequired(StandInstance.StandPart.MAIN_BODY, StandInstance.StandPart.ARMS),
-                    OTW_TIME_STOP_BLINK));
+                    OTW_TIME_STOP));
 
     public static final RegistryObject<OTWZoom> OTW_ZOOM = ACTIONS.register("otw_zoom",
             () -> new OTWZoom(new StandEntityAction.Builder()
