@@ -38,9 +38,15 @@ public class SoundResourcesTest {
                 assertTrue(voiceFiles.add(checkFile(loader, sounds, name, 0)));
             }
             JsonArray barrage = sounds.getAsJsonObject("otw_barrage").getAsJsonArray("sounds");
-            assertEquals(2, barrage.size());
-            assertNotEquals(checkFile(loader, sounds, "otw_barrage", 0),
-                    checkFile(loader, sounds, "otw_barrage", 1));
+            assertEquals(4, barrage.size());
+            Set<String> barrageFiles = new HashSet<>();
+            for (int i = 0; i < barrage.size(); i++) {
+                assertTrue(barrageFiles.add(checkFile(loader, sounds, "otw_barrage", i)));
+            }
+            assertTrue(barrageFiles.contains("assets/rotp_otw/sounds/stand/otw_barrage.ogg"));
+            assertTrue(barrageFiles.contains("assets/rotp_otw/sounds/stand/otw_barrage_2.ogg"));
+            assertTrue(barrageFiles.contains(checkFile(loader, sounds, "diova_barrage", 0)));
+            assertTrue(barrageFiles.contains(checkFile(loader, sounds, "diova_die_2", 0)));
         }
     }
 

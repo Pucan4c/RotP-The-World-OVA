@@ -124,12 +124,10 @@ public class InitSounds {
     private static final List<Supplier<SoundEvent>> TIME_STOP_VOICES = Arrays.asList(
             DIOVA_THE_WORLD, DIOVA_THE_WORLD_2, DIOVA_TIME_STOP, DIOVA_TIME_STOP_2,
             DIOVA_TIME_STOP_3, DIOVA_TOKI_YO_TOMARE, DIOVA_TOMARE_TOKI_YO);
-    private static final List<Supplier<SoundEvent>> BARRAGE_VOICES = Arrays.asList(DIOVA_BARRAGE, DIOVA_DIE_2);
     private static final List<Supplier<SoundEvent>> RESUME_VOICES = Arrays.asList(
             DIOVA_TIME_RESUMES, DIOVA_TIME_RESUMES_2, DIOVA_TIME_RESUMES_3);
 
     public static final Supplier<SoundEvent> RANDOM_TIME_STOP_VOICE = () -> choose(TIME_STOP_VOICES);
-    public static final Supplier<SoundEvent> RANDOM_BARRAGE_VOICE = () -> choose(BARRAGE_VOICES);
     public static final Supplier<SoundEvent> RANDOM_RESUME_VOICE = () -> choose(RESUME_VOICES);
 
     private static SoundEvent choose(List<Supplier<SoundEvent>> choices) {

@@ -38,7 +38,9 @@
   "otw_barrage": {
     "sounds": [
       "rotp_otw:stand/otw_barrage",
-      "rotp_otw:stand/otw_barrage_2"
+      "rotp_otw:stand/otw_barrage_2",
+      "rotp_otw:stand_user/diova_barrage",
+      "rotp_otw:stand_user/diova_die_2"
     ]
   },
   "otw_barrage_hit": {

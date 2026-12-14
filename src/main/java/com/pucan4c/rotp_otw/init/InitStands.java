@@ -49,8 +49,7 @@ public class InitStands {
     public static final RegistryObject<StandEntityAction> OTW_BARRAGE = ACTIONS.register("otw_barrage",
             () -> new StandEntityMeleeBarrage(new StandEntityMeleeBarrage.Builder()
                     .barrageHitSound(InitSounds.OTW_BARRAGE_HIT)
-                    .standSound(InitSounds.OTW_BARRAGE)
-                    .shout(InitSounds.RANDOM_BARRAGE_VOICE)));
+                    .standSound(InitSounds.OTW_BARRAGE)));
 
     public static final RegistryObject<StandEntityAction> OTW_KICK_BARRAGE = ACTIONS.register("otw_kick_barrage",
             () -> new OTWKickBarrage(new StandEntityMeleeBarrage.Builder()
