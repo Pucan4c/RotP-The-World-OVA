@@ -1,7 +1,5 @@
 package com.pucan4c.rotp_otw.client.render;
 
-import java.util.Random;
-
 import com.github.standobyte.jojo.client.render.entity.model.stand.HumanoidStandModel;
 import com.mojang.blaze3d.matrix.MatrixStack;
 import com.mojang.blaze3d.vertex.IVertexBuilder;
@@ -25,7 +23,7 @@ final class KickLegAfterimage {
     private static final String[] HIDDEN_PARTS = { "head", "torso", "leftArm", "rightArm", "leftLeg" };
 
     static void render(KickBarrageAnimation anim, float loopProgress, OTWEntity entity,
-            OTWModel otwModel, MatrixStack matrixStack, IVertexBuilder buffer, long segment, int sampleIndex,
+            OTWModel otwModel, MatrixStack matrixStack, IVertexBuilder buffer, int sampleIndex,
             float yRotOffsetRad, float xRotRad, int packedLight, int packedOverlay,
             float red, float green, float blue, float alpha) {
         ModelRenderer rightLeg = otwModel.part("rightLeg");
@@ -52,16 +50,14 @@ final class KickLegAfterimage {
             }
         }
 
-        // Spread copies across the leg's path, without moving them forward to another distance.
-        // Stable seeds avoid jitter while each kick is in progress.
-        Random random = new Random(31L * entity.getId() + 131L * segment + 8191L * sampleIndex);
-        double up = ((sampleIndex % 2 == 0) ? 0.025D : -0.025D)
-                + (random.nextDouble() - 0.5D) * 0.025D;
-        double side = (sampleIndex - (KickAfterimageTiming.SAMPLE_COUNT - 1) * 0.5D) * 0.055D;
-        double front = (random.nextDouble() - 0.5D) * 0.04D;
-        float turn = (sampleIndex - (KickAfterimageTiming.SAMPLE_COUNT - 1) * 0.5F) * 0.08F;
+        // A six-direction fan starts with separated origins and widens along the kick.
+        // Its forward displacement stays small so the trails remain at the stand's reach.
         float segmentPosition = loopProgress * OTWKickBarragePoses.hits();
         float extension = segmentPosition - (float) Math.floor(segmentPosition);
+        double side = KickAfterimageCone.side(sampleIndex, extension);
+        double up = KickAfterimageCone.up(sampleIndex, extension);
+        double front = 0.02D + extension * 0.06D;
+        float turn = KickAfterimageCone.turn(sampleIndex);
         Vector3d offset = new Vector3d(side, up, front).xRot(xRotRad);
 
         try {

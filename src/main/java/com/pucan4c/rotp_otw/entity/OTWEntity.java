@@ -51,9 +51,10 @@ public class OTWEntity extends StandEntity {
         if (level.isClientSide()) {
             boolean kicking = getStandPose() == OTWKickBarrage.KICK_BARRAGE
                     && getCurrentTaskPhase().map(phase -> phase == Phase.PERFORM).orElse(false);
-            int currentHits = OTWKickBarrage.getKickHitsPerSecond(this);
+            int nearHits = OTWKickBarrage.getNearKickHitsPerSecond(this);
             int fullHits = OTWKickBarrage.getFullKickHitsPerSecond(this);
-            kickBarrageClock.tick(kicking, currentHits, fullHits, OTWKickBarrage.KICK_ANIM_LOOP_LEN);
+            kickBarrageClock.tick(kicking, nearHits, fullHits, getRangeEfficiency(),
+                    OTWKickBarrage.KICK_ANIM_LOOP_LEN);
         }
         if (level.isClientSide() && getStandPose() == TimeStop.ANIM
                 && (isChargingTimeStop(getUserPower()) || timeStopAnimElapsed(0F) >= TIME_STOP_TOTAL)) {
