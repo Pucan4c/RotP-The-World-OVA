@@ -3,13 +3,14 @@ package com.pucan4c.rotp_otw.client.render;
 import com.mojang.blaze3d.matrix.MatrixStack;
 import com.mojang.blaze3d.vertex.IVertexBuilder;
 import com.pucan4c.rotp_otw.entity.FuelTruckEntity;
+import com.pucan4c.rotp_otw.entity.FuelTruckGeometry;
 import net.minecraft.client.renderer.entity.model.EntityModel;
 import net.minecraft.client.renderer.model.ModelRenderer;
 
 // Generated from models/Peterbilt379Classic.bbmodel with models/export_truck.py.
 // Keep the original class name for the addon's entity and item renderers.
 public class RoadRollerModel extends EntityModel<FuelTruckEntity> {
-    private static final float SCALE = 0.9F;
+    private static final float SCALE = FuelTruckGeometry.MODEL_SCALE;
     private final ModelRenderer truck;
 
     public RoadRollerModel() {

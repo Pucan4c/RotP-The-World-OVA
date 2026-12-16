@@ -83,13 +83,14 @@ def export(project, filename, scale):
 import com.mojang.blaze3d.matrix.MatrixStack;
 import com.mojang.blaze3d.vertex.IVertexBuilder;
 import com.pucan4c.rotp_otw.entity.FuelTruckEntity;
+import com.pucan4c.rotp_otw.entity.FuelTruckGeometry;
 import net.minecraft.client.renderer.entity.model.EntityModel;
 import net.minecraft.client.renderer.model.ModelRenderer;
 
 // Generated from models/{filename} with models/export_truck.py.
 // Keep the original class name for the addon's entity and item renderers.
 public class RoadRollerModel extends EntityModel<FuelTruckEntity> {{
-    private static final float SCALE = {number(scale)};
+    private static final float SCALE = {('FuelTruckGeometry.MODEL_SCALE' if filename == 'Peterbilt379Classic.bbmodel' else number(scale))};
     private final ModelRenderer truck;
 
     public RoadRollerModel() {{

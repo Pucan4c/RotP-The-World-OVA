@@ -13,7 +13,8 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 
 public class RoadRollerISTER extends ItemStackTileEntityRenderer {
-    private final RoadRollerItemModel roadRollerModel = new RoadRollerItemModel();
+    private final RoadRollerItemModel heldModel = new RoadRollerItemModel(-18.0F);
+    private final RoadRollerItemModel itemModel = new RoadRollerItemModel(0.0F);
 
     @Override
     public void renderByItem(ItemStack itemStack, ItemCameraTransforms.TransformType transformType, MatrixStack matrixStack, 
@@ -21,12 +22,18 @@ public class RoadRollerISTER extends ItemStackTileEntityRenderer {
         Item item = itemStack.getItem();
         if (item == InitItems.ROAD_ROLLER.get()) {
             matrixStack.pushPose();
-            // Undo ItemRenderer's block-space offset before drawing the centered truck.
-            matrixStack.translate(0.5D, 0.5D, 0.5D);
+            boolean held = transformType == ItemCameraTransforms.TransformType.FIRST_PERSON_LEFT_HAND
+                    || transformType == ItemCameraTransforms.TransformType.FIRST_PERSON_RIGHT_HAND
+                    || transformType == ItemCameraTransforms.TransformType.THIRD_PERSON_LEFT_HAND
+                    || transformType == ItemCameraTransforms.TransformType.THIRD_PERSON_RIGHT_HAND;
+            RoadRollerItemModel model = held ? heldModel : itemModel;
+            if (!held) {
+                matrixStack.translate(0.5D, 0.5D, 0.5D);
+            }
             matrixStack.scale(1.0F, -1.0F, -1.0F);
             IVertexBuilder vertexBuilder = ItemRenderer.getFoilBufferDirect(
-                    renderTypeBuffer, roadRollerModel.renderType(RoadRollerRenderer.TEXTURE), false, itemStack.hasFoil());
-            roadRollerModel.renderToBuffer(matrixStack, vertexBuilder, light, overlay, 1.0F, 1.0F, 1.0F, 1.0F);
+                    renderTypeBuffer, model.renderType(RoadRollerRenderer.TEXTURE), false, itemStack.hasFoil());
+            model.renderToBuffer(matrixStack, vertexBuilder, light, overlay, 1.0F, 1.0F, 1.0F, 1.0F);
             matrixStack.popPose();
         }
     }
