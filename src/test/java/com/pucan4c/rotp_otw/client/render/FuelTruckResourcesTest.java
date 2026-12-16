@@ -31,8 +31,18 @@ public class FuelTruckResourcesTest {
             assertEquals("builtin/entity", json.get("parent").getAsString());
             assertEquals("rotp_otw:item/fuel_truck", json.getAsJsonObject("textures").get("particle").getAsString());
         }
-        try (InputStream particles = loader.getResourceAsStream("assets/rotp_otw/textures/item/fuel_truck.png")) {
-            assertNotNull(particles);
+        try (InputStream icon = loader.getResourceAsStream("assets/rotp_otw/textures/item/fuel_truck.png")) {
+            assertNotNull(icon);
+            BufferedImage image = ImageIO.read(icon);
+            assertNotNull(image);
+            assertEquals(32, image.getWidth());
+            assertEquals(32, image.getHeight());
+        }
+        try (InputStream model = loader.getResourceAsStream("assets/rotp_otw/models/item/fuel_truck_inventory.json")) {
+            assertNotNull(model);
+            JsonObject json = new JsonParser().parse(new InputStreamReader(model, StandardCharsets.UTF_8)).getAsJsonObject();
+            assertEquals("minecraft:item/generated", json.get("parent").getAsString());
+            assertEquals("rotp_otw:item/fuel_truck", json.getAsJsonObject("textures").get("layer0").getAsString());
         }
     }
 }
