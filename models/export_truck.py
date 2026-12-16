@@ -1,4 +1,4 @@
-"""Export the low-detail tanker by default, or pass --detailed for the original model."""
+"""Export the 130-cube tanker by default. Use --simple or --detailed for the previous versions."""
 import argparse
 import base64
 import json
@@ -132,12 +132,16 @@ public class RoadRollerModel extends EntityModel<FuelTruckEntity> {{
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--detailed", action="store_true", help="Export the original 326-cube truck.")
+    variants = parser.add_mutually_exclusive_group()
+    variants.add_argument("--simple", action="store_true", help="Export the simplified 53-cube truck.")
+    variants.add_argument("--detailed", action="store_true", help="Export the original 326-cube truck.")
     args = parser.parse_args()
     if args.detailed:
         filename, scale = "Peterbilt379.bbmodel", 0.7
-    else:
+    elif args.simple:
         filename, scale = "Peterbilt379Simple.bbmodel", 0.9
+    else:
+        filename, scale = "Peterbilt379Classic.bbmodel", 0.9
     project = json.loads((HERE / filename).read_text(encoding="utf-8"))
     source, pixels = export(project, filename, scale)
     JAVA.write_bytes(source.encode("utf-8"))
