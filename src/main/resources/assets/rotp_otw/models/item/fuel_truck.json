@@ -1,42 +1,43 @@
 {
+  "parent": "builtin/entity",
   "textures": {
-    "particle": "rotp_ova_tw:item/fuel_truck"
+    "particle": "rotp_otw:item/fuel_truck"
   },
   "display": {
-    "thirdperson_righthand": {
-      "rotation": [ 90, 180, 0 ],
-      "translation": [ 3, 5, -8 ],
-      "scale": [ 1, 1, 1 ]
-    },
-    "thirdperson_lefthand": {
-      "rotation": [ 90, 180, 0 ],
-      "translation": [ 19, 5, -8 ],
-      "scale": [ 1, 1, 1 ]
-    },
-    "firstperson_righthand": {
-      "rotation": [ 0, -90, 0 ],
-      "translation": [ -3, 25, 1],
-      "scale": [ 1, 1, 1 ]
-    },
-    "firstperson_lefthand": {
-      "rotation": [ 0, 90, 0 ],
-      "translation": [ 13, 25, 1],
-      "scale": [ 1, 1, 1 ]
-    },
     "gui": {
-      "rotation": [ 15, -25, -5 ],
-      "translation": [ 1, -3, 0 ],
-      "scale": [ 0.25, 0.25, 0.25 ]
-    },
-    "fixed": {
-      "rotation": [ 0, 90, 0 ],
-      "translation": [ 2.5, -1, 0],
-      "scale":[ 0.25, 0.25, 0.25]
+      "rotation": [ 20, -34, 0 ],
+      "translation": [ 0, 0, 0 ],
+      "scale": [ 0.166, 0.166, 0.166 ]
     },
     "ground": {
       "rotation": [ 0, 0, 0 ],
-      "translation": [ 8, 4, 8],
-      "scale":[ 1, 1, 1]
+      "translation": [ 0, 3, 0 ],
+      "scale": [ 0.17, 0.17, 0.17 ]
+    },
+    "fixed": {
+      "rotation": [ 0, 90, 0 ],
+      "translation": [ 0, 0, 0 ],
+      "scale": [ 0.13, 0.13, 0.13 ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [ 0, -35, 0 ],
+      "translation": [ 0, 3, 0 ],
+      "scale": [ 0.15, 0.15, 0.15 ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [ 0, -35, 0 ],
+      "translation": [ 0, 3, 0 ],
+      "scale": [ 0.15, 0.15, 0.15 ]
+    },
+    "firstperson_righthand": {
+      "rotation": [ 8, -54, 0 ],
+      "translation": [ 0, 3, -2 ],
+      "scale": [ 0.14, 0.14, 0.14 ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [ 8, -54, 0 ],
+      "translation": [ 0, 3, -2 ],
+      "scale": [ 0.14, 0.14, 0.14 ]
     }
   }
 }

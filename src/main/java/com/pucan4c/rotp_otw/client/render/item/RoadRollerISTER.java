@@ -21,6 +21,8 @@ public class RoadRollerISTER extends ItemStackTileEntityRenderer {
         Item item = itemStack.getItem();
         if (item == InitItems.ROAD_ROLLER.get()) {
             matrixStack.pushPose();
+            // Undo ItemRenderer's block-space offset before drawing the centered truck.
+            matrixStack.translate(0.5D, 0.5D, 0.5D);
             matrixStack.scale(1.0F, -1.0F, -1.0F);
             IVertexBuilder vertexBuilder = ItemRenderer.getFoilBufferDirect(
                     renderTypeBuffer, roadRollerModel.renderType(RoadRollerRenderer.TEXTURE), false, itemStack.hasFoil());
