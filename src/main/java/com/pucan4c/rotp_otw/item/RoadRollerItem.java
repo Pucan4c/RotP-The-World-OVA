@@ -25,8 +25,7 @@ public class RoadRollerItem extends Item {
         if (!world.isClientSide()) {
             FuelTruckEntity fuelTruck = new FuelTruckEntity(world);
             fuelTruck.copyPosition(player);
-            fuelTruck.xRot = 0.0F;
-            fuelTruck.xRotO = 0.0F;
+            fuelTruck.xRotO = fuelTruck.xRot;
             double spawnY = player.getY();
             boolean clear = false;
             for (int rise = 0; rise <= 8; rise++) {

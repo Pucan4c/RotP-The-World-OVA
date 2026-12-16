@@ -58,10 +58,14 @@ public class FuelTruckEntity extends Entity implements IHasHealth {
         updateTruckBoundingBox();
     }
 
+    private AxisAlignedBB truckBoundingBox(float pitch) {
+        FuelTruckGeometry.Bounds bounds = FuelTruckGeometry.bounds(yRot, pitch);
+        return new AxisAlignedBB(getX() - bounds.xRadius, getY() + bounds.minY, getZ() - bounds.zRadius,
+                getX() + bounds.xRadius, getY() + bounds.maxY, getZ() + bounds.zRadius);
+    }
+
     private void updateTruckBoundingBox() {
-        FuelTruckGeometry.Bounds bounds = FuelTruckGeometry.bounds(yRot, xRot);
-        setBoundingBox(new AxisAlignedBB(getX() - bounds.xRadius, getY() + bounds.minY, getZ() - bounds.zRadius,
-                getX() + bounds.xRadius, getY() + bounds.maxY, getZ() + bounds.zRadius));
+        setBoundingBox(truckBoundingBox(xRot));
     }
 
     public void setOwner(Entity entity) {
@@ -81,7 +85,7 @@ public class FuelTruckEntity extends Entity implements IHasHealth {
 
     @Override
     public double getPassengersRidingOffset() {
-       return this.getBbHeight() * 0.95D + Math.abs(xRot) / 90D;
+       return FuelTruckGeometry.bounds(yRot, xRot).maxY * 0.95D + Math.abs(xRot) / 90D;
     }
 
     @Override
@@ -131,11 +135,11 @@ public class FuelTruckEntity extends Entity implements IHasHealth {
         move(MoverType.SELF, getDeltaMovement());
         if (onGround) {
             setDeltaMovement(movement.x, 0, movement.z);
-            if (xRot > 0) {
-                xRot = Math.max(xRot - 6, 0);
-            }
-            else {
-                xRot = Math.min(xRot + 6, 0);
+            float nextPitch = xRot > 0 ? Math.max(xRot - 6, 0) : Math.min(xRot + 6, 0);
+            AxisAlignedBB nextBox = truckBoundingBox(nextPitch);
+            if (!level.getCollisions(this, nextBox.deflate(1.0E-7D), entity -> false).findAny().isPresent()) {
+                xRot = nextPitch;
+                setBoundingBox(nextBox);
             }
         }
         if (level.isClientSide() && !wasOnGround) {

@@ -45,6 +45,17 @@ public class FuelTruckGeometryTest {
     }
 
     @Test
+    public void tiltedTruckRemainsAboveItsCollisionBase() {
+        FuelTruckGeometry.Bounds flat = FuelTruckGeometry.bounds(30, 0);
+        for (double pitch : new double[] {-60, -30, 30, 60}) {
+            FuelTruckGeometry.Bounds tilted = FuelTruckGeometry.bounds(30, pitch);
+            assertTrue(tilted.maxY > flat.maxY);
+            assertTrue(Math.abs(tilted.minY) < 1e-9);
+            assertTrue(tilted.renderYOffset > flat.renderYOffset);
+        }
+    }
+
+    @Test
     public void uprightTruckHasLongRectangularBox() {
         FuelTruckGeometry.Bounds bounds = FuelTruckGeometry.bounds(0, 0);
         assertTrue(bounds.zRadius * 2 > 9.5);
