@@ -1,4 +1,5 @@
-"""Run with Python 3 to export the embedded Blockbench texture and Forge 1.16.5 model."""
+"""Export the low-detail tanker by default, or pass --detailed for the original model."""
+import argparse
 import base64
 import json
 import math
@@ -21,7 +22,7 @@ def vector(values):
     return ", ".join(map(number, values))
 
 
-def export(project):
+def export(project, filename, scale):
     elements = {e["uuid"]: e for e in project["elements"]}
     groups = {g["uuid"]: g for g in project.get("groups", [])}
     width, height = (project["resolution"][k] for k in ("width", "height"))
@@ -85,10 +86,10 @@ import com.pucan4c.rotp_otw.entity.FuelTruckEntity;
 import net.minecraft.client.renderer.entity.model.EntityModel;
 import net.minecraft.client.renderer.model.ModelRenderer;
 
-// Generated from models/Peterbilt379.bbmodel with models/export_truck.py.
+// Generated from models/{filename} with models/export_truck.py.
 // Keep the original class name for the addon's entity and item renderers.
 public class RoadRollerModel extends EntityModel<FuelTruckEntity> {{
-    private static final float SCALE = 0.7F;
+    private static final float SCALE = {number(scale)};
     private final ModelRenderer truck;
 
     public RoadRollerModel() {{
@@ -130,6 +131,14 @@ public class RoadRollerModel extends EntityModel<FuelTruckEntity> {{
 
 
 if __name__ == "__main__":
-    source, pixels = export(json.loads((HERE / "Peterbilt379.bbmodel").read_text(encoding="utf-8")))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--detailed", action="store_true", help="Export the original 326-cube truck.")
+    args = parser.parse_args()
+    if args.detailed:
+        filename, scale = "Peterbilt379.bbmodel", 0.7
+    else:
+        filename, scale = "Peterbilt379Simple.bbmodel", 0.9
+    project = json.loads((HERE / filename).read_text(encoding="utf-8"))
+    source, pixels = export(project, filename, scale)
     JAVA.write_bytes(source.encode("utf-8"))
     TEXTURE.write_bytes(pixels)
