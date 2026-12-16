@@ -14,6 +14,8 @@ public class FuelTruckGeometryTest {
         for (int yaw = -180; yaw <= 180; yaw += 15) {
             for (int pitch = -180; pitch <= 180; pitch += 15) {
                 FuelTruckGeometry.Bounds box = FuelTruckGeometry.bounds(yaw, pitch);
+                assertTrue(Math.abs(box.minY) < 1e-9);
+                assertTrue(box.maxY > 0);
                 double cy = Math.cos(Math.toRadians(yaw));
                 double sy = Math.sin(Math.toRadians(yaw));
                 double cp = Math.cos(Math.toRadians(pitch));
@@ -22,7 +24,7 @@ public class FuelTruckGeometryTest {
                     double rotatedY = cp * y - sp * z;
                     double rotatedZ = sp * y + cp * z;
                     double worldX = cy * x + sy * rotatedZ;
-                    double worldY = 18 * unit - rotatedY;
+                    double worldY = 18 * unit - rotatedY + box.renderYOffset;
                     double worldZ = -(-sy * x + cy * rotatedZ);
                     assertTrue(Math.abs(worldX) <= box.xRadius + 1e-6);
                     assertTrue(worldY >= box.minY - 1e-6 && worldY <= box.maxY + 1e-6);
@@ -30,6 +32,16 @@ public class FuelTruckGeometryTest {
                 }
             }
         }
+    }
+
+    @Test
+    public void changingPitchCannotMoveHitboxBelowEntityPosition() {
+        double positionY = 64.0;
+        for (int i = 0; i < 100; i++) {
+            FuelTruckGeometry.Bounds bounds = FuelTruckGeometry.bounds(30.0, 65.0 - i * 0.5);
+            positionY += bounds.minY;
+        }
+        assertTrue(Math.abs(positionY - 64.0) < 1e-9);
     }
 
     @Test

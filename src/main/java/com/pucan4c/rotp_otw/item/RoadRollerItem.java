@@ -25,7 +25,24 @@ public class RoadRollerItem extends Item {
         if (!world.isClientSide()) {
             FuelTruckEntity fuelTruck = new FuelTruckEntity(world);
             fuelTruck.copyPosition(player);
-            world.addFreshEntity(fuelTruck);
+            fuelTruck.xRot = 0.0F;
+            fuelTruck.xRotO = 0.0F;
+            double spawnY = player.getY();
+            boolean clear = false;
+            for (int rise = 0; rise <= 8; rise++) {
+                fuelTruck.setPos(player.getX(), spawnY + rise, player.getZ());
+                if (!world.getCollisions(fuelTruck, fuelTruck.getBoundingBox().deflate(1.0E-7D), entity -> false)
+                        .findAny().isPresent()) {
+                    clear = true;
+                    break;
+                }
+            }
+            if (!clear) {
+                return ActionResult.fail(handStack);
+            }
+            if (!world.addFreshEntity(fuelTruck)) {
+                return ActionResult.fail(handStack);
+            }
             player.startRiding(fuelTruck);
             fuelTruck.setOwner(player);
             if (IStandPower.getStandPowerOptional(player)

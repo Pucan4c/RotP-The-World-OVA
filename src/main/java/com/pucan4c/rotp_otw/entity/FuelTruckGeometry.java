@@ -26,7 +26,7 @@ public final class FuelTruckGeometry {
         double y2 = cosPitch * LOCAL_MAX_Y;
         double minY = ROOT_HEIGHT - Math.max(y1, y2) - sinPitch * HALF_LENGTH;
         double maxY = ROOT_HEIGHT - Math.min(y1, y2) + sinPitch * HALF_LENGTH;
-        return new Bounds(xRadius, minY, maxY, zRadius);
+        return new Bounds(xRadius, maxY - minY, zRadius, -minY);
     }
 
     public static final class Bounds {
@@ -34,12 +34,14 @@ public final class FuelTruckGeometry {
         public final double minY;
         public final double maxY;
         public final double zRadius;
+        public final double renderYOffset;
 
-        private Bounds(double xRadius, double minY, double maxY, double zRadius) {
+        private Bounds(double xRadius, double height, double zRadius, double renderYOffset) {
             this.xRadius = xRadius;
-            this.minY = minY;
-            this.maxY = maxY;
+            this.minY = 0.0;
+            this.maxY = height;
             this.zRadius = zRadius;
+            this.renderYOffset = renderYOffset;
         }
     }
 }
