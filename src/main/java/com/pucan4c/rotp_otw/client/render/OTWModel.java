@@ -29,8 +29,8 @@ import net.minecraft.util.math.vector.Vector3f;
 public class OTWModel extends HumanoidStandModel<OTWEntity> {
     private KickBarrageAnimation kickBarrageAnim;
     private final ModelRenderer headpiece;
-    private final CableSegment[] leftCable = new CableSegment[12];
-    private final CableSegment[] rightCable = new CableSegment[12];
+    private final CableSegment[] leftCable = new CableSegment[16];
+    private final CableSegment[] rightCable = new CableSegment[16];
     private final ModelRenderer slopeNew;
     private final ModelRenderer faceRightNew;
     private final ModelRenderer faceLeftNew;
@@ -655,11 +655,21 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
 
     private void updateCable(CableSegment[] segments, float side) {
         float[] start = {side * 1.6F, 1.2F, 3.5F};
-        float[] startControl = {side * 1.6F, -1.2F, 5.0F};
-        float[] rearControl = headPointInTorso(side * 4.8F, -1.4F, 6.2F);
-        float[] bend = headPointInTorso(side * 4.8F, -1.4F, 3.8F);
-        float[] sideControl = headPointInTorso(side * 4.8F, -1.4F, 1.4F);
-        float[] lowerControl = headPointInTorso(side * 4.1F, -0.7F, -2.2F);
+        float[] startControl = {side * 1.6F, -1.4F, 3.5F};
+        float[] headBend = headPointInTorso(side * 4.8F, -1.4F, 3.8F);
+        float[] headSide = headPointInTorso(side * 4.8F, -1.4F, 1.4F);
+        float[] torsoBend = {side * 4.8F, -1.4F, 3.8F};
+        float[] bend = new float[3];
+        float[] rearControl = new float[3];
+        float[] sideControl = new float[3];
+        for (int axis = 0; axis < 3; axis++) {
+            bend[axis] = torsoBend[axis] * 0.6F + headBend[axis] * 0.4F;
+            float tangent = (headSide[axis] - headBend[axis]) * 0.4F
+                    + (axis == 2 ? -2.4F * 0.6F : 0.0F);
+            rearControl[axis] = bend[axis] - tangent;
+            sideControl[axis] = bend[axis] + tangent;
+        }
+        float[] lowerControl = headPointInTorso(side * 4.2F, -0.8F, -1.3F);
         float[] end = headPointInTorso(side * 4.1F, -2.8F, -2.2F);
         float[] previous = start;
         for (int i = 0; i < segments.length; i++) {
@@ -675,12 +685,6 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
                 next[axis] = inverse * inverse * inverse * first[axis]
                         + 3.0F * inverse * inverse * t * firstControl[axis]
                         + 3.0F * inverse * t * t * secondControl[axis] + t * t * t * last[axis];
-            }
-            if (i == 0) {
-                next = new float[] {start[0], start[1] - 0.7F, start[2]};
-            }
-            else if (i == segments.length - 2) {
-                next = headPointInTorso(side * 4.2F, -1.6F, -2.2F);
             }
             float dx = next[0] - previous[0];
             float dy = next[1] - previous[1];
