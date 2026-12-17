@@ -73,8 +73,6 @@ repositories {
 dependencies {
     minecraft "net.minecraftforge:forge:${mc_version}-${forge_version}"
 
-    testImplementation "junit:junit:4.13.2"
-
     // Ripples of the Past - the mod this addon is built for
     implementation fg.deobf("standobyte.jojo:JJBA-RipplesOfThePast:${main_mod_version}")
 
