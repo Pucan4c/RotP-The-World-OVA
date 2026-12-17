@@ -26,7 +26,7 @@ public final class KickBarrageFirstPersonEvents {
         IStandPower.getStandPowerOptional(mc.player).ifPresent(power -> {
             if (power.getStandManifestation() instanceof OTWEntity) {
                 OTWEntity stand = (OTWEntity) power.getStandManifestation();
-                if (stand.getStandPose() == OTWKickBarrage.KICK_BARRAGE) {
+                if (stand.isArmsOnlyMode() && stand.getStandPose() == OTWKickBarrage.KICK_BARRAGE) {
                     event.setCanceled(true);
                 }
             }
