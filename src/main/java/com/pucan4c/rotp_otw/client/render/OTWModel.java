@@ -29,8 +29,8 @@ import net.minecraft.util.math.vector.Vector3f;
 public class OTWModel extends HumanoidStandModel<OTWEntity> {
     private KickBarrageAnimation kickBarrageAnim;
     private final ModelRenderer headpiece;
-    private final CableSegment[] leftCable = new CableSegment[6];
-    private final CableSegment[] rightCable = new CableSegment[6];
+    private final CableSegment[] leftCable = new CableSegment[8];
+    private final CableSegment[] rightCable = new CableSegment[8];
     private final ModelRenderer slopeNew;
     private final ModelRenderer faceRightNew;
     private final ModelRenderer faceLeftNew;
@@ -217,9 +217,9 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
         torso.texOffs(0, 80).addBox(-2.6F, 1.0F, 2.0F, 2.0F, 5.0F, 2.0F, 0.1F, false);
 
         for (int i = 0; i < leftCable.length; i++) {
-            leftCable[i] = new CableSegment(this, false);
+            leftCable[i] = new CableSegment(this);
             torso.addChild(leftCable[i]);
-            rightCable[i] = new CableSegment(this, true);
+            rightCable[i] = new CableSegment(this);
             torso.addChild(rightCable[i]);
         }
 
@@ -591,10 +591,22 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
         private final ModelRenderer mesh;
         private float length = 1.0F;
 
-        private CableSegment(OTWModel model, boolean mirror) {
+        private CableSegment(OTWModel model) {
             super(model);
             mesh = new ModelRenderer(model);
-            mesh.texOffs(112, 40).addBox(-1.0F, -0.5F, -1.0F, 2.0F, 1.0F, 2.0F, 0.0F, mirror);
+            MeshModelBox.Builder builder = new MeshModelBox.Builder(false, model);
+            for (int i = 0; i < 8; i++) {
+                double a = -Math.PI * 2.0D * i / 8.0D;
+                double b = -Math.PI * 2.0D * (i + 1) / 8.0D;
+                double middle = (a + b) * 0.5D;
+                builder.startFace(new Vector3f((float) Math.cos(middle), 0.0F, (float) Math.sin(middle)))
+                        .withVertex(Math.cos(a), -0.5D, Math.sin(a), 112.25D, 32.25D)
+                        .withVertex(Math.cos(b), -0.5D, Math.sin(b), 119.75D, 32.25D)
+                        .withVertex(Math.cos(a),  0.5D, Math.sin(a), 112.25D, 39.75D)
+                        .withVertex(Math.cos(b),  0.5D, Math.sin(b), 119.75D, 39.75D)
+                        .createFace();
+            }
+            builder.buildCube().addCube(mesh);
         }
 
         @Override
@@ -623,24 +635,28 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
         };
     }
 
+    private float[] headPointInTorso(float x, float y, float z) {
+        float[] point = transform(rotationMatrix(head.xRot, head.yRot, head.zRot), x, y, z);
+        point[0] += head.x;
+        point[1] += head.y;
+        point[2] += head.z;
+        return toLocal(torso, toLocal(upperPart, toLocal(body, point)));
+    }
+
     private void updateCable(CableSegment[] segments, float side) {
-        float[] end = transform(rotationMatrix(head.xRot, head.yRot, head.zRot),
-                side * 3.2F, -5.7F, 4.3F);
-        end[0] += head.x;
-        end[1] += head.y;
-        end[2] += head.z;
-        end = toLocal(torso, toLocal(upperPart, toLocal(body, end)));
+        float[] end = headPointInTorso(side * 4.1F, -3.2F, -2.2F);
+        float[] endControl = headPointInTorso(side * 5.7F, -3.2F, 0.4F);
         float[] start = {side * 1.6F, 1.1F, 3.5F};
-        float[] control = {(start[0] + end[0]) * 0.5F,
-                (start[1] + end[1]) * 0.5F - 0.5F, (start[2] + end[2]) * 0.5F + 1.1F};
+        float[] startControl = {side * 5.3F, -1.5F, 6.2F};
         float[] previous = start;
         for (int i = 0; i < segments.length; i++) {
             float t = (i + 1.0F) / segments.length;
             float inverse = 1.0F - t;
             float[] next = new float[3];
             for (int axis = 0; axis < 3; axis++) {
-                next[axis] = inverse * inverse * start[axis] + 2.0F * inverse * t * control[axis]
-                        + t * t * end[axis];
+                next[axis] = inverse * inverse * inverse * start[axis]
+                        + 3.0F * inverse * inverse * t * startControl[axis]
+                        + 3.0F * inverse * t * t * endControl[axis] + t * t * t * end[axis];
             }
             float dx = next[0] - previous[0];
             float dy = next[1] - previous[1];
