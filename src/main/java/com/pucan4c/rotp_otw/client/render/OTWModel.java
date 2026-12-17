@@ -556,20 +556,26 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
         if (entity == null || entity.getStandPose() != OTWKickBarrage.KICK_BARRAGE) {
             return;
         }
+        boolean armsOnly = entity.isArmsOnlyMode();
         boolean userFirstPerson = mc.player != null && entity.getUser() == mc.player
                 && mc.getCameraEntity() == mc.player && mc.options.getCameraType().isFirstPerson();
-        if (!entity.isArmsOnlyMode() && !userFirstPerson) {
+        if (!armsOnly && !(userFirstPerson && obstructsView)) {
             return;
         }
         IStandPower power = entity.getUserPower();
-        boolean showLegs = !mode.isInverted && (power == null
-                || power.getStandInstance().map(stand -> stand.hasPart(StandPart.LEGS)).orElse(true));
-        head.visible = false;
-        torso.visible = false;
-        getArm(HandSide.LEFT).visible = false;
-        getArm(HandSide.RIGHT).visible = false;
-        getLeg(HandSide.LEFT).visible = showLegs;
-        getLeg(HandSide.RIGHT).visible = showLegs;
+        boolean hasLegs = power == null
+                || power.getStandInstance().map(stand -> stand.hasPart(StandPart.LEGS)).orElse(true);
+        boolean hasArms = power == null
+                || power.getStandInstance().map(stand -> stand.hasPart(StandPart.ARMS)).orElse(true);
+        boolean outline = mode.isInverted && !armsOnly;
+        if (armsOnly) {
+            head.visible = false;
+            torso.visible = false;
+        }
+        getArm(HandSide.LEFT).visible = outline && hasArms;
+        getArm(HandSide.RIGHT).visible = outline && hasArms;
+        getLeg(HandSide.LEFT).visible = !mode.isInverted && !armsOnly && hasLegs;
+        getLeg(HandSide.RIGHT).visible = !mode.isInverted && hasLegs;
     }
 
     @Override
