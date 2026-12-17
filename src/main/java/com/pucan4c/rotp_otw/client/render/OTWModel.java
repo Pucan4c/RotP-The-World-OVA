@@ -574,7 +574,7 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
         }
         getArm(HandSide.LEFT).visible = outline && hasArms;
         getArm(HandSide.RIGHT).visible = outline && hasArms;
-        getLeg(HandSide.LEFT).visible = !mode.isInverted && !armsOnly && hasLegs;
+        getLeg(HandSide.LEFT).visible = outline && hasLegs;
         getLeg(HandSide.RIGHT).visible = !mode.isInverted && hasLegs;
     }
 
