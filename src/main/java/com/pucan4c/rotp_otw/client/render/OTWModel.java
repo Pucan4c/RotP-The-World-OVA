@@ -29,8 +29,8 @@ import net.minecraft.util.math.vector.Vector3f;
 public class OTWModel extends HumanoidStandModel<OTWEntity> {
     private KickBarrageAnimation kickBarrageAnim;
     private final ModelRenderer headpiece;
-    private final ModelRenderer leftCable;
-    private final ModelRenderer rightCable;
+    private final CableSegment[] leftCable = new CableSegment[8];
+    private final CableSegment[] rightCable = new CableSegment[8];
     private final ModelRenderer slopeNew;
     private final ModelRenderer faceRightNew;
     private final ModelRenderer faceLeftNew;
@@ -216,19 +216,12 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
         torso.texOffs(9, 80).addBox(0.6F, 1.0F, 2.0F, 2.0F, 5.0F, 2.0F, 0.1F, true);
         torso.texOffs(0, 80).addBox(-2.6F, 1.0F, 2.0F, 2.0F, 5.0F, 2.0F, 0.1F, false);
 
-        leftCable = new ModelRenderer(this);
-        leftCable.setPos(1.5F, 2.25F, 1.25F);
-        torso.addChild(leftCable);
-        setRotationAngle(leftCable, -0.1138F, 0.1137F, 0.4731F);
-        leftCable.texOffs(9, 35).addBox(-0.5F, -5.5F, -0.5F, 1.0F, 6.0F, 3.0F, 0.0F, false);
-        leftCable.texOffs(10, 44).addBox(-0.5F, -4.5F, -0.5F, 1.0F, 5.0F, 2.0F, 0.0F, false);
-
-        rightCable = new ModelRenderer(this);
-        rightCable.setPos(-1.5F, 2.25F, 1.25F);
-        torso.addChild(rightCable);
-        setRotationAngle(rightCable, -0.1138F, -0.1137F, -0.4731F);
-        rightCable.texOffs(9, 35).addBox(-0.5F, -5.5F, -0.5F, 1.0F, 6.0F, 3.0F, 0.0F, true);
-        rightCable.texOffs(10, 44).addBox(-0.5F, -4.5F, -0.5F, 1.0F, 5.0F, 2.0F, 0.0F, true);
+        for (int i = 0; i < leftCable.length; i++) {
+            leftCable[i] = new CableSegment(this);
+            torso.addChild(leftCable[i]);
+            rightCable[i] = new CableSegment(this);
+            torso.addChild(rightCable[i]);
+        }
 
         beltRight = new ModelRenderer(this);
         beltRight.setPos(-2.0F, 10.35F, 0.0F);
@@ -582,6 +575,8 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
         if (entity == null || entity.getStandPose() != StandPose.HEAVY_ATTACK_FINISHER) {
             seatHeadOnNeck();
         }
+        updateCable(leftCable, 1.0F);
+        updateCable(rightCable, -1.0F);
     }
 
     private static float[] transform(float[] matrix, float x, float y, float z) {
@@ -590,6 +585,91 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
                 matrix[3] * x + matrix[4] * y + matrix[5] * z,
                 matrix[6] * x + matrix[7] * y + matrix[8] * z
         };
+    }
+
+    private static final class CableSegment extends ModelRenderer {
+        private final ModelRenderer mesh;
+        private float length = 1.0F;
+
+        private CableSegment(OTWModel model) {
+            super(model);
+            mesh = new ModelRenderer(model);
+            MeshModelBox.Builder builder = new MeshModelBox.Builder(false, model);
+            for (int i = 0; i < 8; i++) {
+                double a = -Math.PI * 2.0D * i / 8.0D;
+                double b = -Math.PI * 2.0D * (i + 1) / 8.0D;
+                double middle = (a + b) * 0.5D;
+                builder.startFace(new Vector3f((float) Math.cos(middle), 0.0F, (float) Math.sin(middle)))
+                        .withVertex(Math.cos(a), -0.5D, Math.sin(a), 112.25D, 32.25D)
+                        .withVertex(Math.cos(b), -0.5D, Math.sin(b), 119.75D, 32.25D)
+                        .withVertex(Math.cos(a),  0.5D, Math.sin(a), 112.25D, 39.75D)
+                        .withVertex(Math.cos(b),  0.5D, Math.sin(b), 119.75D, 39.75D)
+                        .createFace();
+            }
+            builder.buildCube().addCube(mesh);
+        }
+
+        @Override
+        public void render(MatrixStack matrixStack, IVertexBuilder buffer, int light, int overlay,
+                float red, float green, float blue, float alpha) {
+            if (!visible) {
+                return;
+            }
+            matrixStack.pushPose();
+            translateAndRotate(matrixStack);
+            matrixStack.scale(0.75F, length, 0.75F);
+            mesh.render(matrixStack, buffer, light, overlay, red, green, blue, alpha);
+            matrixStack.popPose();
+        }
+    }
+
+    private static float[] toLocal(ModelRenderer part, float[] point) {
+        float[] rotation = rotationMatrix(part.xRot, part.yRot, part.zRot);
+        float x = point[0] - part.x;
+        float y = point[1] - part.y;
+        float z = point[2] - part.z;
+        return new float[] {
+                rotation[0] * x + rotation[3] * y + rotation[6] * z,
+                rotation[1] * x + rotation[4] * y + rotation[7] * z,
+                rotation[2] * x + rotation[5] * y + rotation[8] * z
+        };
+    }
+
+    private float[] headPointInTorso(float x, float y, float z) {
+        float[] point = transform(rotationMatrix(head.xRot, head.yRot, head.zRot), x, y, z);
+        point[0] += head.x;
+        point[1] += head.y;
+        point[2] += head.z;
+        return toLocal(torso, toLocal(upperPart, toLocal(body, point)));
+    }
+
+    private void updateCable(CableSegment[] segments, float side) {
+        float[] end = headPointInTorso(side * 4.1F, -3.2F, -2.2F);
+        float[] endControl = headPointInTorso(side * 5.7F, -3.2F, 0.4F);
+        float[] start = {side * 1.6F, 1.1F, 3.5F};
+        float[] startControl = {side * 5.3F, -1.5F, 6.2F};
+        float[] previous = start;
+        for (int i = 0; i < segments.length; i++) {
+            float t = (i + 1.0F) / segments.length;
+            float inverse = 1.0F - t;
+            float[] next = new float[3];
+            for (int axis = 0; axis < 3; axis++) {
+                next[axis] = inverse * inverse * inverse * start[axis]
+                        + 3.0F * inverse * inverse * t * startControl[axis]
+                        + 3.0F * inverse * t * t * endControl[axis] + t * t * t * end[axis];
+            }
+            float dx = next[0] - previous[0];
+            float dy = next[1] - previous[1];
+            float dz = next[2] - previous[2];
+            CableSegment segment = segments[i];
+            segment.length = (float) Math.sqrt(dx * dx + dy * dy + dz * dz) + 0.2F;
+            segment.setPos((previous[0] + next[0]) * 0.5F,
+                    (previous[1] + next[1]) * 0.5F, (previous[2] + next[2]) * 0.5F);
+            segment.xRot = (float) Math.atan2(dz, Math.sqrt(dx * dx + dy * dy));
+            segment.yRot = 0.0F;
+            segment.zRot = (float) Math.atan2(-dx, dy);
+            previous = next;
+        }
     }
 
     private static void setRotationFromMatrix(ModelRenderer part, float[] matrix) {
