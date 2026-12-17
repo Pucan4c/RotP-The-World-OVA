@@ -29,8 +29,8 @@ import net.minecraft.util.math.vector.Vector3f;
 public class OTWModel extends HumanoidStandModel<OTWEntity> {
     private KickBarrageAnimation kickBarrageAnim;
     private final ModelRenderer headpiece;
-    private final CableSegment[] leftCable = new CableSegment[8];
-    private final CableSegment[] rightCable = new CableSegment[8];
+    private final CableSegment[] leftCable = new CableSegment[10];
+    private final CableSegment[] rightCable = new CableSegment[10];
     private final ModelRenderer slopeNew;
     private final ModelRenderer faceRightNew;
     private final ModelRenderer faceLeftNew;
@@ -605,6 +605,16 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
                         .withVertex(Math.cos(a),  0.5D, Math.sin(a), 112.25D, 39.75D)
                         .withVertex(Math.cos(b),  0.5D, Math.sin(b), 119.75D, 39.75D)
                         .createFace();
+                builder.startFace(new Vector3f(0.0F, -1.0F, 0.0F))
+                        .withVertex(0.0D, -0.5D, 0.0D, 116.0D, 36.0D)
+                        .withVertex(Math.cos(b), -0.5D, Math.sin(b), 116.0D, 36.0D)
+                        .withVertex(Math.cos(a), -0.5D, Math.sin(a), 116.0D, 36.0D)
+                        .createFace();
+                builder.startFace(new Vector3f(0.0F, 1.0F, 0.0F))
+                        .withVertex(0.0D, 0.5D, 0.0D, 116.0D, 36.0D)
+                        .withVertex(Math.cos(a), 0.5D, Math.sin(a), 116.0D, 36.0D)
+                        .withVertex(Math.cos(b), 0.5D, Math.sin(b), 116.0D, 36.0D)
+                        .createFace();
             }
             builder.buildCube().addCube(mesh);
         }
@@ -617,7 +627,7 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
             }
             matrixStack.pushPose();
             translateAndRotate(matrixStack);
-            matrixStack.scale(0.75F, length, 0.75F);
+            matrixStack.scale(0.55F, length, 0.55F);
             mesh.render(matrixStack, buffer, light, overlay, red, green, blue, alpha);
             matrixStack.popPose();
         }
@@ -644,10 +654,10 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
     }
 
     private void updateCable(CableSegment[] segments, float side) {
-        float[] end = headPointInTorso(side * 4.1F, -3.2F, -2.2F);
-        float[] endControl = headPointInTorso(side * 5.7F, -3.2F, 0.4F);
-        float[] start = {side * 1.6F, 1.1F, 3.5F};
-        float[] startControl = {side * 5.3F, -1.5F, 6.2F};
+        float[] end = headPointInTorso(side * 3.8F, -3.2F, -2.2F);
+        float[] endControl = headPointInTorso(side * 5.5F, -3.2F, -2.2F);
+        float[] start = {side * 1.6F, 1.2F, 3.5F};
+        float[] startControl = {side * 1.6F, -1.2F, 3.5F};
         float[] previous = start;
         for (int i = 0; i < segments.length; i++) {
             float t = (i + 1.0F) / segments.length;
@@ -657,6 +667,12 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
                 next[axis] = inverse * inverse * inverse * start[axis]
                         + 3.0F * inverse * inverse * t * startControl[axis]
                         + 3.0F * inverse * t * t * endControl[axis] + t * t * t * end[axis];
+            }
+            if (i == 0) {
+                next = new float[] {start[0], start[1] - 0.7F, start[2]};
+            }
+            else if (i == segments.length - 2) {
+                next = headPointInTorso(side * 4.5F, -3.2F, -2.2F);
             }
             float dx = next[0] - previous[0];
             float dy = next[1] - previous[1];
