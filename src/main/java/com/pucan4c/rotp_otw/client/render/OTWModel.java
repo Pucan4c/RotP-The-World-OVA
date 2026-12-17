@@ -594,7 +594,7 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
         private CableSegment(OTWModel model, boolean mirror) {
             super(model);
             mesh = new ModelRenderer(model);
-            mesh.texOffs(9, 35).addBox(-0.5F, -0.5F, -0.5F, 1.0F, 1.0F, 1.0F, 0.0F, mirror);
+            mesh.texOffs(112, 40).addBox(-1.0F, -0.5F, -1.0F, 2.0F, 1.0F, 2.0F, 0.0F, mirror);
         }
 
         @Override
@@ -605,7 +605,7 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
             }
             matrixStack.pushPose();
             translateAndRotate(matrixStack);
-            matrixStack.scale(1.0F, length, 1.0F);
+            matrixStack.scale(0.75F, length, 0.75F);
             mesh.render(matrixStack, buffer, light, overlay, red, green, blue, alpha);
             matrixStack.popPose();
         }
@@ -625,14 +625,14 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
 
     private void updateCable(CableSegment[] segments, float side) {
         float[] end = transform(rotationMatrix(head.xRot, head.yRot, head.zRot),
-                side * 3.9F, -2.5F, 2.5F);
+                side * 3.2F, -5.7F, 4.3F);
         end[0] += head.x;
         end[1] += head.y;
         end[2] += head.z;
         end = toLocal(torso, toLocal(upperPart, toLocal(body, end)));
-        float[] start = {side * 1.6F, 1.1F, 3.0F};
+        float[] start = {side * 1.6F, 1.1F, 3.5F};
         float[] control = {(start[0] + end[0]) * 0.5F,
-                (start[1] + end[1]) * 0.5F - 0.5F, (start[2] + end[2]) * 0.5F + 0.7F};
+                (start[1] + end[1]) * 0.5F - 0.5F, (start[2] + end[2]) * 0.5F + 1.1F};
         float[] previous = start;
         for (int i = 0; i < segments.length; i++) {
             float t = (i + 1.0F) / segments.length;
