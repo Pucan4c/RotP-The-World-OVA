@@ -16,10 +16,13 @@ import com.github.standobyte.jojo.client.render.entity.pose.anim.PosedActionAnim
 import com.github.standobyte.jojo.util.general.MathUtil;
 import com.github.standobyte.jojo.entity.stand.StandEntity;
 import com.github.standobyte.jojo.entity.stand.StandPose;
+import com.github.standobyte.jojo.power.impl.stand.IStandPower;
+import com.github.standobyte.jojo.power.impl.stand.StandInstance.StandPart;
 
 import com.mojang.blaze3d.matrix.MatrixStack;
 import com.mojang.blaze3d.vertex.IVertexBuilder;
 
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.model.ModelRenderer;
 import net.minecraft.util.Direction;
 import net.minecraft.util.HandSide;
@@ -545,6 +548,29 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
 
     private static final float UPPER_PART_Y = 12.0F;
     private static final float BLOCK_DROP_ROOT_Y = 4.0F;
+
+    @Override
+    public void setVisibility(OTWEntity entity, VisibilityMode mode, boolean obstructsView, boolean standFirstPersonRender) {
+        super.setVisibility(entity, mode, obstructsView, standFirstPersonRender);
+        Minecraft mc = Minecraft.getInstance();
+        if (entity == null || entity.getStandPose() != OTWKickBarrage.KICK_BARRAGE) {
+            return;
+        }
+        boolean userFirstPerson = mc.player != null && entity.getUser() == mc.player
+                && mc.getCameraEntity() == mc.player && mc.options.getCameraType().isFirstPerson();
+        if (!entity.isArmsOnlyMode() && !userFirstPerson) {
+            return;
+        }
+        IStandPower power = entity.getUserPower();
+        boolean showLegs = !mode.isInverted && (power == null
+                || power.getStandInstance().map(stand -> stand.hasPart(StandPart.LEGS)).orElse(true));
+        head.visible = false;
+        torso.visible = false;
+        getArm(HandSide.LEFT).visible = false;
+        getArm(HandSide.RIGHT).visible = false;
+        getLeg(HandSide.LEFT).visible = showLegs;
+        getLeg(HandSide.RIGHT).visible = showLegs;
+    }
 
     @Override
     public void setupAnim(OTWEntity entity, float walkAnimPos, float walkAnimSpeed, float ticks,
