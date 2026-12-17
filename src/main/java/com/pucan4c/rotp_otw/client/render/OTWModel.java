@@ -670,7 +670,7 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
             sideControl[axis] = bend[axis] + tangent;
         }
         float[] lowerControl = headPointInTorso(side * 4.2F, -0.8F, -1.3F);
-        float[] end = headPointInTorso(side * 4.1F, -2.8F, -2.2F);
+        float[] end = headPointInTorso(side * 3.55F, -3.5F, -2.2F);
         float[] previous = start;
         for (int i = 0; i < segments.length; i++) {
             float position = (i + 1.0F) / segments.length;
