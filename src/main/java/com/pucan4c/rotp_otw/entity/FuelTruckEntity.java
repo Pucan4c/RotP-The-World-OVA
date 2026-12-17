@@ -10,6 +10,8 @@ import com.pucan4c.rotp_otw.init.InitEntityTypes;
 import com.pucan4c.rotp_otw.init.InitSounds;
 import com.pucan4c.rotp_otw.util.mc.DamageUtil;
 
+import net.minecraft.block.AbstractFireBlock;
+import net.minecraft.block.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
@@ -22,6 +24,7 @@ import net.minecraft.network.datasync.EntityDataManager;
 import net.minecraft.util.DamageSource;
 import net.minecraft.util.EntityPredicates;
 import net.minecraft.util.math.AxisAlignedBB;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.vector.Vector3d;
 import net.minecraft.world.Explosion;
@@ -49,6 +52,22 @@ public class FuelTruckEntity extends Entity implements IHasHealth {
         super(type, world);
     }
     
+    @Override
+    public void setPos(double x, double y, double z) {
+        super.setPos(x, y, z);
+        updateTruckBoundingBox();
+    }
+
+    private AxisAlignedBB truckBoundingBox(float pitch) {
+        FuelTruckGeometry.Bounds bounds = FuelTruckGeometry.bounds(yRot, pitch);
+        return new AxisAlignedBB(getX() - bounds.xRadius, getY() + bounds.minY, getZ() - bounds.zRadius,
+                getX() + bounds.xRadius, getY() + bounds.maxY, getZ() + bounds.zRadius);
+    }
+
+    private void updateTruckBoundingBox() {
+        setBoundingBox(truckBoundingBox(xRot));
+    }
+
     public void setOwner(Entity entity) {
         this.owner = entity;
         this.ownerId = entity != null ? entity.getUUID() : null;
@@ -66,7 +85,7 @@ public class FuelTruckEntity extends Entity implements IHasHealth {
 
     @Override
     public double getPassengersRidingOffset() {
-       return this.getBbHeight() * 0.95D + Math.abs(xRot) / 90D;
+       return FuelTruckGeometry.bounds(yRot, xRot).maxY * 0.95D + Math.abs(xRot) / 90D;
     }
 
     @Override
@@ -84,6 +103,7 @@ public class FuelTruckEntity extends Entity implements IHasHealth {
 
     @Override
     public void tick() {
+        updateTruckBoundingBox();
         boolean wasOnGround = onGround;
         super.tick();
         if (!super.canUpdate()) {
@@ -115,11 +135,11 @@ public class FuelTruckEntity extends Entity implements IHasHealth {
         move(MoverType.SELF, getDeltaMovement());
         if (onGround) {
             setDeltaMovement(movement.x, 0, movement.z);
-            if (xRot > 0) {
-                xRot = Math.max(xRot - 6, 0);
-            }
-            else {
-                xRot = Math.min(xRot + 6, 0);
+            float nextPitch = xRot > 0 ? Math.max(xRot - 6, 0) : Math.min(xRot + 6, 0);
+            AxisAlignedBB nextBox = truckBoundingBox(nextPitch);
+            if (!level.getCollisions(this, nextBox.deflate(1.0E-7D), entity -> false).findAny().isPresent()) {
+                xRot = nextPitch;
+                setBoundingBox(nextBox);
             }
         }
         if (level.isClientSide() && !wasOnGround) {
@@ -154,6 +174,36 @@ public class FuelTruckEntity extends Entity implements IHasHealth {
 
     private void explode() {
         level.explode(this, getX(), getY(0.0625D), getZ(), 4.0F, Explosion.Mode.NONE);
+        igniteGround();
+    }
+
+    private void igniteGround() {
+        if (level.isClientSide()) {
+            return;
+        }
+        BlockPos center = new BlockPos(getX(), getY(), getZ());
+        for (int dx = -FuelTruckFirePattern.RADIUS; dx <= FuelTruckFirePattern.RADIUS; dx++) {
+            for (int dz = -FuelTruckFirePattern.RADIUS; dz <= FuelTruckFirePattern.RADIUS; dz++) {
+                if (!FuelTruckFirePattern.ignite(dx, dz, yRot, random)) {
+                    continue;
+                }
+                BlockPos start = center.offset(dx, 1, dz);
+                if (!level.hasChunkAt(start)) {
+                    continue;
+                }
+                for (int down = 0; down <= 12; down++) {
+                    BlockPos pos = start.below(down);
+                    if (!level.isEmptyBlock(pos)) {
+                        break;
+                    }
+                    BlockState fire = AbstractFireBlock.getState(level, pos);
+                    if (fire.canSurvive(level, pos)) {
+                        level.setBlockAndUpdate(pos, fire);
+                        break;
+                    }
+                }
+            }
+        }
     }
 
     @Override
