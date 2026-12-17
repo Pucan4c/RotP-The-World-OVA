@@ -29,8 +29,8 @@ import net.minecraft.util.math.vector.Vector3f;
 public class OTWModel extends HumanoidStandModel<OTWEntity> {
     private KickBarrageAnimation kickBarrageAnim;
     private final ModelRenderer headpiece;
-    private final CableSegment[] leftCable = new CableSegment[10];
-    private final CableSegment[] rightCable = new CableSegment[10];
+    private final CableSegment[] leftCable = new CableSegment[12];
+    private final CableSegment[] rightCable = new CableSegment[12];
     private final ModelRenderer slopeNew;
     private final ModelRenderer faceRightNew;
     private final ModelRenderer faceLeftNew;
@@ -654,25 +654,33 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
     }
 
     private void updateCable(CableSegment[] segments, float side) {
-        float[] end = headPointInTorso(side * 3.8F, -3.2F, -2.2F);
-        float[] endControl = headPointInTorso(side * 5.5F, -3.2F, -2.2F);
         float[] start = {side * 1.6F, 1.2F, 3.5F};
-        float[] startControl = {side * 1.6F, -1.2F, 3.5F};
+        float[] startControl = {side * 1.6F, -1.2F, 5.0F};
+        float[] rearControl = headPointInTorso(side * 4.8F, -1.4F, 6.2F);
+        float[] bend = headPointInTorso(side * 4.8F, -1.4F, 3.8F);
+        float[] sideControl = headPointInTorso(side * 4.8F, -1.4F, 1.4F);
+        float[] lowerControl = headPointInTorso(side * 4.1F, -0.7F, -2.2F);
+        float[] end = headPointInTorso(side * 4.1F, -2.8F, -2.2F);
         float[] previous = start;
         for (int i = 0; i < segments.length; i++) {
-            float t = (i + 1.0F) / segments.length;
+            float position = (i + 1.0F) / segments.length;
+            float t = position <= 0.5F ? position * 2.0F : (position - 0.5F) * 2.0F;
             float inverse = 1.0F - t;
+            float[] first = position <= 0.5F ? start : bend;
+            float[] firstControl = position <= 0.5F ? startControl : sideControl;
+            float[] secondControl = position <= 0.5F ? rearControl : lowerControl;
+            float[] last = position <= 0.5F ? bend : end;
             float[] next = new float[3];
             for (int axis = 0; axis < 3; axis++) {
-                next[axis] = inverse * inverse * inverse * start[axis]
-                        + 3.0F * inverse * inverse * t * startControl[axis]
-                        + 3.0F * inverse * t * t * endControl[axis] + t * t * t * end[axis];
+                next[axis] = inverse * inverse * inverse * first[axis]
+                        + 3.0F * inverse * inverse * t * firstControl[axis]
+                        + 3.0F * inverse * t * t * secondControl[axis] + t * t * t * last[axis];
             }
             if (i == 0) {
                 next = new float[] {start[0], start[1] - 0.7F, start[2]};
             }
             else if (i == segments.length - 2) {
-                next = headPointInTorso(side * 4.5F, -3.2F, -2.2F);
+                next = headPointInTorso(side * 4.2F, -1.6F, -2.2F);
             }
             float dx = next[0] - previous[0];
             float dy = next[1] - previous[1];
