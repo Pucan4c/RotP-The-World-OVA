@@ -124,6 +124,11 @@ public class FuelTruckEntity extends Entity implements IHasHealth {
     }
 
     @Override
+    public boolean displayFireAnimation() {
+        return false;
+    }
+
+    @Override
     public boolean causeFallDamage(float distance, float damageMultiplier) {
         return false;
     }
