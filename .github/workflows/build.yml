@@ -32,7 +32,12 @@ jobs:
         run: chmod +x gradlew
 
       - name: Build
-        run: ./gradlew build --no-daemon
+        run: |
+          set -o pipefail
+          ./gradlew build --no-daemon 2>&1 | tee /tmp/gradle-output.log || {
+            awk '/error:/{n=5} n>0 {print "::error::" $0; n--}' /tmp/gradle-output.log
+            exit 1
+          }
 
       - name: Upload jar
         uses: actions/upload-artifact@v4
