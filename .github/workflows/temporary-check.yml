@@ -4,6 +4,8 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    env:
+      JAVA_TOOL_OPTIONS: -Xmx1536m -XX:ActiveProcessorCount=2
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -11,25 +13,63 @@ jobs:
           distribution: temurin
           java-version: '8'
       - uses: gradle/actions/setup-gradle@v4
-      - name: Check data generator
-        env:
-          JAVA_TOOL_OPTIONS: -Xmx768m -XX:ActiveProcessorCount=2
+      - name: Build, publish and generate data
         run: |
           chmod +x gradlew
-          set +e
-          ./gradlew createSrgToMcp runData --no-daemon -Dorg.gradle.jvmargs=-Xmx768m --max-workers=2 > /tmp/result.log 2>&1
-          result=$?
+          ./gradlew build publish runData --no-daemon -Dorg.gradle.jvmargs=-Xmx1024m --max-workers=2
+      - name: Check development server
+        run: |
+          mkdir -p run
+          echo 'eula=true' > run/eula.txt
           python3 - <<'PY'
-          import os, pathlib, re
-          log = pathlib.Path('/tmp/result.log').read_text(errors='replace')
-          lines = log.splitlines()
-          selected = [line for line in lines if re.search('OutOfMemory|fatal|exception|caused by|failed|remapping refmap|createSrgToMcp|gradle daemon|error|loading complete|BUILD SUCCESS', line, re.I)]
-          details = []
-          for path in ['/sys/fs/cgroup/memory.events', '/sys/fs/cgroup/memory.max', 'build/createSrgToMcp/output.srg']:
-              p = pathlib.Path(path)
-              if p.is_file():
-                  details.append(path + ': ' + (str(p.stat().st_size) + ' bytes' if p.suffix == '.srg' else p.read_text().strip()))
-          out = '\n'.join(details + ['--- MATCHES ---'] + selected[-55:] + ['--- LAST LINES ---'] + lines[-25:])[-40000:]
-          print('::notice::' + out.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A'))
+          import os, pathlib, re, signal, subprocess, sys, time
+          logpath = pathlib.Path('/tmp/server-check.log')
+          with logpath.open('w') as log:
+              p = subprocess.Popen(['./gradlew','runServer','--no-daemon','-Dorg.gradle.jvmargs=-Xmx1024m','--max-workers=2'], stdin=subprocess.PIPE, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
+              ready = False
+              deadline = time.monotonic() + 300
+              while time.monotonic() < deadline and p.poll() is None:
+                  time.sleep(2)
+                  content = logpath.read_text(errors='replace')
+                  if re.search(r'Done \([\d.]+s\)! For help', content):
+                      ready = True
+                      p.stdin.write(b'stop\n'); p.stdin.flush()
+                      break
+              try:
+                  code = p.wait(timeout=60) if ready else p.poll()
+              except subprocess.TimeoutExpired:
+                  code = None
+              if code is None:
+                  os.killpg(p.pid, signal.SIGTERM)
+                  p.wait(timeout=15)
+              content = logpath.read_text(errors='replace')
+              tail = '\n'.join(content.splitlines()[-90:])
+              print('::notice::' + tail[-30000:].replace('%','%25').replace('\n','%0A'))
+              if not ready or code != 0:
+                  sys.exit('Server did not start and stop successfully; exit=' + str(code))
           PY
-          exit "$result"
+      - name: Check development client under Xvfb
+        run: |
+          python3 - <<'PY'
+          import os, pathlib, re, signal, subprocess, sys, time
+          logpath = pathlib.Path('/tmp/client-check.log')
+          with logpath.open('w') as log:
+              p = subprocess.Popen(['xvfb-run','-a','./gradlew','runClient','--no-daemon','-Dorg.gradle.jvmargs=-Xmx1024m','--max-workers=2'], stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
+              ready = False
+              deadline = time.monotonic() + 300
+              while time.monotonic() < deadline and p.poll() is None:
+                  time.sleep(2)
+                  content = logpath.read_text(errors='replace')
+                  if re.search(r'Sound engine started|OpenAL initialized', content, re.I):
+                      time.sleep(10)
+                      ready = p.poll() is None
+                      break
+              if p.poll() is None:
+                  os.killpg(p.pid, signal.SIGTERM)
+                  p.wait(timeout=20)
+              content = logpath.read_text(errors='replace')
+              tail = '\n'.join(content.splitlines()[-90:])
+              print('::notice::' + tail[-30000:].replace('%','%25').replace('\n','%0A'))
+              if not ready:
+                  sys.exit('Client did not reach sound initialization or exited prematurely')
+          PY

@@ -134,3 +134,7 @@ tasks.withType(JavaCompile).configureEach {
 tasks.matching { it.name in ['runClient', 'runServer', 'runData'] }.configureEach {
     dependsOn 'createSrgToMcp'
 }
+
+tasks.named('runServer', JavaExec) {
+    standardInput = System.in
+}
