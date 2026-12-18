@@ -39,6 +39,6 @@ public class OTWTSHeavyAttack extends TheWorldTSHeavyAttack {
         if (punch instanceof TheWorldTSHeavyPunch) {
             ((TheWorldTSHeavyPunch) punch).setVoiceLineOnKill(null);
         }
-        return punch.impactSound(InitSounds.OTW_PUNCH_HEAVY);
+        return punch.impactSound(InitSounds.OTW_ULTRA_PUNCH);
     }
 }
