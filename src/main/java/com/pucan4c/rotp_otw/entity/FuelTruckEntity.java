@@ -1,6 +1,9 @@
 package com.pucan4c.rotp_otw.entity;
 
+import java.lang.reflect.Field;
+import java.lang.reflect.Modifier;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import javax.annotation.Nullable;
 
@@ -51,8 +54,23 @@ public class FuelTruckEntity extends Entity implements IHasHealth {
 
     public FuelTruckEntity(EntityType<FuelTruckEntity> type, World world) {
         super(type, world);
-        setId(ENTITY_COUNTER.getAndAdd(parts.length + 1) + 1);
+        setId(entityCounter().getAndAdd(parts.length + 1) + 1);
         updateTruckBoundingBox();
+    }
+
+    private static AtomicInteger entityCounter() {
+        for (Field field : Entity.class.getDeclaredFields()) {
+            if (field.getType() == AtomicInteger.class && Modifier.isStatic(field.getModifiers())) {
+                try {
+                    field.setAccessible(true);
+                    return (AtomicInteger) field.get(null);
+                }
+                catch (IllegalAccessException e) {
+                    throw new IllegalStateException(e);
+                }
+            }
+        }
+        throw new IllegalStateException("Entity ID counter not found");
     }
 
     @Override
