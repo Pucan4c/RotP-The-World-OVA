@@ -37,7 +37,7 @@ public class InitStands {
          () -> new OTWUltraPunch(new StandEntityHeavyAttack.Builder().holdToFire(16, false).staminaCost(350)
                     .resolveLevelToUnlock(3)
                     .standOffsetFromUser(-0.15, 0.75, 0)
-                    .cooldown(200)
+                    .cooldown(300)
                     .standPose(OTWUltraPunch.ULTRA_PUNCH)
                     .shout(InitSounds.DIOVA_DIE)
                     .partsRequired(StandInstance.StandPart.ARMS)));
