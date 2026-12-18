@@ -22,9 +22,11 @@ jobs:
             exit 1
           }
       - name: Generate resources
+        env:
+          JAVA_TOOL_OPTIONS: -Xmx2G
         run: |
           set -o pipefail
-          ./gradlew runData --no-daemon 2>&1 | tee /tmp/gradle-data.log || {
+          ./gradlew runData --no-daemon -Dorg.gradle.jvmargs=-Xmx1G 2>&1 | tee /tmp/gradle-data.log || {
             python3 -c 'import re; s=open("/tmp/gradle-data.log", errors="replace").read(); lines=s.splitlines(); hits=[i for i,line in enumerate(lines) if re.search(r"Caused by:|Exception|Error|FAILURE|What went wrong|Execution failed", line, re.I)]; out="\n".join(lines[j] for i in hits for j in range(max(0,i-1),min(len(lines),i+5))); print("::error::" + out[-35000:].replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A"))'
             exit 1
           }
