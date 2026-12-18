@@ -6,6 +6,9 @@ public final class FuelTruckGeometry {
     public static final float MODEL_SCALE = 1.3F;
     public static final float REGISTERED_WIDTH = 10.0F;
     public static final float REGISTERED_HEIGHT = 3.2F;
+    public static final int CAB_PARTS = 4;
+    public static final int TANK_PARTS = 7;
+    public static final int PART_COUNT = CAB_PARTS + TANK_PARTS;
     private static final double UNIT = MODEL_SCALE / 16.0;
     private static final double HALF_WIDTH = 17.0 * UNIT;
     private static final double HALF_LENGTH = 59.0 * UNIT;
@@ -31,12 +34,37 @@ public final class FuelTruckGeometry {
         return new Bounds(xRadius, maxY - minY, zRadius, -minY);
     }
 
+    public static boolean intersectsFootprint(AxisAlignedBB target, double x, double z,
+                                              double yawDegrees, double pitchDegrees) {
+        double yaw = Math.toRadians(yawDegrees);
+        double pitch = Math.toRadians(pitchDegrees);
+        double cos = Math.cos(yaw), sin = Math.sin(yaw);
+        double dx = (target.minX + target.maxX) * 0.5 - x;
+        double dz = (target.minZ + target.maxZ) * 0.5 - z;
+        double halfX = (target.maxX - target.minX) * 0.5;
+        double halfZ = (target.maxZ - target.minZ) * 0.5;
+        double widthProjection = Math.abs(cos) * halfX + Math.abs(sin) * halfZ;
+        double lengthProjection = Math.abs(sin) * halfX + Math.abs(cos) * halfZ;
+        double length = Math.abs(Math.cos(pitch)) * HALF_LENGTH
+                + Math.abs(Math.sin(pitch)) * Math.max(-LOCAL_MIN_Y, LOCAL_MAX_Y);
+        return Math.abs(cos * dx + sin * dz) <= HALF_WIDTH + widthProjection
+                && Math.abs(sin * dx - cos * dz) <= length + lengthProjection;
+    }
+
     public static AxisAlignedBB[] partBounds(double x, double y, double z, double yawDegrees, double pitchDegrees) {
         double offset = bounds(yawDegrees, pitchDegrees).renderYOffset;
-        return new AxisAlignedBB[] {
-                partBounds(x, y, z, yawDegrees, pitchDegrees, offset, -59, -12, -17),
-                partBounds(x, y, z, yawDegrees, pitchDegrees, offset, -12, 59, -20.15)
-        };
+        AxisAlignedBB[] boxes = new AxisAlignedBB[PART_COUNT];
+        for (int i = 0; i < CAB_PARTS; i++) {
+            double start = -59.0 + 47.0 * i / CAB_PARTS;
+            double end = -59.0 + 47.0 * (i + 1) / CAB_PARTS;
+            boxes[i] = partBounds(x, y, z, yawDegrees, pitchDegrees, offset, start, end, -17);
+        }
+        for (int i = 0; i < TANK_PARTS; i++) {
+            double start = -12.0 + 71.0 * i / TANK_PARTS;
+            double end = -12.0 + 71.0 * (i + 1) / TANK_PARTS;
+            boxes[CAB_PARTS + i] = partBounds(x, y, z, yawDegrees, pitchDegrees, offset, start, end, -20.15);
+        }
+        return boxes;
     }
 
     private static AxisAlignedBB partBounds(double x, double y, double z, double yawDegrees, double pitchDegrees,
