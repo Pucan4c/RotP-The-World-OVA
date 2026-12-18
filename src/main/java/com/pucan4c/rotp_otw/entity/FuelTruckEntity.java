@@ -85,7 +85,7 @@ public class FuelTruckEntity extends Entity implements IHasHealth {
 
     @Override
     public double getPassengersRidingOffset() {
-       return FuelTruckGeometry.bounds(yRot, xRot).maxY * 0.95D + Math.abs(xRot) / 90D;
+       return FuelTruckGeometry.bounds(yRot, xRot).maxY * 0.95D + Math.abs(xRot) / 90D - 0.2D;
     }
 
     @Override
