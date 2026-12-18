@@ -1,0 +1,35 @@
+name: Temporary verification
+on: [pull_request]
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '8'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Check data generator
+        env:
+          JAVA_TOOL_OPTIONS: -Xmx768m -XX:ActiveProcessorCount=2
+        run: |
+          chmod +x gradlew
+          set +e
+          ./gradlew createSrgToMcp runData --no-daemon -Dorg.gradle.jvmargs=-Xmx768m --max-workers=2 > /tmp/result.log 2>&1
+          result=$?
+          python3 - <<'PY'
+          import os, pathlib, re
+          log = pathlib.Path('/tmp/result.log').read_text(errors='replace')
+          lines = log.splitlines()
+          selected = [line for line in lines if re.search('OutOfMemory|fatal|exception|caused by|failed|remapping refmap|createSrgToMcp|gradle daemon|error|loading complete|BUILD SUCCESS', line, re.I)]
+          details = []
+          for path in ['/sys/fs/cgroup/memory.events', '/sys/fs/cgroup/memory.max', 'build/createSrgToMcp/output.srg']:
+              p = pathlib.Path(path)
+              if p.is_file():
+                  details.append(path + ': ' + (str(p.stat().st_size) + ' bytes' if p.suffix == '.srg' else p.read_text().strip()))
+          out = '\n'.join(details + ['--- MATCHES ---'] + selected[-55:] + ['--- LAST LINES ---'] + lines[-25:])[-40000:]
+          print('::notice::' + out.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A'))
+          PY
+          exit "$result"
