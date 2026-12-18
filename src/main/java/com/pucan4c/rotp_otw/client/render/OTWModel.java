@@ -1147,14 +1147,14 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
                 RotationAngle.fromDegrees(body,           0F, 0F,   0F),
                 RotationAngle.fromDegrees(upperPart,      0F, 0F,   0F),
                 RotationAngle.fromDegrees(torso,          0F, 0F,   0F),
-                RotationAngle.fromDegrees(leftArm,        2F, 0F, -17F),
-                RotationAngle.fromDegrees(leftForeArm,  -12F, 0F,   7F),
-                RotationAngle.fromDegrees(rightArm,       2F, 0F,  17F),
-                RotationAngle.fromDegrees(rightForeArm, -12F, 0F,  -7F),
-                RotationAngle.fromDegrees(leftLeg,        3F, 0F, -10F),
-                RotationAngle.fromDegrees(leftLowerLeg,   8F, 0F,   7F),
-                RotationAngle.fromDegrees(rightLeg,       3F, 0F,  10F),
-                RotationAngle.fromDegrees(rightLowerLeg,  8F, 0F,  -7F)
+                RotationAngle.fromDegrees(leftArm,        7F,  5F, -21F),
+                RotationAngle.fromDegrees(leftForeArm,  -12F,  1F,  13F),
+                RotationAngle.fromDegrees(rightArm,       3F, -4F,  23F),
+                RotationAngle.fromDegrees(rightForeArm, -23F, -2F, -14F),
+                RotationAngle.fromDegrees(leftLeg,       11F, -6F, -11F),
+                RotationAngle.fromDegrees(leftLowerLeg,   8F,  0F,   4F),
+                RotationAngle.fromDegrees(rightLeg,       5F, -6F,  10F),
+                RotationAngle.fromDegrees(rightLowerLeg, 14F,  0F,  -4F)
         });
     }
 
@@ -1163,14 +1163,14 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
         return new ModelPose<>(new RotationAngle[] {
                 RotationAngle.fromDegrees(body,          -2F,  2F,  -1F),
                 RotationAngle.fromDegrees(upperPart,      1F, -2F,   1F),
-                RotationAngle.fromDegrees(leftArm,        8F,  3F, -25F),
-                RotationAngle.fromDegrees(leftForeArm,  -19F, -4F,   7F),
-                RotationAngle.fromDegrees(rightArm,      -3F, -4F,  25F),
-                RotationAngle.fromDegrees(rightForeArm,  -9F,  4F,  -7F),
-                RotationAngle.fromDegrees(leftLeg,        8F, -2F, -12F),
-                RotationAngle.fromDegrees(leftLowerLeg,  15F,  0F,   7F),
-                RotationAngle.fromDegrees(rightLeg,       0F,  2F,  12F),
-                RotationAngle.fromDegrees(rightLowerLeg,  6F,  0F,  -7F)
+                RotationAngle.fromDegrees(leftArm,       13F,  8F, -29F),
+                RotationAngle.fromDegrees(leftForeArm,  -19F, -3F,  13F),
+                RotationAngle.fromDegrees(rightArm,      -2F, -8F,  31F),
+                RotationAngle.fromDegrees(rightForeArm, -20F,  2F, -14F),
+                RotationAngle.fromDegrees(leftLeg,       16F, -8F, -13F),
+                RotationAngle.fromDegrees(leftLowerLeg,  15F,  0F,   4F),
+                RotationAngle.fromDegrees(rightLeg,       2F, -4F,  12F),
+                RotationAngle.fromDegrees(rightLowerLeg, 12F,  0F,  -4F)
         });
     }
 
