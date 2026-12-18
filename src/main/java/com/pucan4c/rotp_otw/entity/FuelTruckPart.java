@@ -14,6 +14,10 @@ public class FuelTruckPart extends PartEntity<FuelTruckEntity> {
     public void setPartBounds(AxisAlignedBB bounds) {
         setPos((bounds.minX + bounds.maxX) * 0.5D, bounds.minY, (bounds.minZ + bounds.maxZ) * 0.5D);
         setBoundingBox(bounds);
+        FuelTruckEntity parent = getParent();
+        xOld = parent.xOld + getX() - parent.getX();
+        yOld = parent.yOld + getY() - parent.getY();
+        zOld = parent.zOld + getZ() - parent.getZ();
     }
 
     @Override
