@@ -53,6 +53,8 @@ jobs:
                   sys.exit('Server did not start and stop successfully; exit=' + str(code))
           PY
       - name: Check development client under Xvfb
+        env:
+          ALSOFT_DRIVERS: 'null'
         run: |
           python3 - <<'PY'
           import os, pathlib, re, signal, subprocess, sys, time
