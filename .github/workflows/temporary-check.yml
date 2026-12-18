@@ -16,7 +16,11 @@ jobs:
       - name: Build, publish and generate data
         run: |
           chmod +x gradlew
-          ./gradlew build publish runData --no-daemon -Dorg.gradle.jvmargs=-Xmx1024m --max-workers=2
+          set +e
+          ./gradlew build publish runData --no-daemon -Dorg.gradle.jvmargs=-Xmx1024m --max-workers=2 > /tmp/build-check.log 2>&1
+          result=$?
+          python3 -c 'import pathlib; s="\n".join(pathlib.Path("/tmp/build-check.log").read_text(errors="replace").splitlines()[-100:]); print("::notice::" + s[-35000:].replace("%", "%25").replace("\n", "%0A"))'
+          exit "$result"
       - name: Check development server
         run: |
           mkdir -p run
