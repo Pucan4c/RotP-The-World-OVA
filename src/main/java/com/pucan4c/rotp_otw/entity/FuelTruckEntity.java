@@ -38,7 +38,7 @@ import net.minecraftforge.fml.network.NetworkHooks;
 public class FuelTruckEntity extends Entity implements IHasHealth {
     private static final DataParameter<Float> HEALTH = EntityDataManager.defineId(FuelTruckEntity.class, DataSerializers.FLOAT);
     private static final float MAX_HEALTH = 50;
-    private final FuelTruckPart[] parts = {new FuelTruckPart(this), new FuelTruckPart(this)};
+    private final FuelTruckPart[] parts = new FuelTruckPart[FuelTruckGeometry.PART_COUNT];
     private int ticksBeforeExplosion = -1;
     private int ticksInAir = 0;
     @Nullable
@@ -54,6 +54,9 @@ public class FuelTruckEntity extends Entity implements IHasHealth {
 
     public FuelTruckEntity(EntityType<FuelTruckEntity> type, World world) {
         super(type, world);
+        for (int i = 0; i < parts.length; i++) {
+            parts[i] = new FuelTruckPart(this);
+        }
         setId(entityCounter().getAndAdd(parts.length + 1) + 1);
         updateTruckBoundingBox();
     }
@@ -166,10 +169,12 @@ public class FuelTruckEntity extends Entity implements IHasHealth {
         
         DamageSource dmgSource = DamageUtil.fuelTruckDamage(this);
         float damage = (float) -getDeltaMovement().y * 10F;
-        if (damage > 0) {
+        if (!wasOnGround && damage > 0) {
             AxisAlignedBB aabb = getBoundingBox().contract(0, getBbHeight() * 0.75, 0).expandTowards(0, -getBbHeight() * 0.25, 0);
-            level.getEntitiesOfClass(LivingEntity.class, aabb, 
-                    EntityPredicates.LIVING_ENTITY_STILL_ALIVE.and(entity -> !this.is(entity.getVehicle()))).forEach(entity -> {
+            level.getEntitiesOfClass(LivingEntity.class, aabb,
+                    EntityPredicates.LIVING_ENTITY_STILL_ALIVE.and(entity -> !this.is(entity.getVehicle()))
+                            .and(entity -> FuelTruckGeometry.intersectsFootprint(entity.getBoundingBox(), getX(), getZ(), yRot, xRot)))
+                    .forEach(entity -> {
                         if (!entity.isInvulnerableTo(dmgSource)) {
                             if (!level.isClientSide()) {
                                 entity.hurt(dmgSource, damage);
