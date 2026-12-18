@@ -1,5 +1,7 @@
 package com.pucan4c.rotp_otw.entity;
 
+import net.minecraft.util.math.AxisAlignedBB;
+
 public final class FuelTruckGeometry {
     public static final float MODEL_SCALE = 1.3F;
     public static final float REGISTERED_WIDTH = 10.0F;
@@ -27,6 +29,39 @@ public final class FuelTruckGeometry {
         double minY = ROOT_HEIGHT - Math.max(y1, y2) - sinPitch * HALF_LENGTH;
         double maxY = ROOT_HEIGHT - Math.min(y1, y2) + sinPitch * HALF_LENGTH;
         return new Bounds(xRadius, maxY - minY, zRadius, -minY);
+    }
+
+    public static AxisAlignedBB[] partBounds(double x, double y, double z, double yawDegrees, double pitchDegrees) {
+        double offset = bounds(yawDegrees, pitchDegrees).renderYOffset;
+        return new AxisAlignedBB[] {
+                partBounds(x, y, z, yawDegrees, pitchDegrees, offset, -59, -12, -17),
+                partBounds(x, y, z, yawDegrees, pitchDegrees, offset, -12, 59, -20.15)
+        };
+    }
+
+    private static AxisAlignedBB partBounds(double x, double y, double z, double yawDegrees, double pitchDegrees,
+                                           double offset, double minZ, double maxZ, double minY) {
+        double yaw = Math.toRadians(yawDegrees);
+        double pitch = Math.toRadians(pitchDegrees);
+        double sinYaw = Math.sin(yaw), cosYaw = Math.cos(yaw);
+        double sinPitch = Math.sin(pitch), cosPitch = Math.cos(pitch);
+        double xMin = Double.POSITIVE_INFINITY, yMin = Double.POSITIVE_INFINITY, zMin = Double.POSITIVE_INFINITY;
+        double xMax = Double.NEGATIVE_INFINITY, yMax = Double.NEGATIVE_INFINITY, zMax = Double.NEGATIVE_INFINITY;
+        for (double localX : new double[] {-17, 17}) {
+            for (double localY : new double[] {minY, 18}) {
+                for (double localZ : new double[] {minZ, maxZ}) {
+                    double rotatedY = (cosPitch * localY - sinPitch * localZ) * UNIT;
+                    double rotatedZ = (sinPitch * localY + cosPitch * localZ) * UNIT;
+                    double worldX = x + cosYaw * localX * UNIT + sinYaw * rotatedZ;
+                    double worldY = y + ROOT_HEIGHT - rotatedY + offset;
+                    double worldZ = z + sinYaw * localX * UNIT - cosYaw * rotatedZ;
+                    xMin = Math.min(xMin, worldX); xMax = Math.max(xMax, worldX);
+                    yMin = Math.min(yMin, worldY); yMax = Math.max(yMax, worldY);
+                    zMin = Math.min(zMin, worldZ); zMax = Math.max(zMax, worldZ);
+                }
+            }
+        }
+        return new AxisAlignedBB(xMin, yMin, zMin, xMax, yMax, zMax);
     }
 
     public static final class Bounds {
