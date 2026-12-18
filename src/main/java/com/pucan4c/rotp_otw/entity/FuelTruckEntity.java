@@ -1,6 +1,9 @@
 package com.pucan4c.rotp_otw.entity;
 
+import java.lang.reflect.Field;
+import java.lang.reflect.Modifier;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import javax.annotation.Nullable;
 
@@ -35,6 +38,7 @@ import net.minecraftforge.fml.network.NetworkHooks;
 public class FuelTruckEntity extends Entity implements IHasHealth {
     private static final DataParameter<Float> HEALTH = EntityDataManager.defineId(FuelTruckEntity.class, DataSerializers.FLOAT);
     private static final float MAX_HEALTH = 50;
+    private final FuelTruckPart[] parts = {new FuelTruckPart(this), new FuelTruckPart(this)};
     private int ticksBeforeExplosion = -1;
     private int ticksInAir = 0;
     @Nullable
@@ -50,8 +54,45 @@ public class FuelTruckEntity extends Entity implements IHasHealth {
 
     public FuelTruckEntity(EntityType<FuelTruckEntity> type, World world) {
         super(type, world);
+        setId(entityCounter().getAndAdd(parts.length + 1) + 1);
+        updateTruckBoundingBox();
     }
-    
+
+    private static AtomicInteger entityCounter() {
+        for (Field field : Entity.class.getDeclaredFields()) {
+            if (field.getType() == AtomicInteger.class && Modifier.isStatic(field.getModifiers())) {
+                try {
+                    field.setAccessible(true);
+                    return (AtomicInteger) field.get(null);
+                }
+                catch (IllegalAccessException e) {
+                    throw new IllegalStateException(e);
+                }
+            }
+        }
+        throw new IllegalStateException("Entity ID counter not found");
+    }
+
+    @Override
+    public void setId(int id) {
+        super.setId(id);
+        if (parts != null) {
+            for (int i = 0; i < parts.length; i++) {
+                parts[i].setId(id + i + 1);
+            }
+        }
+    }
+
+    @Override
+    public boolean isMultipartEntity() {
+        return true;
+    }
+
+    @Override
+    public FuelTruckPart[] getParts() {
+        return parts;
+    }
+
     @Override
     public void setPos(double x, double y, double z) {
         super.setPos(x, y, z);
@@ -66,6 +107,12 @@ public class FuelTruckEntity extends Entity implements IHasHealth {
 
     private void updateTruckBoundingBox() {
         setBoundingBox(truckBoundingBox(xRot));
+        if (parts != null) {
+            AxisAlignedBB[] boxes = FuelTruckGeometry.partBounds(getX(), getY(), getZ(), yRot, xRot);
+            for (int i = 0; i < parts.length; i++) {
+                parts[i].setPartBounds(boxes[i]);
+            }
+        }
     }
 
     public void setOwner(Entity entity) {
@@ -133,13 +180,14 @@ public class FuelTruckEntity extends Entity implements IHasHealth {
         }
         
         move(MoverType.SELF, getDeltaMovement());
+        updateTruckBoundingBox();
         if (onGround) {
             setDeltaMovement(movement.x, 0, movement.z);
             float nextPitch = xRot > 0 ? Math.max(xRot - 6, 0) : Math.min(xRot + 6, 0);
             AxisAlignedBB nextBox = truckBoundingBox(nextPitch);
             if (!level.getCollisions(this, nextBox.deflate(1.0E-7D), entity -> false).findAny().isPresent()) {
                 xRot = nextPitch;
-                setBoundingBox(nextBox);
+                updateTruckBoundingBox();
             }
         }
         if (level.isClientSide() && !wasOnGround) {
@@ -213,12 +261,12 @@ public class FuelTruckEntity extends Entity implements IHasHealth {
 
     @Override
     public boolean canBeCollidedWith() {
-        return true;
+        return false;
     }
     
     @Override
     public boolean isPickable() {
-        return true;
+        return false;
     }
 
     private static final Vector3d UPWARDS_VECTOR = new Vector3d(0.0D, 1.0D, 0.0D);
