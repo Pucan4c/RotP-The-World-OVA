@@ -1161,14 +1161,16 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
     @Override
     protected ModelPose<OTWEntity> initIdlePose2Loop() {
         return new ModelPose<>(new RotationAngle[] {
-                RotationAngle.fromDegrees(leftArm,        4F, 0F, -19F),
-                RotationAngle.fromDegrees(leftForeArm,  -14F, 0F,   7F),
-                RotationAngle.fromDegrees(rightArm,       4F, 0F,  19F),
-                RotationAngle.fromDegrees(rightForeArm, -14F, 0F,  -7F),
-                RotationAngle.fromDegrees(leftLeg,        4F, 0F, -10F),
-                RotationAngle.fromDegrees(leftLowerLeg,  10F, 0F,   7F),
-                RotationAngle.fromDegrees(rightLeg,       4F, 0F,  10F),
-                RotationAngle.fromDegrees(rightLowerLeg, 10F, 0F,  -7F)
+                RotationAngle.fromDegrees(body,          -2F,  2F,  -1F),
+                RotationAngle.fromDegrees(upperPart,      1F, -2F,   1F),
+                RotationAngle.fromDegrees(leftArm,        8F,  3F, -25F),
+                RotationAngle.fromDegrees(leftForeArm,  -19F, -4F,   7F),
+                RotationAngle.fromDegrees(rightArm,      -3F, -4F,  25F),
+                RotationAngle.fromDegrees(rightForeArm,  -9F,  4F,  -7F),
+                RotationAngle.fromDegrees(leftLeg,        8F, -2F, -12F),
+                RotationAngle.fromDegrees(leftLowerLeg,  15F,  0F,   7F),
+                RotationAngle.fromDegrees(rightLeg,       0F,  2F,  12F),
+                RotationAngle.fromDegrees(rightLowerLeg,  6F,  0F,  -7F)
         });
     }
 
