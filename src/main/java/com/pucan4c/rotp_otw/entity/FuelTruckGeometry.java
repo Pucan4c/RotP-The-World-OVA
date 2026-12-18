@@ -3,9 +3,10 @@ package com.pucan4c.rotp_otw.entity;
 import net.minecraft.util.math.AxisAlignedBB;
 
 public final class FuelTruckGeometry {
-    public static final float MODEL_SCALE = 1.3F;
-    public static final float REGISTERED_WIDTH = 10.0F;
-    public static final float REGISTERED_HEIGHT = 3.2F;
+    public static final float MODEL_SCALE = 1.43F;
+    public static final float ITEM_MODEL_SCALE = 1.3F;
+    public static final float REGISTERED_WIDTH = 11.0F;
+    public static final float REGISTERED_HEIGHT = 3.52F;
     public static final int CAB_PARTS = 4;
     public static final int TANK_PARTS = 7;
     public static final int PART_COUNT = CAB_PARTS + TANK_PARTS;
