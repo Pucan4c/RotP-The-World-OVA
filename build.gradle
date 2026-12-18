@@ -131,7 +131,7 @@ tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
 }
 
-tasks.matching { it.name in ['runClient', 'runServer', 'runData'] }.configureEach {
+tasks.matching { it.name == 'prepareRuns' }.configureEach {
     dependsOn 'createSrgToMcp'
 }
 
