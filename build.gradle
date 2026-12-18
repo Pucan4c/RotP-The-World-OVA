@@ -4,14 +4,13 @@ buildscript {
         mavenCentral()
     }
     dependencies {
-        classpath group: 'net.minecraftforge.gradle', name: 'ForgeGradle', version: '4.1.+', changing: true
+        classpath group: 'net.minecraftforge.gradle', name: 'ForgeGradle', version: '5.1.+', changing: true
     }
 }
 apply plugin: 'net.minecraftforge.gradle'
 apply plugin: 'eclipse'
+apply plugin: 'maven-publish'
 
-// ForgeGradle 4 on a clean cache tries to write generated mappings files into
-// these folders without creating them first, which fails with NoSuchFileException.
 ['mcp_repo', 'minecraft_user_repo'].each { repo ->
     ['1.16.5', '1.16.5-20210115.111550'].each { configVersion ->
         file("${gradle.gradleUserHomeDir}/caches/forge_gradle/${repo}/de/oceanlabs/mcp/mcp_config/${configVersion}").mkdirs()
@@ -22,11 +21,7 @@ version = mod_version
 group = project.group
 archivesBaseName = archives_base_name
 
-sourceCompatibility = targetCompatibility = '1.8'
-compileJava {
-    sourceCompatibility = targetCompatibility = '1.8'
-    options.encoding = 'UTF-8'
-}
+java.toolchain.languageVersion = JavaLanguageVersion.of(8)
 
 println('Java: ' + System.getProperty('java.version') + ' JVM: ' + System.getProperty('java.vm.version') + ' (' + System.getProperty('java.vendor') + ') Arch: ' + System.getProperty('os.arch'))
 println('Minecraft: ' + mc_version + ' Forge: ' + forge_version)
@@ -37,8 +32,11 @@ minecraft {
     runs {
         client {
             workingDirectory project.file('run')
+            forceExit false
             property 'forge.logging.markers', 'REGISTRIES'
             property 'forge.logging.console.level', 'debug'
+            property 'mixin.env.remapRefMap', 'true'
+            property 'mixin.env.refMapRemappingFile', "${project.projectDir}/build/createSrgToMcp/output.srg"
             mods {
                 rotp_otw {
                     source sourceSets.main
@@ -48,8 +46,26 @@ minecraft {
 
         server {
             workingDirectory project.file('run')
+            forceExit false
             property 'forge.logging.markers', 'REGISTRIES'
             property 'forge.logging.console.level', 'debug'
+            property 'mixin.env.remapRefMap', 'true'
+            property 'mixin.env.refMapRemappingFile', "${project.projectDir}/build/createSrgToMcp/output.srg"
+            mods {
+                rotp_otw {
+                    source sourceSets.main
+                }
+            }
+        }
+
+        data {
+            workingDirectory project.file('run')
+            forceExit false
+            property 'forge.logging.markers', 'REGISTRIES'
+            property 'forge.logging.console.level', 'debug'
+            property 'mixin.env.remapRefMap', 'true'
+            property 'mixin.env.refMapRemappingFile', "${project.projectDir}/build/createSrgToMcp/output.srg"
+            args '--mod', 'rotp_otw', '--all', '--output', file('src/generated/resources/'), '--existing', file('src/main/resources/')
             mods {
                 rotp_otw {
                     source sourceSets.main
@@ -58,6 +74,8 @@ minecraft {
         }
     }
 }
+
+sourceSets.main.resources { srcDir 'src/generated/resources' }
 
 repositories {
     maven {
@@ -96,6 +114,27 @@ jar {
 }
 jar.finalizedBy('reobfJar')
 
+publishing {
+    publications {
+        mavenJava(MavenPublication) {
+            artifact jar
+        }
+    }
+    repositories {
+        maven {
+            url = uri("${project.projectDir}/mcmodsrepo")
+        }
+    }
+}
+
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
+}
+
+tasks.matching { it.name == 'prepareRuns' }.configureEach {
+    dependsOn 'createSrgToMcp'
+}
+
+tasks.withType(JavaExec).matching { it.name == 'runServer' }.configureEach {
+    standardInput = System.in
 }
