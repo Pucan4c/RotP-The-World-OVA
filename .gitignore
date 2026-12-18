@@ -2,12 +2,15 @@
 .gradle/
 build/
 build-log.txt
+mcmodsrepo/
 
 # JDK downloaded by build.bat
 .jdk8/
 
 # Minecraft dev run directory
 run/
+eclipse/
+forge*changelog.txt
 
 # IDE
 .idea/
@@ -16,6 +19,8 @@ run/
 *.iws
 .vscode/
 .settings/
+.metadata/
+*.launch
 .classpath
 .project
 bin/
