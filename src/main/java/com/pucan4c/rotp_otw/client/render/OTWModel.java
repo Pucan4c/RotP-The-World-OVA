@@ -3,6 +3,7 @@ package com.pucan4c.rotp_otw.client.render;
 import com.pucan4c.rotp_otw.action.stand.*;
 import com.pucan4c.rotp_otw.entity.OTWEntity;
 import com.github.standobyte.jojo.action.stand.StandEntityAction;
+import com.github.standobyte.jojo.action.stand.StandEntityLightAttack;
 import com.github.standobyte.jojo.action.stand.TheWorldTSHeavyAttack;
 import com.github.standobyte.jojo.action.stand.TimeStop;
 import com.github.standobyte.jojo.client.render.entity.pose.IModelPose;
@@ -1031,6 +1032,7 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
                 .build(idlePose));
 
         super.initActionPoses();
+        actionAnim.put(StandEntityLightAttack.STAND_POSE, actionAnim.get(StandPose.LIGHT_ATTACK));
 
         ModelPose<OTWEntity> tsPunchPose1 = new ModelPose<>(new RotationAngle[] {
                 RotationAngle.fromDegrees(head, 0.0F, 0.0F, 0F),
@@ -1145,28 +1147,28 @@ public class OTWModel extends HumanoidStandModel<OTWEntity> {
                 RotationAngle.fromDegrees(body,           0F, 0F,   0F),
                 RotationAngle.fromDegrees(upperPart,      0F, 0F,   0F),
                 RotationAngle.fromDegrees(torso,          0F, 0F,   0F),
-                RotationAngle.fromDegrees(leftArm,        0F, 0F, -22F),
-                RotationAngle.fromDegrees(leftForeArm,  -10F, 0F, -12F),
-                RotationAngle.fromDegrees(rightArm,       0F, 0F,  22F),
-                RotationAngle.fromDegrees(rightForeArm, -10F, 0F,  12F),
-                RotationAngle.fromDegrees(leftLeg,        3F, 0F,  -2F),
-                RotationAngle.fromDegrees(leftLowerLeg,   8F, 0F,   0F),
-                RotationAngle.fromDegrees(rightLeg,       3F, 0F,   2F),
-                RotationAngle.fromDegrees(rightLowerLeg,  8F, 0F,   0F)
+                RotationAngle.fromDegrees(leftArm,        2F, 0F, -17F),
+                RotationAngle.fromDegrees(leftForeArm,  -12F, 0F,   7F),
+                RotationAngle.fromDegrees(rightArm,       2F, 0F,  17F),
+                RotationAngle.fromDegrees(rightForeArm, -12F, 0F,  -7F),
+                RotationAngle.fromDegrees(leftLeg,        3F, 0F, -10F),
+                RotationAngle.fromDegrees(leftLowerLeg,   8F, 0F,   7F),
+                RotationAngle.fromDegrees(rightLeg,       3F, 0F,  10F),
+                RotationAngle.fromDegrees(rightLowerLeg,  8F, 0F,  -7F)
         });
     }
 
     @Override
     protected ModelPose<OTWEntity> initIdlePose2Loop() {
         return new ModelPose<>(new RotationAngle[] {
-                RotationAngle.fromDegrees(leftArm,        2F, 0F, -24F),
-                RotationAngle.fromDegrees(leftForeArm,  -12F, 0F, -12F),
-                RotationAngle.fromDegrees(rightArm,       2F, 0F,  24F),
-                RotationAngle.fromDegrees(rightForeArm, -12F, 0F,  12F),
-                RotationAngle.fromDegrees(leftLeg,        4F, 0F,  -2F),
-                RotationAngle.fromDegrees(leftLowerLeg,  10F, 0F,   0F),
-                RotationAngle.fromDegrees(rightLeg,       4F, 0F,   2F),
-                RotationAngle.fromDegrees(rightLowerLeg, 10F, 0F,   0F)
+                RotationAngle.fromDegrees(leftArm,        4F, 0F, -19F),
+                RotationAngle.fromDegrees(leftForeArm,  -14F, 0F,   7F),
+                RotationAngle.fromDegrees(rightArm,       4F, 0F,  19F),
+                RotationAngle.fromDegrees(rightForeArm, -14F, 0F,  -7F),
+                RotationAngle.fromDegrees(leftLeg,        4F, 0F, -10F),
+                RotationAngle.fromDegrees(leftLowerLeg,  10F, 0F,   7F),
+                RotationAngle.fromDegrees(rightLeg,       4F, 0F,  10F),
+                RotationAngle.fromDegrees(rightLowerLeg, 10F, 0F,  -7F)
         });
     }
 
