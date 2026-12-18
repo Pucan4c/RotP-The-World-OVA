@@ -3,6 +3,6 @@
 Аддон для мода **Ripples of the Past** **The World (OVA)** из OVA 1993 года
 
 # Требования
-| Minecraft | 1.16.5 
-| Forge | 36.x 
-| Ripples of the Past | 0.2.2+ |
+| Minecraft  1.16.5 
+| Forge  36.x 
+| Ripples of the Past  0.2.2+ |
